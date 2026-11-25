@@ -178,8 +178,9 @@ word for word, with the name the store shows, the storefront and the month.
 Only real ones; nothing is ever invented or paraphrased into a quote. A review
 in another language keeps its own words and gets an English version under it,
 marked as such. Newest first. The owner asked for every written review, the
-4-star ones too (27 October and 12 November 2026). On 17 November there were
-eleven, and all eleven are on the page: owaisraza12 (Pakistan, 15 November,
+4-star ones too (27 October and 12 November 2026). On 24 November there were
+twelve, and all twelve are on the page: hammadkhan97 (Malaysia,
+22 November, 5 stars), owaisraza12 (Pakistan, 15 November,
 4 stars, asks for Kanz ul Iman, which 4.8 adds), Abdul571 (Germany,
 15 November), Wabunnn (Japan, 15 November, written in Indonesian), Samir Ahmed
 (Google Play, 11 November), Al Quran Memorizer💖 (United States, 11 November),
@@ -198,9 +199,10 @@ before it, not part of the review.
 
 ## Later
 
-- **The App Store rating:** the real star rating and count, read from the
-  store, shown only once it is worth showing. Put off by the owner on 26
-  October 2026, at 4.7 from 15 ratings.
+- **The App Store rating:** shown under the reviews heading since 24 November
+  2026, on the owner's word: 4.6 out of 5 from 61 ratings, every country added
+  together (the iTunes lookup for each country, star count times average).
+  When it is next updated, change the sentence in `index.html` and this line.
 - **A note from the maker:** a few lines from the owner on why the app exists,
   written or approved by them.
 
