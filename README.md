@@ -201,7 +201,7 @@ before it, not part of the review.
 ## Later
 
 - **The App Store rating:** shown under the reviews heading since 24 November
-  2026, on the owner's word: 4.6 out of 5 from 61 ratings, every country added
+  2026, on the owner's word; 30 November: 4.5 out of 5 from 65 ratings, every country added
   together (the iTunes lookup for each country, star count times average).
   When it is next updated, change the sentence in `index.html` and this line.
 - **A note from the maker:** a few lines from the owner on why the app exists,
