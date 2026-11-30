@@ -2,8 +2,9 @@
 
 > **4.0 is live.** The site for Quran Pages 4.0, the app painted in gold and
 > blue, went live on 28 October 2026 at the owner's word, merged from
-> `release-4.0`. The pen on iPad is still the 3.2 picture until there is a 4.0
-> shot of it (see "Going live", step 1).
+> `release-4.0`. Since 17 November 2026 every picture is a screen of the
+> painted app; the last stand-in, the pen on iPad from 3.2, gave way to a 4.8
+> shot of the Quran's last page.
 
 The marketing and legal site for **Quran Pages** (iPhone, iPhone Duo, iPad and
 Android), at **quranpages.org**. The old address, hifzquran.org, sends every
@@ -214,8 +215,11 @@ Before the day:
    iPhone, iPad, Duo, Android and Indopak have all landed). On 28 October
    the site took the store kit's reshoot of 27 October (the calmer Quran tab,
    the Mughal Indopak page, Salah with no sky, the open Duo on the Indopak
-   opening). One picture is still a stand-in: `shots/pen`, the 3.2 look, until
-   there is a 4.0 iPad shot with the pen out.
+   opening). `shots/pen` stayed the 3.2 look until 17 November, when it
+   became a 4.8 (86) shot on the 13-inch iPad simulator "Hifz iPad 13": page
+   604 with the pen out, the marks drawn by touch. Not Al-Fatihah: on the
+   painted opening pages the painting covers the writing until the app is
+   mended. On that day the store kit was `~/hifz-wt-store-41` (same branch).
    Then run `python3 tools/export_assets.py screens wide` (for the pen, the
    iPad shot must be at `AppStore/shots/ipad/pad_pen.png`, or change `PEN`).
    If the Al-Fatihah screen changed, render the share card again
