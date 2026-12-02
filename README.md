@@ -179,8 +179,9 @@ word for word, with the name the store shows, the storefront and the month.
 Only real ones; nothing is ever invented or paraphrased into a quote. A review
 in another language keeps its own words and gets an English version under it,
 marked as such. Newest first. The owner asked for every written review, the
-4-star ones too (27 October and 12 November 2026). On 24 November there were
-twelve, and all twelve are on the page: hammadkhan97 (Malaysia,
+4-star ones too (27 October and 12 November 2026). On 1 December there were
+thirteen, and all thirteen are on the page: Kazi Mohammad Zakaria (Google Play,
+30 November, 5 stars), hammadkhan97 (Malaysia,
 22 November, 5 stars), owaisraza12 (Pakistan, 15 November,
 4 stars, asks for Kanz ul Iman, which 4.8 adds), Abdul571 (Germany,
 15 November), Wabunnn (Japan, 15 November, written in Indonesian), Samir Ahmed
