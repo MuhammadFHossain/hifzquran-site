@@ -201,10 +201,8 @@ before it, not part of the review.
 
 ## Later
 
-- **The App Store rating:** shown under the reviews heading since 24 November
-  2026, on the owner's word; 30 November: 4.5 out of 5 from 65 ratings, every country added
-  together (the iTunes lookup for each country, star count times average).
-  When it is next updated, change the sentence in `index.html` and this line.
+- **The App Store rating:** shown from 24 November 2026, taken off on 13 December on the owner's word ("leave rating out of website for now"). If it comes back, it goes as a `lead` line under the reviews heading.
+
 - **A note from the maker:** a few lines from the owner on why the app exists,
   written or approved by them.
 
