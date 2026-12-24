@@ -28,7 +28,6 @@ OUT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 
 # petals, heart, sepals: colours that stand clear of each ground
 WARM = dict(lotus=("white", "red", "lapis"), rosette=("white", "red", "gold"), tulip=("red", "saffron", "green"), carnation=("red", "white", "turq"), bud=("pink", "red", "green"))
-COOL = dict(lotus=("white", "lapis", "deep"), rosette=("white", "lapis", "gold"), tulip=("white", "red", "green"), carnation=("white", "red", "lapis"), bud=("white", "pink", "green"))
 
 # name: (width, height, colours, where the root stands, flowers back to front).
 # A flower is (x from the outer edge, y, kind, radius, lean towards the middle).
@@ -38,15 +37,6 @@ PLANTS = {
         (300, 1130, "tulip", 92, .22), (150, 1300, "rosette", 112, -.04), (420, 1420, "bud", 82, .42), (320, 1560, "lotus", 126, .30),
         (110, 1690, "tulip", 98, -.10), (520, 1790, "carnation", 112, .62), (240, 1880, "carnation", 112, .05), (700, 2130, "bud", 84, 1.0), (440, 2010, "rosette", 124, .38),
         (580, 2220, "lotus", 122, .70), (150, 2110, "lotus", 122, -.10), (330, 2300, "rosette", 116, .2)]),
-    "repeat": (900, 1040, WARM, 200, [
-        (130, 150, "lotus", 110, .05), (300, 390, "bud", 78, .5), (110, 520, "tulip", 92, -.12), (330, 640, "rosette", 116, .4),
-        (150, 800, "carnation", 112, .0), (560, 850, "tulip", 92, .95), (400, 930, "lotus", 106, .5)]),
-    "ayah": (900, 1000, COOL, 200, [
-        (200, 130, "rosette", 104, .15), (100, 340, "tulip", 88, -.1), (340, 450, "carnation", 104, .5), (140, 620, "lotus", 118, -.05),
-        (560, 760, "bud", 78, .95), (380, 800, "rosette", 110, .45), (130, 880, "carnation", 100, -.1)]),
-    "dua": (900, 1000, COOL, 200, [
-        (180, 140, "tulip", 92, .1), (330, 330, "rosette", 100, .45), (110, 420, "carnation", 100, -.15), (180, 640, "bud", 80, .05),
-        (390, 690, "lotus", 116, .5), (620, 850, "rosette", 92, 1.0), (170, 860, "tulip", 100, .0)]),
     "get": (1000, 1180, WARM, 210, [
         (170, 170, "carnation", 108, .1), (340, 360, "bud", 80, .45), (110, 470, "lotus", 118, -.08), (370, 640, "tulip", 96, .45),
         (170, 740, "rosette", 124, .0), (560, 860, "carnation", 104, .8), (380, 960, "lotus", 118, .4), (730, 1070, "bud", 80, 1.1), (150, 1050, "tulip", 104, -.05)]),

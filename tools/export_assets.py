@@ -4,6 +4,7 @@
     python3 tools/export_assets.py [name ...]      # no name: every picture
     python3 tools/export_assets.py films           # the films (slow, one at a time)
     python3 tools/export_assets.py paint           # the opening pages before they are painted, and the order of the painting
+    python3 tools/export_assets.py widgets         # the widgets of the version before 5.1
     CAPTURES=/some/folder python3 tools/export_assets.py new    # everything of 5.1, from a folder of screens
 
 Every picture is a screen of the app, whole or cut along the edge of a printed
@@ -19,25 +20,20 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 KIT = os.path.expanduser("~/hifz-wt-store-41/AppStore")
-WATCH = os.path.expanduser("~/hifz-wt-classic-heritage/AppStore/watch/en")
 POSTS = os.path.expanduser("~/Desktop/Blue Tomato Studio/Hifz/Launch posts")
 OUT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "shots"))
 
 PAGE = (22, 232, 1298, 2692)           # a page and its margins on a 1320 x 2868 iPhone
-WIDE = (0, 190, 1320, 2736)            # the Indopak page, whose small notes reach the screen's edge
 # name: (screen, cut or None, width in pixels)
 PICTURES = {
     "book": (f"{KIT}/shots/ipad/pad_spread.png", (236, 70, 2515, 2064), 1640),
     "book-m": (f"{KIT}/shots/ipad/pad_spread.png", (236, 70, 2515, 2064), 900),
     "book-1": (f"{KIT}/shots/ipad/pad_spread.png", (1376, 70, 2515, 2064), 800),
     "madina": (f"{KIT}/store51/raw/yasin.png", PAGE, 900),
-    "indopak": (f"{KIT}/shots/04_indopak.png", WIDE, 900),
     "repeat": (f"{KIT}/shots/02_repeat.png", None, 720),
     "meaning": (f"{KIT}/shots/ipad/pad_meaning.png", None, 2000),
     "meaning-s": (f"{KIT}/shots/duo-inner/pad_meaning.png", (1560, 90, 2590, 1556), 800),
     "salah": (f"{KIT}/shots/06_salah.png", None, 680),
-    "widgets": (f"{KIT}/store51/raw/widgets.png", None, 680),
-    "watch": (f"{WATCH}/1-app.png", None, None),
     "dua": (f"{KIT}/store51/raw/dua.png", None, 720),
     "dua-evening": (f"{KIT}/shots/android/08_dua.png", None, 720),
     "night": (f"{KIT}/shots/ipad/pad_night.png", (236, 74, 2592, 2044), 2100),
@@ -46,7 +42,7 @@ PICTURES = {
     "pen": (f"{KIT}/shots/ipad/pad_pen.png", None, 1100),
 }
 # name: (film, width, the second its still picture is taken from)
-FILMS = {"film": (f"{POSTS}/launch-film-4x5.mp4", 864, 12.6), "51-film": (f"{KIT}/video51/out/iphone.mp4", 720, 1.95)}
+FILMS = {"film": (f"{POSTS}/launch-film-4x5.mp4", 864, 12.6), "51-film": (f"{KIT}/video51/out/iphone.mp4", 720, 1.95), "51-film-wide": (f"{KIT}/video51/out/ipad.mp4", 1200, 1.6)}
 
 # ---- 5.1 as it looks on 23 December: screens of the joined build go in CAPTURES under these names ----
 CAP = os.environ.get("CAPTURES", "")
@@ -54,15 +50,13 @@ ART = os.path.expanduser("~/hifz-wt-flowers/HifzQuran/Resources/Illumination")  
 OPEN = {"m": ("madani", 255), "c": ("classic", 255), "i": ("indopak", 231)}         # the opening pages, and where the painting stands in them
 NEW = {f"51-{k}{n}": (f"new_{p}_light_{n}.png", (0, y, 1080, y + 2000), 800) for k, (p, y) in OPEN.items() for n in (1, 2)}
 NEW |= {
-    "51-kahf-m": ("rg_madani.png", None, 640), "51-kahf-c": ("rg_classic.png", None, 640), "51-kahf-i": ("rg_indopak.png", None, 640),
     "51-mulk": ("x5.png", None, 800),
     "51-meaning": ("ipad_meaning.png", None, 2000), "51-meaning-s": ("ipad_meaning.png", (1840, 24, 2640, 1064), 800),
     "51-salah": ("f_salah.png", None, 640), "51-dua": ("f_dua.png", None, 640), "51-dua-evening": ("g5.png", None, 640),
     "51-day-m": ("page_madina.png", (0, 40, 1206, 2220), 900), "51-night-m": ("page_madina_n.png", (0, 40, 1206, 2220), 900),
-    "51-day-c": ("page_classic.png", (0, 42, 1206, 2092), 900), "51-night-c": ("page_classic_n.png", (0, 42, 1206, 2092), 900),
     "51-duo": ("e2.png", None, 1900),
 }
-GLINT = ("book", "book-1", "51-m1", "51-m2", "51-c1", "51-c2", "51-i1", "51-i2", "51-mulk", "51-kahf-m", "51-kahf-c", "51-kahf-i", "51-meaning", "51-salah", "51-dua", "51-dua-evening", "51-duo", "dua", "dua-evening", "indopak", "madina", "duo-spread")
+GLINT = ("book", "book-1", "51-m1", "51-m2", "51-c1", "51-c2", "51-i1", "51-i2", "51-mulk", "51-meaning", "51-salah", "51-dua", "51-dua-evening", "51-duo", "dua", "dua-evening", "duo-spread")
 
 
 def gold(im, w):
@@ -77,8 +71,6 @@ def new():
     mat = f"{OUT}/../mat"; os.makedirs(mat, exist_ok=True)
     for name, (src, cut, w) in NEW.items():
         im = Image.open(f"{CAP}/{src}").convert("RGB"); im = im.crop(cut) if cut else im
-        if name == "51-day-c" or name == "51-night-c":                                              # paper where the page's top line was cut
-            im2 = Image.new("RGB", (im.width, 2180), im.getpixel((20, 30))); im2.paste(im, (0, 60)); im = im2
         im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(f"{OUT}/{name}.webp", quality=74, method=6); print(kb(f"{OUT}/{name}.webp"))
         if name in ("51-c1", "51-c2"):                                                              # the same page before its marbling is poured
             tmp = f"{CAP}/pour.png"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{ART}/il_marble_pour_{name[-1]}.mp4", "-frames:v", "1", tmp], check=True)
@@ -90,6 +82,21 @@ def new():
         s = Image.new("RGB", (6 * 180, 5 * 180))
         for k in range(30): s.paste(Image.open(f"{ART}/il_rtile_{k + 1:02d}{part}.jpg").convert("RGB").resize((180, 180), Image.LANCZOS), (k % 6 * 180, k // 6 * 180))
         s.save(f"{OUT}/51-thirty{part.replace('_', '-')}.webp", quality=72, method=6); print(kb(f"{OUT}/51-thirty{part.replace('_', '-')}.webp"))
+
+
+# The widgets, cut out of a whole Home Screen (three times the phone's points): (screen, corner, {name: box})
+WIDGETS = {"": (f"{KIT}/store51/raw/widgets.png", 103, {"widget-day": (114, 402, 1206, 1548), "widget-next": (114, 1620, 624, 2130), "widget-date": (696, 1620, 1206, 2130)}),
+           "new": ("home.png", 98, {"51-widget-day": (80, 872, 1128, 1364), "51-widget-next": (80, 270, 572, 762), "51-widget-quran": (636, 270, 1128, 762)})}
+
+
+def widgets(which):
+    """Each widget by itself, with the round corner iOS gives it (a superellipse with the exponent 2.6)."""
+    src, R, boxes = WIDGETS[which]; screen = Image.open(f"{CAP}/{src}" if which else src).convert("RGB")
+    for name, box in boxes.items():
+        im = screen.crop(box); w, h = im.size; y, x = (np.mgrid[0:h * 4, 0:w * 4] + .5) / 4
+        out = (np.maximum(np.maximum(R - x, x - w + R), 0) / R) ** 2.6 + (np.maximum(np.maximum(R - y, y - h + R), 0) / R) ** 2.6
+        im.putalpha(Image.fromarray(((out <= 1).reshape(h, 4, w, 4).mean((1, 3)) * 255).astype(np.uint8)))
+        to = 1048 if w > 900 else 492; im.resize((to, round(h * to / w)), Image.LANCZOS).save(f"{OUT}/{name}.webp", quality=88, method=6); print(kb(f"{OUT}/{name}.webp"))
 
 
 # The painted panel of the Classic page in its picture, and the two places in it that hold words: they come
@@ -137,6 +144,8 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     want = sys.argv[1:] or list(PICTURES)
     if "new" in want: new()
+    for k in WIDGETS:
+        if (k or "widgets") in want: widgets(k)
     if "mats" in want or "new" in want: mats()
     if "paint" in want or "new" in want: paint()
     for name in want:
@@ -146,7 +155,7 @@ if __name__ == "__main__":
         im.save(f"{OUT}/{name}.webp", quality=72, method=6); print(kb(f"{OUT}/{name}.webp"), im.size)
     if "films" in want:
         for name, (src, w, at) in FILMS.items():
-            size, light = f"scale={w}:-2:flags=lanczos,format=yuv420p", "-an -c:v libx264 -preset slow -crf 27 -maxrate 1600k -bufsize 3200k -movflags +faststart"
+            size, light = f"scale={w}:-2:flags=lanczos,format=yuv420p", f"-an -c:v libx264 -preset slow -crf {30 if w > 900 else 27} -maxrate 1600k -bufsize 3200k -movflags +faststart"
             subprocess.run(["nice", "ffmpeg", "-v", "error", "-y", "-i", src, "-vf", size, *light.split(), f"{OUT}/{name}.mp4"], check=True)
             subprocess.run(["nice", "ffmpeg", "-v", "error", "-y", "-ss", str(at), "-i", src, "-frames:v", "1", "-vf", size, f"{OUT}/{name}.png"], check=True)
             Image.open(f"{OUT}/{name}.png").save(f"{OUT}/{name}.webp", quality=80, method=6); os.remove(f"{OUT}/{name}.png")

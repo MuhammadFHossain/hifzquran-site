@@ -13,18 +13,18 @@ Edit `src/index.html`, never `index.html`, then write the page for the version t
 ```
 python3 tools/build.py now        # 4.9 on iPhone, 5.0 on Android
 python3 tools/build.py 5.1        # the day 5.1 is live on both stores
-python3 tools/build.py 5.1 try    # the same, with the leaf that opens the demo in /try/
+python3 tools/build.py 5.1 try    # the same, with the section that opens the demo in /try/
 python3 tools/check_site.py       # must say "all clear"
 ```
 
-What 5.1 brings (the three painted prints to choose from, the new screens, the page that repeats, the
-Ramadan section, the pages that change from day to night, the new film, the larger counts)
+What 5.1 brings (the three painted prints to choose from, the new screens and widgets, the page that repeats, the
+Ramadan section, day and night side by side, the new film, the larger counts)
 stands in `src/index.html` between `<!--[5.1]-->` and `<!--[/5.1]-->`, and its pictures are
 the `51-` files in `assets/shots`. None of it is on the page until 5.1 is built. Before that day:
 
 1. Cut the 5.1 screens again from the finished app. The ones here are working screens of
-   23 December 2026. Put the new ones in a folder under the names in `NEW` in
-   `tools/export_assets.py`, then `CAPTURES=<folder> python3 tools/export_assets.py new`. If the reader's
+   23 December 2026. Put the new ones in a folder under the names in `NEW` and `WIDGETS` in
+   `tools/export_assets.py` (`home.png` is a whole Home Screen with the three widgets), then `CAPTURES=<folder> python3 tools/export_assets.py new`. If the reader's
    screen moves, `AYAT` in `site.js` says where ayat 1 to 5 of Al-Mulk stand on it.
 2. Take the 5.1 film again: `tools/export_assets.py films`. It shows the app as it looked before its
    garden, and its Indopak part was still to be filmed.
@@ -101,8 +101,8 @@ Only real ones; nothing is ever invented or paraphrased into a quote. A review
 in another language keeps its own words and gets an English version under it,
 marked as such. Newest first. The owner asked for every written review, the
 4-star ones too (27 October and 12 November 2026). On 23 December there were
-thirteen we knew of with kind or useful words, and all thirteen are on the page (six at first, the other
-seven under "Read all 13 reviews"): Kazi Mohammad Zakaria (Google Play,
+thirteen we knew of with kind or useful words, and all thirteen are on the page (three short ones first, because
+the owner saw "a wall of text", the others under "Read 10 more"): Kazi Mohammad Zakaria (Google Play,
 30 November, 5 stars), hammadkhan97 (Malaysia,
 22 November, 5 stars), owaisraza12 (Pakistan, 15 November,
 4 stars, asks for Kanz ul Iman, which 4.8 added; our line under it says so), Abdul571 (Germany,

@@ -1,105 +1,91 @@
 # How quranpages.org looks
 
-The site is the app's own garden (its look from version 5.1). Coloured ground runs down
-the whole site from one colour to the next, one woven vine goes all the way round it, and pages of paper
-with round corners lie in it. Flowers stand behind the pages. The app's real
-screens are the pictures. Gold shines a little near the mouse.
+The site is the app's own garden (its look from version 5.1). One ground runs under the whole site, one woven vine goes
+all the way round it, and pages of paper with round corners lie on it. The app's real screens are the pictures.
+
+The owner went through the site fault by fault on 24 December 2026. The rules below come from that day. The shortest
+form of them: fewer colours, fewer words, the same gaps everywhere, and nothing that moves without a reason.
 
 `/try/` follows this file too.
 
 ## Colour
 
-A **leaf** is a stretch of ground in one colour, with the grain of dyed cloth in it
-(`assets/art/ground.webp`, soft light). The first three are the app's gardens; the rest are
-its surah colours, deepened to stand beside them.
+**One ground.** It is the body's colour, with the grain of dyed cloth in it (`assets/art/ground.webp`, soft light): the
+garden of the print that lies open at the top. Another print changes the ground of the whole site
+(`body[data-print]`). No second ground colour further down, and no fade from one colour into another.
 
-| Name | Day | Night | Words on it |
+| Name | Day | Night | Its page by night |
 |---|---|---|---|
-| blue, the Madina garden | `#1F3479` | `#172858` | cream |
-| marble, the Classic garden | `#0E3B43` | `#0A2C33` | cream |
-| green, the Indopak garden | `#1F5140` | `#163D30` | cream |
-| plum | `#5B3568` | `#42274C` | cream |
-| teal | `#0E4A50` | `#0A383D` | cream |
-| ruby | `#75302F` | `#552424` | cream |
-| saffron | `#C98A1B` | `#C08316` | ink |
-| sky | goes with the hour, `site.js` | a quarter darker | cream |
-| deep | `#161D3A` | `#161D3A` | cream |
-| paper | `#FFFAEE` | `#161D3A` | ink by day, cream by night |
+| blue, the Madina garden | `#1F3479` | `#172858` | `#0F1530` |
+| marble, the Classic garden | `#0E3B43` | `#0A2C33` | `#061D22` |
+| green, the Indopak garden | `#1F5140` | `#163D30` | `#0C241B` |
 
-Cream `#FBF5E6`, ink `#22271F`, soft ink `#5A5B4E`. Gold for words on paper: `#86621F` by
-day, `#E9C979` by night. Painted gold is always a leaf with grain in it
-(`assets/art/leaf.webp`), never a smooth gradient.
+**Pages** are paper, `#FFFAEE`, by day. Every second section is a page, so words are on the ground and on paper by turns.
+One page is saffron (`#C98A1B`, `#C08316` by night): Ramadan. No other coloured page.
 
-No hard line parts two colours. Behind a page (`.bed`) the ground runs from the colour above it (`--a`)
-to the colour below it (`--b`); where two leaves meet, the second one starts in the
-colour of the first (`.melt`). Two leaves of the same colour never follow each other.
+Cream `#FBF5E6`, ink `#22271F`, soft ink `#5A5B4E`. Gold for words on paper: `#86621F` by day, `#E9C979` by night. Painted
+gold is always a leaf with grain in it (`assets/art/leaf.webp`), never a smooth gradient.
+
+`html` has the ground's colour as well. Safari does not mix the grain with the colour on the root, and shows grey without it.
 
 ## Type
 
-One face, one weight, upright: **Alice** (`assets/fonts/Alice.woff`, OFL). No italics, no
-bold, no capitals spaced out, no small label over a heading. Six sizes:
+One face, one weight, upright: **Alice** (`assets/fonts/Alice.woff`, OFL). No italics, no bold, no capitals spaced out, no
+small label over a heading. The sizes are in `styles.css`: the line at the top, a heading, a small heading, the first
+words, reading text, notes. Lines are at most 34em long, and headings and short lines are balanced.
 
-| Use | Size |
-|---|---|
-| The one big line on a page | `clamp(3rem, 7.4vw, 6.5rem)`, line 1.0, spacing -.02em |
-| Heading of a leaf | `clamp(2.25rem, 4.6vw, 4rem)`, line 1.06, spacing -.015em |
-| Small heading | `1.625rem`, line 1.2 |
-| First words under a heading | `clamp(1.25rem, 1.7vw, 1.5rem)`, line 1.45 |
-| Reading text | `1.1875rem`, line 1.6 (`1.0625rem` on a phone) |
-| Notes | `1rem`, line 1.5 |
-
-Lines are at most 34em long. Headings are balanced (`text-wrap: balance`).
-
-Quran words are the app's own picture of the page, whole, with nothing over them. The two
-exceptions are typed: the footer's ayah and the card of Al-Qadr under "One ayah at a time".
-`tools/check_site.py` checks both letter by letter.
+Quran words are the app's own picture of the page, whole, with nothing over them. The two exceptions are typed: the
+footer's ayah and the card of Al-Qadr under "One ayah at a time". `tools/check_site.py` checks both letter by letter.
 
 ## Space
 
-The base is 8px. Side margin 34 / 68 / 96px (phone / tablet / desktop), of which 14 / 32 / 44px
-is the strip of garden beside a page, where the vine grows (`--gut`). Content is at most
-1200px wide. A leaf has `clamp(72px, 8.4vw, 120px)` above and below. 24px from heading to
-first words, 56 to 80px from words to picture.
+Three gaps, and no others between things on the front page:
+
+| | |
+|---|---|
+| `--s1` | a heading to its first words |
+| `--s2` | words to their picture, and one thing to the next |
+| `--s3` | the edge of a section to what is in it |
+
+They are measured from the letters, not from the line box (`text-box: trim-both cap alphabetic`), so they look as they are
+written. A gap that needs a number of its own means the layout is wrong. Everything is centred. Two columns start at 561px.
+Look at 590px first: the owner reads the site in a window that wide, in the dark.
 
 ## Shapes
 
-- **A page** of paper has round corners (40 / 56 / 68px), like the app's page in its garden,
-  and no border. Garden shows on both sides of it.
-- **A phone** is the real screen with the phone's own round corners and a thin dark rim. No glow.
-- **A button** is the app's cartouche: a gold line that comes to a point at each end (`.cartouche`).
-  Never a pill, never a rounded box. The two store badges are the
-  exception: they are Apple's and Google's own drawings (`app-store-black.svg`, `google-play.png`), never redrawn or recoloured.
-- **Lists** are ruled lines, like the contents page of a book. No cards, no boxes, no tick
-  marks, no numbered steps.
+- **Corners are continuous**, like the corners of an iPhone and its widgets: no jump from straight to round. Set `--r` (across)
+  and `--v` (down) on the thing and add it to the list in `styles.css`. Chrome draws a superellipse
+  (`corner-shape: superellipse(1.38)` at 1.24 times the radius, within 0.2% of Apple's curve), Safari cuts Apple's own path
+  (`clip-path: shape()`), and an old browser gets the plain round corner. The vine turns on the same curve.
+- **A page** has no border. Garden shows on both sides of it.
+- **A phone** is the real screen in a thin dark rim. No glow, no shadow under it that has a colour.
+- **A button** is the app's cartouche: a gold line that comes to a point at each end (`.cartouche`). Never a pill, never a
+  rounded box. The two store badges are Apple's and Google's own drawings, never redrawn or recoloured.
+- **Lists** are ruled lines, and the whole row can be clicked. No cards, no boxes, no tick marks, no numbers.
 
 ## Flowers
 
-- **The vine** is the app's: two gold stems woven over and under, with the app's own tiny flowers
-  and leaves. It is one plant. It starts in the middle of the top of the site, goes down both sides, and closes in
-  the middle of the foot. Small ones go round the ayah card and over the day (`data-vine`).
-- **Tall flowers** stand at the left and right foot of a leaf (`.garden`), behind the page that
-  follows. The two sides are in balance and each is painted by itself, so none is a copy.
+- **The vine** is the app's: two gold stems woven over and under, with the app's own tiny flowers and leaves. It is one
+  plant: it starts in the middle of the top, goes down both sides, and closes in the middle of the foot.
+- **Tall flowers** stand in two places, at the first screen and at the foot. The two sides are in balance and each is painted
+  by itself, so none is a copy.
 - **The scrolling stems** in the ground (`assets/art/scroll.webp`) can hardly be seen. None are behind words.
 
 ## Movement
 
-The owner asked for a living site (23 December 2026), then for less of it (24 December): movement has to make
-sense, hover has to be subtle, and every opening page has to paint itself in the same way.
 `garden.js` paints and `site.js` moves.
 
-1. **Words never move**, and Quran words are never covered. Only the pictures around them do.
+1. **Words never move**, and Quran words are never covered.
 2. **Nothing enters on scroll.** No fading in, no sliding up. What is on the page is there when you get to it.
-3. **The gold shines near the mouse**, a little, in the vine and in the pictures (`assets/mat/` says where the gold
-   is). On a phone the shine goes slowly over the screen, and changes with the tilt where the browser gives
-   that without asking. Headings and page edges do not shine.
-4. **Hover** does one small thing. A picture under the mouse leans by about one degree. A button or a badge gets a
-   little lighter, and a link gets its line. Nothing grows, lifts, glows or opens on hover.
-5. **Flowers** sway by a few pixels. They do not move away from the mouse.
-6. **Each section has at most one movement of its own**, and it shows what the app does: the chosen print is painted
-   (Madina and Indopak stroke by stroke, Classic as marbling); the ayah that plays is marked; the thirty
-   pieces are painted one after another; the sun crosses its arch as you scroll; the folding phone opens;
-   the pages change from day to night. Nothing changes by itself every few seconds.
-7. **Scroll** moves a picture by at most 20 pixels more or less than the page. It is never taken over.
+3. **Nothing is tied to the scroll** except the vine, which grows ahead of you, and a picture that moves by at most 20 pixels
+   more or less than the page. A thing that changes as you scroll is hard to look at.
+4. **One movement for a section at most**, and it shows what the app does: the chosen print is painted; the ayah that plays is
+   marked; the thirty pieces are painted one after another; the folding phone opens. Day and night stand still, side by side.
+5. **Hover** does one small thing. A picture leans by about one degree, a button or badge gets a little lighter, a link gets
+   its line. Nothing grows, lifts, glows or opens.
+6. **The gold shines near the mouse**, a little (`assets/mat/` says where the gold is). On a phone the shine goes slowly over
+   the screen. Headings and page edges do not shine.
+7. **Flowers** sway by a few pixels. They do not move away from the mouse.
 8. With Reduce Motion, or after "Stop animations" at the foot, everything is there, whole, and nothing moves. Without
    JavaScript or WebGL the finished paintings are there instead.
 9. It must be smooth: about 1ms of script a picture. A slow machine gets fewer points in the canvas, never fewer flowers.
@@ -109,13 +95,13 @@ In `/try/` only the app's own movements belong.
 ## Words
 
 Write for a grandmother who reads English as her second language. Say what the app does, in everyday words, and stop.
+Then take out what the picture already shows.
 
+- A heading, and one short sentence at most. Three reviews are open, the rest are one click away. The foot has the ayah, the
+  links and the company's name; thanks are on the Support page and trademarks are in the Terms.
 - Things do not act like people or weather. Paper does not turn dark, gold does not catch the light, a phone does not
-  go quiet, the app does not ask, know, wait or remember. Say what you see or what you can do: "Dark pages for
-  reading at night".
-- If the picture shows it, do not write it. One heading, and at most two short sentences.
-- No clever lines, no slogans beyond "Read, repeat, remember.", no "not this but that", no reassurance, and no "simply",
-  "gently" or "quietly".
+  go quiet, the app does not ask, know, wait or remember.
+- No clever lines, no slogans, no "not this but that", no reassurance, and no "simply", "gently" or "quietly".
 - No em dashes, no "illuminated", no ranking ourselves above others, nobody told to pray.
 - "Free forever, no ads, no account."
 

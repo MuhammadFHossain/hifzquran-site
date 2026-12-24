@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- The share card: the first leaf of the site, small. To make it again, serve
+<!-- The share card: the top of the site, small. To make it again, serve
      this folder (python3 -m http.server 8765), then
      "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars
        --window-size=1200,630 --screenshot=/tmp/og.png "http://localhost:8765/og-render.html"
@@ -14,11 +14,11 @@
   body { position: relative; isolation: isolate; width: 1200px; height: 630px; overflow: hidden; color: #FBF5E6; font: 27px/1.45 Alice; --gut: 40px; }
   .leaf { height: 630px; background: url("assets/art/ground.webp") 0 0 / 512px, #1F3479; background-blend-mode: soft-light; }
   #garden { position: absolute; left: 0; top: 0; width: 100%; }
-  .garden > img { width: 190px; visibility: hidden; }
-  .words { position: absolute; z-index: 1; left: 84px; top: 78px; width: 540px; }
+  .garden > img { width: 150px; visibility: hidden; }
+  .words { position: absolute; z-index: 1; left: 112px; top: 104px; width: 480px; }
   .wm { display: flex; align-items: center; gap: 14px; font-size: 28px; }
-  h1 { font-size: 84px; font-weight: 400; line-height: 1; letter-spacing: -.02em; margin: 26px 0 20px; }
-  .book { position: absolute; z-index: 1; right: 96px; top: 84px; width: 484px; border-radius: 10px; box-shadow: 0 22px 44px -18px rgba(20, 16, 8, .6); }
+  h1 { font-size: 88px; font-weight: 400; line-height: 1.04; text-wrap: balance; letter-spacing: -.02em; margin: 26px 0 20px; }
+  .book { position: absolute; z-index: 1; right: 100px; top: 100px; width: 484px; border-radius: 10px; box-shadow: 0 22px 44px -18px rgba(20, 16, 8, .6); }
 </style>
 </head>
 <body>
@@ -26,8 +26,8 @@
   <img class="book" src="assets/shots/book.webp" alt="">
   <div class="words">
     <div class="wm"><img src="assets/img/mark.webp" width="52" height="52" alt="">Quran Pages</div>
-    <h1>Read, repeat, remember.</h1>
-    <p>Free forever, no ads, no account.</p>
+    <h1>Read the Quran every day</h1>
+    <p>On the same pages as the printed book.</p>
   </div>
   <script src="assets/garden.js"></script>
   <script>
