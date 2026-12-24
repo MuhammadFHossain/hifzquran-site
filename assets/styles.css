@@ -47,7 +47,7 @@ h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
 h1, h2, h3, b, strong, em, i { font-weight: 400; font-style: normal; }
 h1, h2, h3, .first { text-wrap: balance; }
 h1, h2, .first, .note, .ref, .lines li, .big p { text-box: trim-both cap alphabetic; }
-h1 { font-size: clamp(2.75rem, 7.2vw, 6.25rem); line-height: 1.04; letter-spacing: -.02em; }
+h1 { font-size: clamp(min(2.75rem, 11.8vw), 7.2vw, 6.25rem); line-height: 1.04; letter-spacing: -.02em; }
 h2 { font-size: clamp(2rem, 4.5vw, 3.75rem); line-height: 1.12; letter-spacing: -.015em; }
 h3 { font-size: 1.5rem; line-height: 1.2; }
 .first { font-size: clamp(1.1875rem, 1.75vw, 1.5rem); line-height: 1.4; }
