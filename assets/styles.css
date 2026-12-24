@@ -140,7 +140,7 @@ nav a:hover, nav button:hover { color: #F8D684; text-decoration-color: currentCo
 .hero .garden > * { width: min(29vw, 500px); }
 .book { width: min(70vw, 860px); margin: clamp(40px, 4vw, 56px) auto 0; }
 .book picture > img { width: 100%; }
-.pair { display: flex; transform-style: preserve-3d; cursor: pointer; }
+.pair { display: flex; transform-style: preserve-3d; transform-origin: 50% 36%; cursor: pointer; }      /* a turning page stays clear of the line above and the names below */
 .pair > img { width: 50%; }
 .pair > .verso { border-radius: 14px 0 0 14px; } .pair > .recto { border-radius: 0 14px 14px 0; }
 .pair::after { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateZ(.1px);      /* the fold, and the shade of a turning page */

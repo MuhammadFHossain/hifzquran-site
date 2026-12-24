@@ -40,7 +40,7 @@
   var painted = false, queued = false;
   function measure() {
     W = root.clientWidth; H = window.innerHeight; if (painted) Garden.measure();
-    things = all(".tilt").map(function (el, k) { var b = box(el); b.depth = +(el.dataset.depth || 1); b.k = k * 1.9; b.hot = 0; b.deep = el.id === "book" ? 3000 : 0; return b; }).filter(function (b) { return b.w; });
+    things = all(".tilt").map(function (el, k) { var b = box(el); b.depth = +(el.dataset.depth || 1); b.k = k * 1.9; b.hot = 0; b.deep = el.id === "book" ? 4500 : 0; return b; }).filter(function (b) { return b.w; });
     letters = all("h1, h2, .cartouche, .lit").map(box).filter(function (b) { return b.w; });
     ["salah", "night", "ramadan", "pen"].forEach(function (id) { var el = document.getElementById(id); leaves[id] = el && el.offsetHeight ? box(el) : null; }); wake();
   }
@@ -83,17 +83,19 @@
   // ---- the book on the first leaf: a page turns, and the garden takes the colour of the print ----
   (function () {
     var el = $("#book[data-prints]"); if (!el) return;
-    var prints = el.dataset.prints.split(" "), now = 0, busy = false, next = 0, verso = $(".verso", el), recto = $(".recto", el), names = all(".prints button"), small = window.matchMedia("(max-width: 720px)"), N = 18, got = {};
+    var prints = el.dataset.prints.split(" "), now = 0, busy = false, wish = null, pouring = [], next = 0, verso = $(".verso", el), recto = $(".recto", el), names = all(".prints button"), small = window.matchMedia("(max-width: 720px)"), N = 18, got = {};
     function src(p, k, bare) { return "assets/shots/51-" + p + k + (bare ? "-bare" : "") + ".webp"; }
     function ready(u) { if (!got[u]) { var i = new Image(); i.src = u; got[u] = i.decode().then(function () { return i; }); } return got[u]; }
     function wants(p) { return [1, 2].filter(function (k) { return !(small.matches && k === 2); }).reduce(function (a, k) { a.push(src(p, k)); if (p === "c") a.push(src(p, k, true)); return a; }, []); }
     function colour(p) { all(".print").forEach(function (e) { e.dataset.print = p; }); names.forEach(function (b, k) { b.setAttribute("aria-pressed", String(prints[k] === p)); }); }
     function gold(p) { if (!painted) return; Garden.light(recto, p && "assets/mat/51-" + p + "1.webp"); if (!small.matches) Garden.light(verso, p && "assets/mat/51-" + p + "2.webp"); }
     function show(p, bare) { recto.src = src(p, 1, bare); if (!small.matches) verso.src = src(p, 2, bare); }
+    // a print picked while a page still turns or the colours are still poured comes straight after
+    function free() { busy = false; next = Math.max(next, T + 6); if (wish !== null) { var k = wish; wish = null; turn(k); } }
     function turn(to) {
-      if (busy || to === now) return; busy = true; var a = prints[now], b = prints[to], bare = b === "c" && !still(), one = small.matches;
+      if (busy) { wish = to; pouring.forEach(function (end) { end(); }); return; } if (to === now) return; busy = true; var a = prints[now], b = prints[to], bare = b === "c" && !still(), one = small.matches;
       Promise.all(wants(b).map(ready)).then(function () {
-        if (still()) { show(b); colour(b); gold(b); now = to; busy = false; return; }
+        if (still()) { show(b); colour(b); gold(b); now = to; free(); return; }
         var w = (one ? recto : verso).offsetWidth, h = recto.offsetHeight, s = w / N, leaf = document.createElement("div"), parts = [], at = leaf;
         // the shade is part of the paper's own picture, so that no line shows between the strips
         function face(u, x, way) { return "linear-gradient(" + way + "deg, rgba(40,26,6,var(--j,0)), rgba(40,26,6,var(--k,0))) 0 0 / 100% 100%, " + (u ? "url(" + u + ") " + x + "px 0 / " + w + "px " + h + "px, " : "") + "#F9F2E1"; }
@@ -109,22 +111,22 @@
           parts.forEach(function (d, k) { d.style.transform = "rotateY(" + (k ? add : base).toFixed(2) + "deg)"; [k, k + 1].forEach(function (j) { d.style.setProperty(j === k ? "--k" : "--j", (.34 * Math.abs(Math.sin((base + add * j) * Math.PI / 180))).toFixed(3)); }); });
           el.style.setProperty("--shade", (.3 * Math.sin(Math.PI * clamp(t, 0, 1))).toFixed(3)); if (one) leaf.style.opacity = clamp((1 - t) * 4, 0, 1);
           if (t < 1) { requestAnimationFrame(step); return; }
-          recto.src = src(b, 1, bare); recto.decode().catch(function () {}).then(function () { leaf.remove(); now = to; if (bare) pour(b); else { gold(b); busy = false; } }); next = T + 7;
+          recto.src = src(b, 1, bare); recto.decode().catch(function () {}).then(function () { leaf.remove(); now = to; if (bare) pour(b); else { gold(b); free(); } });
         })(before);
-      }).catch(function () { busy = false; });
+      }).catch(function () { busy = false; wish = null; });
     }
     // Classic is marbled, as in the app: the colours are poured on the page, and the words are there all along
     function pour(p) {
-      var left = 0, pages = small.matches ? [1] : [1, 2];
+      pouring = []; var left = 0, pages = small.matches ? [1] : [1, 2];
       pages.forEach(function (k) {
         var v = document.createElement("video"), img = k === 1 ? recto : verso, done = false; v.muted = true; v.playsInline = true; v.preload = "auto"; v.className = "pour"; v.setAttribute("aria-hidden", "true"); v.src = src(p, k).replace(".webp", "-pour.mp4");
         v.style.cssText = "left:" + (img.offsetLeft + img.offsetWidth * .02963) + "px;top:" + img.offsetHeight * .054 + "px;width:" + img.offsetWidth * .94074 + "px;height:" + img.offsetHeight * .8925 + "px"; left++;
-        function end() { if (done) return; done = true; img.src = src(p, k); img.decode().catch(function () {}).then(function () { setTimeout(function () { v.remove(); }, 60); if (!--left) { gold(p); busy = false; next = T + 6; } }); }
-        v.addEventListener("ended", end); v.addEventListener("error", end); setTimeout(end, 6500); el.append(v); var q = v.play(); if (q) q.catch(end);
+        function end() { if (done) return; done = true; img.src = src(p, k); img.decode().catch(function () {}).then(function () { setTimeout(function () { v.remove(); }, 60); if (!--left) { gold(p); pouring = []; free(); } }); }
+        v.addEventListener("ended", end); v.addEventListener("error", end); setTimeout(end, 6500); pouring.push(end); el.append(v); var q = v.play(); if (q) q.catch(end);
       });
     }
     names.forEach(function (b, k) { b.addEventListener("click", function () { next = T + 30; turn(k); }); });
-    el.addEventListener("click", function () { next = T + 16; turn((now + 1) % prints.length); });
+    el.addEventListener("click", function () { next = T + 16; if (!busy) turn((now + 1) % prints.length); });
     window.addEventListener("load", function () { setTimeout(function () { wants(prints[1]).forEach(ready); next = T + 5; gold(prints[0]); hooks.push(function (t, y, rest) { if (!rest && !busy && next && t > next && y < el.offsetTop + el.offsetHeight + H * .1) turn((now + 1) % prints.length); }); }, 900); });
   })();
 
