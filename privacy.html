@@ -16,30 +16,24 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://quranpages.org/assets/img/og.jpg">
-<meta name="theme-color" content="#1F3479">
+<meta name="theme-color" content="#2A5181">
 <script>(function(){var r=document.documentElement,t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")r.classList.add(t);r.classList.add("js")})();</script>
-<link rel="stylesheet" href="assets/styles.css?v=20261028c">
+<link rel="preload" href="assets/fonts/Alice.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/styles.css?v=20261223">
 </head>
 <body>
 
-<div class="ground" aria-hidden="true"></div>
-
-<header class="site-header">
-  <div class="bar">
-    <a class="wordmark" href="/">
-      <span class="mark" aria-hidden="true"></span>
-      <b>Quran <i>Pages</i></b>
-    </a>
-    <nav class="nav">
-      <a href="support.html">Support</a>
-      <a href="terms.html">Terms</a>
+<header class="leaf blue slim">
+  <div class="top">
+    <a class="wordmark" href="/"><img src="assets/img/mark.webp" width="40" height="40" alt="">Quran Pages</a>
+    <nav aria-label="Main">
+    <a href="support.html">Support</a>
+    <a href="terms.html">Terms</a>
     </nav>
   </div>
 </header>
 
 <main class="doc">
-  <a class="back" href="/">‹ Back to Quran Pages</a>
-  <div class="paper card">
   <h1>Privacy Policy</h1>
   <p class="updated">Last updated: November 7, 2026</p>
 
@@ -214,38 +208,30 @@
   <p>Questions about privacy? Email <a href="mailto:contact@bluetomatostudio.com">contact@bluetomatostudio.com</a>.</p>
 
   <div class="signoff">
-    <span class="mark" aria-hidden="true"></span>
     <p>Your recitation is between you and your Lord. Nothing here records it.</p>
-  </div>
   </div>
 </main>
 
-<footer class="site-footer">
-  <div class="wrap foot-grid">
-    <div>
-      <a class="wordmark" href="/">
-        <span class="mark" aria-hidden="true"></span>
-        <b>Quran <i>Pages</i></b>
-      </a>
-      <figure class="foot-ayah">
-        <p class="ar" lang="ar" dir="rtl">وَلَقَدۡ يَسَّرۡنَا ٱلۡقُرۡءَانَ لِلذِّكۡرِ فَهَلۡ مِن مُّدَّكِرٖ</p>
-        <p class="en">And We have certainly made the Qur’ān easy for remembrance, so is there any who will remember?</p>
-        <p class="ref">Al-Qamar 54:17, Saheeh International</p>
-      </figure>
-    </div>
-    <div>
-      <div class="foot-links">
-        <a href="support.html">Support</a>
-        <a href="privacy.html">Privacy</a>
-        <a href="terms.html">Terms</a>
-        <a href="mailto:contact@bluetomatostudio.com">Contact</a>
-      </div>
-      <p class="foot-note">© 2026 Blue Tomato Studio LLC · Made by Farhan Hossain</p>
-      <p class="foot-note">Apple, the Apple logo, iPhone and iPad are trademarks of Apple Inc., registered in the U.S. and other countries and regions. App Store is a service mark of Apple Inc. Android and Google Play are trademarks of Google LLC.</p>
-    </div>
+<footer class="leaf deep">
+  <div class="wrap center">
+<!-- Al-Qamar 54:17, word for word from the app's own text (ayahs.json) and
+     Saheeh International (tr_en-saheeh.json). tools/check_site.py checks both. -->
+<figure class="foot-ayah">
+  <p class="ar" lang="ar" dir="rtl">وَلَقَدۡ يَسَّرۡنَا ٱلۡقُرۡءَانَ لِلذِّكۡرِ فَهَلۡ مِن مُّدَّكِرٖ</p>
+  <p class="en">And We have certainly made the Qur’ān easy for remembrance, so is there any who will remember?</p>
+  <p class="ref">Al-Qamar 54:17, Saheeh International</p>
+</figure>
+    <nav aria-label="Foot">
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="mailto:contact@bluetomatostudio.com">Contact</a>
+    </nav>
+    <p class="note">© 2026 Blue Tomato Studio LLC. Made by Farhan Hossain. Quran Pages used to be called Hifz Quran.</p>
+    <p class="note">Apple, the Apple logo, iPhone, iPad, Apple Watch and Apple Pencil are trademarks of Apple Inc., registered in the U.S. and other countries and regions. App Store is a service mark of Apple Inc. Android and Google Play are trademarks of Google LLC.</p>
   </div>
 </footer>
 
-<script src="assets/site.js?v=20261028"></script>
+<script src="assets/site.js?v=20261223"></script>
 </body>
 </html>

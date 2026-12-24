@@ -11,6 +11,10 @@
 3. The Quran shown on the site is the app's own text: the footer's Al-Qamar
    54:17, letter for letter against ayahs.json, and its English against
    Saheeh International (tr_en-saheeh.json), both in the app.
+4. index.html is what tools/build.py makes from src/index.html, and today's
+   page names nothing of 5.1.
+5. Nothing on the pages slides, fades or lifts (the owner, 23 December 2026).
+6. Every picture, film, font and page a page asks for is here.
 
     python3 tools/check_site.py
 
@@ -51,7 +55,7 @@ def fail(msg):
     failed = True
     print("FAIL", msg)
 
-pages = sorted(glob.glob(f"{SITE}/*.html")) + [f"{SITE}/README.md"]
+pages = sorted(glob.glob(f"{SITE}/*.html")) + [f"{SITE}/src/index.html", f"{SITE}/README.md"]
 for path in pages:
     name = os.path.basename(path)
     raw = open(path, encoding="utf-8").read()
@@ -84,6 +88,30 @@ for path in sorted(glob.glob(f"{SITE}/*.html")):
             fail(f"{os.path.basename(path)}: the footer's English is not Saheeh's 54:17")
     if re.search(r'lang="ar"[^>]*>[^<]*[ً-ْۡ][^<]*<', raw) and "foot-ayah" not in raw:
         fail(f"{os.path.basename(path)}: Quran-like Arabic outside the checked footer")
+
+# The front page is the one its source makes, and says nothing before its day.
+import build
+index = open(f"{SITE}/index.html", encoding="utf-8").read()
+want = re.search(r"Made by tools/build\.py (.*?) from", index).group(1).split()
+if index != build.build(want, open(f"{SITE}/src/index.html", encoding="utf-8").read()):
+    fail("index.html is not what src/index.html makes: run tools/build.py " + " ".join(want))
+if "now" in want and re.search(r"shots/51-|\b5\.1\b|\b101 duas|\b34 reciters", index):
+    fail("index.html speaks of 5.1 before it is live")
+
+css = open(f"{SITE}/assets/styles.css", encoding="utf-8").read()
+js = open(f"{SITE}/assets/site.js", encoding="utf-8").read()
+for word in ("transition", "animation", "@keyframes", "scroll-behavior", "translateY"):
+    if word in css or word in js:
+        fail(f"movement in the stylesheet or script: {word}")
+
+for path in sorted(glob.glob(f"{SITE}/*.html")) + [f"{SITE}/src/index.html"]:
+    raw = re.sub(r"<!--(?!\[).*?-->", " ", open(path, encoding="utf-8").read(), flags=re.S)
+    urls = re.findall(r'(?:src|href|poster|content)="([^"]+)"', raw)
+    urls += [u.split()[0] for s in re.findall(r'(?:srcset|imagesrcset)="([^"]+)"', raw) for u in s.split(",")]
+    for u in urls:
+        u = u.replace("https://quranpages.org/", "/").split("?")[0].split("#")[0]
+        if re.match(r"/?(assets/|\w+\.html$)", u) and not os.path.exists(f"{SITE}/{u.lstrip('/')}"):
+            fail(f"{os.path.basename(path)}: {u} is not here")
 
 print("site check:", "FAILED" if failed else "all clear")
 sys.exit(1 if failed else 0)

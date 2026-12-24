@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Made by tools/build.py now from src/index.html. Edit that, not this. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -20,15 +21,14 @@
 <meta name="twitter:title" content="Quran Pages · Read, repeat, remember">
 <meta name="twitter:description" content="The Quran on pages that match the printed book. Free forever, no ads, no account.">
 <meta name="twitter:image" content="https://quranpages.org/assets/img/og.jpg">
-<meta name="theme-color" content="#1F3479">
+<meta name="theme-color" content="#2A5181">
 <!-- iPhone Safari shows Apple's own bar with Get or Open at the top -->
 <meta name="apple-itunes-app" content="app-id=6792413377">
 <!-- ?theme=dark or ?theme=light forces a theme, for checking; js and gl let
      the stylesheet know the script and the paintings are coming. -->
 <script>(function(){var r=document.documentElement,t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")r.classList.add(t);r.classList.add("js");try{if(window.WebGLRenderingContext&&!matchMedia("(prefers-reduced-motion: reduce)").matches){r.classList.add("gl");setTimeout(function(){if(!window.__illum)r.classList.remove("gl")},4000)}}catch(e){}})();</script>
-<!-- What the app is, for search engines. No rating in here: the page shows the
-     App Store's under Reviews, and Google asks that a rating in this data not
-     be taken from another site. -->
+<!-- What the app is, for search engines. No rating in here: Google asks that a
+     rating in this data not be taken from another site. -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -47,9 +47,9 @@
     "priceCurrency": "USD"
   },
   "screenshot": [
-    "https://quranpages.org/assets/shots/quran-day.jpg",
-    "https://quranpages.org/assets/shots/fatihah.jpg",
-    "https://quranpages.org/assets/shots/repeat.jpg"
+    "https://quranpages.org/assets/shots/madina.webp",
+    "https://quranpages.org/assets/shots/book.webp",
+    "https://quranpages.org/assets/shots/repeat.webp"
   ],
   "sameAs": [
     "https://apps.apple.com/us/app/quran-pages-read-repeat/id6792413377",
@@ -61,545 +61,372 @@
   }
 }
 </script>
-<link rel="preload" as="image" href="assets/shots/fatihah.webp" type="image/webp">
-<link rel="stylesheet" href="assets/styles.css?v=20261201">
+<link rel="stylesheet" href="assets/styles.css?v=20261223">
+<link rel="preload" href="assets/fonts/Alice.woff" as="font" type="font/woff" crossorigin>
 </head>
-<body>
-
-<div class="ground" aria-hidden="true"></div>
-
-<header class="site-header">
-  <div class="bar">
-    <a class="wordmark" href="/">
-      <span class="mark" aria-hidden="true"></span>
-      <b>Quran <i>Pages</i></b>
-    </a>
-    <nav class="nav">
-      <a href="#repeat" class="hide-md">Repeat</a>
-      <a href="#mushaf" class="hide-md">Mushaf</a>
-      <a href="#salah" class="hide-md">Salah</a>
-      <a href="#pen" class="hide-md">Pen</a>
-      <a href="#questions" class="hide-md">Questions</a>
-      <a href="support.html" class="hide-sm">Support</a>
-      <a href="https://apps.apple.com/us/app/quran-pages-read-repeat/id6792413377" class="cartouche cream ios-only">Download</a>
-      <a href="https://play.google.com/store/apps/details?id=com.hifzquran.app" class="cartouche cream android-only-inline">Download</a>
-    </nav>
-  </div>
-</header>
+<body class="front">
+<a class="skip" href="#pages">Skip to the page</a>
 
 <main>
 
-  <!-- HERO: the words; the Al-Fatihah opening on a shamsa that grows in,
-       as the store banner sets it -->
-  <section class="hero">
-    <div class="wrap hero-grid">
+<!-- HERO: the app's first two pages, open, among flowers that grow once (assets/site.js) -->
+<section class="leaf blue hero" id="top">
+  <div class="garden" aria-hidden="true">
+    <picture class="illum" data-art="assets/art/hero-l"><source media="(max-width: 720px)" srcset="assets/art/hero-l-s.webp"><img src="assets/art/hero-l.webp" width="1100" height="1645" alt=""></picture>
+    <picture class="illum" data-art="assets/art/hero-r"><source media="(max-width: 720px)" srcset="assets/art/hero-r-s.webp"><img src="assets/art/hero-r.webp" width="1100" height="1645" alt=""></picture>
+  </div>
+  <header class="top">
+    <a class="wordmark" href="/"><img src="assets/img/mark.webp" width="40" height="40" alt="">Quran Pages</a>
+    <nav aria-label="Main">
+      <a href="#inside">What is inside</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#questions">Questions</a>
+    </nav>
+  </header>
+  <div class="wrap center">
+    <h1>Read, repeat, remember.</h1>
+    <p class="first">The whole Quran, on pages that match the printed book. Choose an ayah and play it again and again, until you can say it yourself.</p>
+    <div class="stores">
+      <a class="ios-only" href="https://apps.apple.com/us/app/quran-pages-read-repeat/id6792413377"><img src="assets/img/app-store-white.svg" width="162" height="54" alt="Download on the App Store"></a>
+      <a class="play" href="https://play.google.com/store/apps/details?id=com.hifzquran.app" aria-label="Get it on Google Play"><small>Get it on</small>Google Play</a>
+    </div>
+    <p class="note">Free forever, no ads, no account. For iPhone and iPad (iOS 17 or later) and Android (8 or later).</p>
+    <picture>
+      <source media="(max-width: 720px)" srcset="assets/shots/book-1.webp" width="800" height="1401">
+      <img class="sheet book" src="assets/shots/book.webp" srcset="assets/shots/book-m.webp 900w, assets/shots/book.webp 1640w" sizes="(max-width: 1200px) 72vw, 864px" width="1640" height="1435" fetchpriority="high" alt="The first two pages of the Quran in the app, painted in gold and blue: Al-Fatihah on the right, and the first ayat of Al-Baqarah on the left">
+    </picture>
+  </div>
+</section>
+
+<!-- PAGES -->
+<section class="paper" id="pages">
+  <div class="wrap center">
+    <h2>The same pages as your printed Quran.</h2>
+    <p class="first">Page 562 here is page 562 in your book, line for line. Go straight to any ayah, page or juz, and leave a ribbon where you stop.</p>
+    <div class="sheets two">
+      <figure><img class="sheet" src="assets/shots/madina.webp" width="900" height="1735" alt="Page 440 of the Madina Quran in the app, where Surah Ya-Sin begins" loading="lazy" decoding="async"><figcaption>Madina, with or without tajweed colours</figcaption></figure>
+      <figure><img class="sheet" src="assets/shots/indopak.webp" width="900" height="1736" alt="The opening of Al-Baqarah in the Indopak print, inside a painted frame of blue, gold and red flowers" loading="lazy" decoding="async"><figcaption>Indopak, 15 lines to the page</figcaption></figure>
+    </div>
+    <p class="after">The Classic Madina print is inside too. In South Asia the app opens on Indopak.</p>
+  </div>
+</section>
+
+
+<!-- REPEAT: the sheet in the middle, notes in its margins, as in a book with notes -->
+<section class="leaf plum" id="repeat">
+  <div class="garden" aria-hidden="true">
+    <picture><source media="(max-width: 720px)" srcset="assets/art/repeat-l-s.webp"><img src="assets/art/repeat-l.webp" width="900" height="1118" alt="" loading="lazy" decoding="async"></picture>
+    <picture><source media="(max-width: 720px)" srcset="assets/art/repeat-r-s.webp"><img src="assets/art/repeat-r.webp" width="900" height="1118" alt="" loading="lazy" decoding="async"></picture>
+  </div>
+  <div class="wrap">
+    <h2 class="center">Play any ayah over and over.</h2>
+    <div class="margins">
       <div>
-        <h1>Read, repeat,<br>remember.</h1>
-        <img class="rule" src="assets/art/rule.webp" width="532" height="84" alt="" aria-hidden="true">
-        <p class="lead">
-          The Madina or Indopak mushaf, any ayah on repeat, and prayer times for your city.
-          Free forever, with no ads and no account.
-        </p>
-        <div class="cta">
-          <a class="badge ios-only" href="https://apps.apple.com/us/app/quran-pages-read-repeat/id6792413377">
-            <img class="day-only" src="assets/img/app-store-black.svg" width="162" height="54" alt="Download on the App Store">
-            <img class="night-only" src="assets/img/app-store-white.svg" width="162" height="54" alt="Download on the App Store">
-          </a>
-          <a class="badge play-badge" href="https://play.google.com/store/apps/details?id=com.hifzquran.app" aria-label="Get it on Google Play">
-            <span class="play-small">GET IT ON</span><span class="play-big">Google Play</span>
-          </a>
-        </div>
-        <p class="fine">Free · iPhone and iPad (iOS 17 or later) · Android (8.0 or later)</p>
+        <h3>Tap an ayah</h3>
+        <p>To play a few together, tap the first one and the last one.</p>
+        <h3>Choose how many times</h3>
+        <p>One by one, or one by one and then together, so each new ayah joins the ones before it.</p>
       </div>
-      <div class="stage">
-        <div class="illum shamsa" data-art="assets/art/shamsa" data-maps="base,time,mat" data-dur="2.2" data-eager aria-hidden="true">
-          <img src="assets/art/shamsa.webp" width="600" height="600" alt="" decoding="async" fetchpriority="high">
-        </div>
-        <picture class="front">
-          <source srcset="assets/shots/fatihah.webp" type="image/webp">
-          <img class="phone" src="assets/shots/fatihah.jpg" width="660" height="1434" alt="Al-Fatihah on page 1, its seven ayat in a clean oval inside a painted lapis and gold opening, the surah's name in a cartouche above" decoding="async" fetchpriority="high">
-        </picture>
+      <div class="phone"><img src="assets/shots/repeat.webp" width="720" height="1564" alt="The Repeat sheet for Al-Mulk, ayat 1 to 4: each ayah three times on its own, then three times together, and a place to choose when you say it yourself" loading="lazy" decoding="async"></div>
+      <div>
+        <h3>Take your turn</h3>
+        <p>Leave a gap after each play and say it after the reciter, or say it from memory.</p>
+        <h3>Listen anywhere</h3>
+        <p>31 reciters. It plays with the phone locked, and with no internet once a surah is saved.</p>
       </div>
-    </div>
-  </section>
-
-  <!-- A vine grows across the page, from the middle out, as the app paints its pages in -->
-  <div class="vine" aria-hidden="true">
-    <div class="illum" data-art="assets/art/vine-a" data-maps="time,mat" data-dur="3.2">
-      <img src="assets/art/vine-a.webp" width="2400" height="312" alt="" loading="lazy" decoding="async">
     </div>
   </div>
+</section>
 
-  <!-- THE QURAN TAB: by day and in Dark -->
-  <section id="tab" class="band flip">
-    <div class="wrap band-grid">
-      <div class="copy reveal">
-        <h2>Paper and gold, or lapis and gold.</h2>
-        <ul>
-          <li>Continue takes you back to the page you left, with Listen and Repeat beside it.</li>
-          <li>The surahs you read lately, then every surah with its own painting. A Kaaba marks a Makkan surah, and a mosque a Madinan one.</li>
-          <li>Or the 30 juz. Tap one to open the page where it starts.</li>
-          <li>How many days in a row you have read. On Friday, a note to read Surah al-Kahf.</li>
-          <li>Light is paper and gold. Dark is deep blue and gold. Choose one in Settings.</li>
-        </ul>
-      </div>
-      <div class="media two reveal later">
-        <picture>
-          <source srcset="assets/shots/quran-day.webp" type="image/webp">
-          <img class="phone" src="assets/shots/quran-day.jpg" width="660" height="1434" alt="The Quran tab in Light: Continue with Al-Baqarah on a deep blue panel with Listen and Repeat, the surahs read lately as four round paintings, and the list of surahs" loading="lazy" decoding="async">
-        </picture>
-        <picture>
-          <source srcset="assets/shots/quran-night.webp" type="image/webp">
-          <img class="phone" src="assets/shots/quran-night.jpg" width="660" height="1434" alt="The Quran tab in Dark, deep blue and gold: Continue with Al-Baqarah, the surahs read lately, and the list of surahs" loading="lazy" decoding="async">
-        </picture>
-      </div>
-    </div>
-  </section>
+<!-- MEANING -->
+<section class="paper" id="meaning">
+  <div class="wrap center">
+    <h2>Read what it means, beside the page.</h2>
+    <p class="first">24 translations in 17 languages, and a short tafsir for every ayah in 9 languages. Press and hold a word to see what that one word means.</p>
+    <picture>
+      <source media="(max-width: 720px)" srcset="assets/shots/meaning-s.webp" width="800" height="1139">
+      <img class="screen" src="assets/shots/meaning.webp" width="2000" height="1500" alt="Surah Az-Zumar on an iPad, with ayah 53 chosen on the page, and its meaning and tafsir beside it" loading="lazy" decoding="async">
+    </picture>
+  </div>
+</section>
 
-  <!-- THE SURAHS' PAINTINGS: shown, not sold. A strip of the app's own
-       tiles drifting past between gold rules, the gold catching the light.
-       The second row is the first again, so the loop has no seam. -->
-  <section class="frieze" aria-label="Some of the surah paintings from the app">
-    <div class="frieze-track">
-      <ul class="frieze-row">
-        <li><div class="illum" data-art="assets/art/tile-001"><img src="assets/art/tile-001.webp" width="480" height="261" alt="The painting for Al-Fatihah in the list of surahs" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-002"><img src="assets/art/tile-002.webp" width="480" height="261" alt="The painting for Al-Baqarah in the list of surahs" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-018"><img src="assets/art/tile-018.webp" width="480" height="261" alt="The painting for Al-Kahf in the list of surahs" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-019"><img src="assets/art/tile-019.webp" width="480" height="261" alt="The painting for Maryam in the list of surahs" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-036"><img src="assets/art/tile-036.webp" width="480" height="261" alt="The painting for Ya-Sin in the list of surahs" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-055"><img src="assets/art/tile-055.webp" width="480" height="261" alt="The painting for Ar-Rahman in the list of surahs" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-067"><img src="assets/art/tile-067.webp" width="480" height="261" alt="The painting for Al-Mulk in the list of surahs" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-097"><img src="assets/art/tile-097.webp" width="480" height="261" alt="The painting for Al-Qadr in the list of surahs" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-103"><img src="assets/art/tile-103.webp" width="480" height="261" alt="The painting for Al-'Asr in the list of surahs" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-106"><img src="assets/art/tile-106.webp" width="480" height="261" alt="The painting for Quraysh in the list of surahs" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-112"><img src="assets/art/tile-112.webp" width="480" height="261" alt="The painting for Al-Ikhlas in the list of surahs" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-114"><img src="assets/art/tile-114.webp" width="480" height="261" alt="The painting for An-Nas in the list of surahs" loading="lazy" decoding="async"></div></li>
-      </ul>
-      <ul class="frieze-row" aria-hidden="true">
-        <li><div class="illum" data-art="assets/art/tile-001"><img src="assets/art/tile-001.webp" width="480" height="261" alt="" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-002"><img src="assets/art/tile-002.webp" width="480" height="261" alt="" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-018"><img src="assets/art/tile-018.webp" width="480" height="261" alt="" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-019"><img src="assets/art/tile-019.webp" width="480" height="261" alt="" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-036"><img src="assets/art/tile-036.webp" width="480" height="261" alt="" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-055"><img src="assets/art/tile-055.webp" width="480" height="261" alt="" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-067"><img src="assets/art/tile-067.webp" width="480" height="261" alt="" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-097"><img src="assets/art/tile-097.webp" width="480" height="261" alt="" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-103"><img src="assets/art/tile-103.webp" width="480" height="261" alt="" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-106"><img src="assets/art/tile-106.webp" width="480" height="261" alt="" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-112"><img src="assets/art/tile-112.webp" width="480" height="261" alt="" loading="lazy" decoding="async"></div></li>
-        <li><div class="illum" data-art="assets/art/tile-114"><img src="assets/art/tile-114.webp" width="480" height="261" alt="" loading="lazy" decoding="async"></div></li>
-      </ul>
-    </div>
-  </section>
+<!-- ONE AYAH -->
+<section class="leaf teal" id="one-ayah">
+  <div class="garden" aria-hidden="true">
+    <picture><source media="(max-width: 720px)" srcset="assets/art/ayah-l-s.webp"><img src="assets/art/ayah-l.webp" width="900" height="1087" alt="" loading="lazy" decoding="async"></picture>
+    <picture><source media="(max-width: 720px)" srcset="assets/art/ayah-r-s.webp"><img src="assets/art/ayah-r.webp" width="900" height="1087" alt="" loading="lazy" decoding="async"></picture>
+  </div>
+  <div class="wrap center">
+    <h2>One ayah at a time.</h2>
+    <p class="first">The ayah in large letters, with its meaning under it. Read it, listen to it, then turn to the next.</p>
+    <img class="sheet card" src="assets/shots/one-ayah.webp" width="1240" height="855" alt="Al-Baqarah, ayah 152, in large letters, with its meaning: So remember Me; I will remember you. And be grateful to Me and do not deny Me." loading="lazy" decoding="async">
+    <p class="after">Choose how much to read each day, from one ayah to a whole juz. The app shows the days you have read, and you can rest one day a week.</p>
+  </div>
+</section>
 
-  <!-- REPEAT: the heart of the app -->
-  <section id="repeat" class="band">
-    <div class="wrap band-grid">
-      <div class="copy reveal">
-        <h2>Play any ayah over and over.</h2>
-        <ul>
-          <li>Tap an ayah. To play more than one, tap the first and the last.</li>
-          <li>Choose how many times each ayah plays, and a pause after it so you can recite.</li>
-          <li>Or press Listen to play from this page to the end of the surah.</li>
-          <li>31 reciters. It keeps playing when your phone is locked.</li>
-          <li>An ayah you have played once plays again with no internet.</li>
-          <li>Or save any surah, or all 114, ahead of time: go to Settings, then Saved recitations.</li>
-        </ul>
-      </div>
-      <div class="media two reveal later">
-        <picture>
-          <source srcset="assets/shots/mushaf.webp" type="image/webp">
-          <img class="phone" src="assets/shots/mushaf.jpg" width="660" height="1434" alt="Surah Al-Mulk on page 562 with ayat 1 to 4 chosen, and Repeat at the foot of the page" loading="lazy" decoding="async">
-        </picture>
-        <picture>
-          <source srcset="assets/shots/repeat.webp" type="image/webp">
-          <img class="phone" src="assets/shots/repeat.jpg" width="660" height="1434" alt="The Repeat sheet for Al-Mulk, ayat 1 to 4: how many times each ayah plays, the reciter, and saving the surah to play with no internet" loading="lazy" decoding="async">
-        </picture>
-      </div>
-    </div>
-  </section>
-
-  <!-- THE MUSHAF: screens left, words right -->
-  <section id="mushaf" class="band flip">
-    <div class="wrap band-grid">
-      <div class="copy reveal">
-        <h2>The same pages as your printed Quran.</h2>
-        <ul>
-          <li>Page 562 here is page 562 in your printed Quran, line for line. The screen stays on while you read.</li>
-          <li>Madina, Classic and Indopak prints. The Madina print can show tajweed colours.</li>
-          <li>The Indopak 15-line pages in the book's own calligraphy, checked line by line. Painted in the style of the old Qurans of India. In South Asia, the app opens on Indopak.</li>
-          <li>Find any ayah: type a surah and a number, like Baqarah 255.</li>
-          <li>19 translations in 17 languages, and a short tafsir for every ayah in 9 languages. Press and hold a word to see what it means.</li>
-        </ul>
-      </div>
-      <div class="media two reveal later">
-        <picture>
-          <source srcset="assets/shots/baqarah.webp" type="image/webp">
-          <img class="phone" src="assets/shots/baqarah.jpg" width="660" height="1434" alt="The opening of Al-Baqarah on page 2, its first five ayat in a clean oval inside a painted gold and blue page" loading="lazy" decoding="async">
-        </picture>
-        <picture>
-          <source srcset="assets/shots/indopak.webp" type="image/webp">
-          <img class="phone" src="assets/shots/indopak.jpg" width="660" height="1434" alt="The opening of Al-Baqarah in the Indopak 15-line mushaf, in the printed book's own calligraphy, framed in a Mughal painting of red, gold and blue flowers" loading="lazy" decoding="async">
-        </picture>
-      </div>
-    </div>
-  </section>
-
-  <!-- SALAH: words left, screens right -->
-  <section id="salah" class="band">
-    <div class="wrap band-grid">
-      <div class="copy reveal">
-        <h2>Prayer times for your own city.</h2>
-        <ul>
-          <li>Prayer times by the method most people use in your country. They change when you travel.</li>
-          <li>A countdown to the next prayer, and the whole day on one page with the path of the sun.</li>
-          <li>The qibla on an astrolabe that turns with your phone, and the distance to Makkah.</li>
-          <li>An adhan or an alarm for each prayer, only if you turn it on.</li>
-          <li>Widgets for the Home Screen and Lock Screen, and the next prayer on your Apple Watch.</li>
-        </ul>
-      </div>
-      <div class="media two reveal later">
-        <picture>
-          <source srcset="assets/shots/salah.webp" type="image/webp">
-          <img class="phone" src="assets/shots/salah.jpg" width="660" height="1434" alt="The Salah tab in Kuala Lumpur: Asr in 3 hours 1 minute, the path of the sun through the day in gold, and the prayer times" loading="lazy" decoding="async">
-        </picture>
-        <picture>
-          <source srcset="assets/shots/qibla.webp" type="image/webp">
-          <img class="phone" src="assets/shots/qibla.jpg" width="660" height="1434" alt="The qibla as a gold and blue astrolabe: You are facing the Qibla, 293 degrees from north, 6,970 km to Makkah" loading="lazy" decoding="async">
-        </picture>
-      </div>
-    </div>
-  </section>
-
-  <!-- DUA: screen left, words right -->
-  <section id="dua" class="band flip">
-    <div class="wrap band-grid">
-      <div class="copy reveal">
-        <h2>Morning and evening duas.</h2>
-        <ul>
-          <li>The duas for this time of day come first, under a painted heading.</li>
-          <li>The morning and evening sets, duas after the prayer, and durood.</li>
-          <li>Every dua says where it comes from.</li>
-        </ul>
-      </div>
-      <div class="media one reveal later">
-        <picture>
-          <source srcset="assets/shots/dua.webp" type="image/webp">
-          <img class="phone" src="assets/shots/dua.jpg" width="660" height="1434" alt="The Dua tab in the evening: the evening set first under a painted lapis and gold heading, then the sets for every day and the duas for when you need them" loading="lazy" decoding="async">
-        </picture>
-      </div>
-    </div>
-  </section>
-
-  <!-- The second vine, from its own seed -->
-  <div class="vine" aria-hidden="true">
-    <div class="illum" data-art="assets/art/vine-b" data-maps="time,mat" data-dur="3.2">
-      <img src="assets/art/vine-b.webp" width="2400" height="312" alt="" loading="lazy" decoding="async">
+<!-- THE FILM: silent, and it starts only when someone presses play -->
+<section class="paper" id="film">
+  <div class="wrap film">
+    <video controls muted playsinline preload="none" poster="assets/shots/film.webp" width="864" height="1080" aria-label="A silent film of the app, 35 seconds long: the pages, the Repeat sheet, prayer times and duas"><source src="assets/shots/film.mp4" type="video/mp4"></video>
+    <div>
+      <h2>The app in 35 seconds.</h2>
+      <p class="first">The pages, the repeating, the prayer times and the duas, one after the other. The film has no sound.</p>
     </div>
   </div>
+</section>
 
-  <!-- IPHONE DUO AND IPAD: the open book, wide, under its own head -->
-  <section id="duo" class="spread center">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <h2>Two pages open, like a printed Quran.</h2>
-        <p class="lead">Open your iPhone Duo, or turn your iPad on its side. Tap the page to show the buttons,
-        and again to hide them. The surah list and the meaning open beside the page.</p>
-      </div>
-      <picture class="reveal later">
-        <img class="duo" src="assets/shots/duo-spread.webp" width="1920" height="1351" alt="An open iPhone Duo with the first two Indopak pages side by side, painted in the Mughal style: Al-Fatihah on the right and the opening of Al-Baqarah on the left" loading="lazy" decoding="async">
-      </picture>
-      <p class="spread-note">Closed, the iPhone Duo shows one page, like any iPhone.</p>
-    </div>
-  </section>
 
-  <!-- THE PEN: a page of its own. Writing on the page, and People: each
-       person on one iPad keeps their own writing. All three are real
-       screens: the pen bar and People from 4.0, the page with writing from
-       4.8 (86) on the 13-inch iPad, 17 November 2026. It is the Quran's last
-       page, 604, and not Al-Fatihah: on the two painted opening pages the
-       painting still covers the writing, until the app is mended. -->
-  <section id="pen" class="pen-feature">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <h2>Write notes on the page.</h2>
-        <p class="lead">On iPad, highlight an ayah, underline a word, or make a mark in the margin, with Apple Pencil
-        or your finger. Your writing goes under the letters, so it never covers the words of the Quran.</p>
-      </div>
-      <div class="pen-grid">
-        <figure class="pen-page reveal">
-          <picture>
-            <source srcset="assets/shots/pen.webp" type="image/webp">
-            <img class="pad" src="assets/shots/pen.png" width="760" height="1013" alt="The last page of the Quran on an iPad with the pen out: the first ayah of Al-Ikhlas highlighted in gold, a red line under the first ayah of Al-Falaq, a blue tick in the margin beside An-Nas, and the pen's tools at the foot of the page" loading="lazy" decoding="async">
-          </picture>
-        </figure>
-        <div class="pen-steps">
-          <div class="pen-step card reveal">
-            <p class="step-n">1</p>
-            <h3>Highlight, underline, write</h3>
-            <p>Tap the page, then Pen. Choose the pen or the highlighter, and one of five colours. The eraser rubs out.</p>
-            <img class="bar day-only" src="assets/shots/pen-bar.webp" width="1368" height="110" alt="The pen's bar: the name of the person writing (Me), the pen, the highlighter and the eraser, five colours, and Done" loading="lazy" decoding="async">
-            <img class="bar night-only" src="assets/shots/pen-bar-dark.webp" width="1368" height="110" alt="The pen's bar in Dark: the name of the person writing (Me), the pen, the highlighter and the eraser, five colours, and Done" loading="lazy" decoding="async">
-          </div>
-          <div class="pen-step card reveal later">
-            <p class="step-n">2</p>
-            <h3>Everyone keeps their own writing</h3>
-            <p>A family or a class can share one iPad. Tap your name in the pen's bar to choose who is writing,
-            or Add someone. The page shows only that person's writing.</p>
-            <img class="people day-only" src="assets/shots/people.webp" width="804" height="1016" alt="People: Me, and Aisha, Yusuf and Maryam under Others, each with their own writing, and Add someone" loading="lazy" decoding="async">
-            <img class="people night-only" src="assets/shots/people-dark.webp" width="804" height="1016" alt="People in Dark: Me, and Aisha, Yusuf and Maryam under Others, and Add someone" loading="lazy" decoding="async">
-          </div>
-        </div>
-      </div>
-      <ul class="pen-notes reveal">
-        <li>Your writing stays on its page. One switch hides it.</li>
-        <li>Kept on your iPad and in its backup, and nowhere else.</li>
-        <li>The pen works on the open iPhone Duo too.</li>
+<!-- SALAH -->
+<section class="leaf violet" id="salah">
+  <div class="vines" aria-hidden="true">
+    <picture><source media="(max-width: 720px)" srcset="assets/art/salah-l-s.webp"><img src="assets/art/salah-l.webp" width="1000" height="340" alt="" loading="lazy" decoding="async"></picture>
+    <picture><source media="(max-width: 720px)" srcset="assets/art/salah-r-s.webp"><img src="assets/art/salah-r.webp" width="1000" height="340" alt="" loading="lazy" decoding="async"></picture>
+  </div>
+  <div class="wrap beside">
+    <div>
+      <h2>Prayer times for your city.</h2>
+      <p class="first">Worked out by the method most people use in your country. When you travel, they change with you.</p>
+      <ul class="ruled">
+        <li>The whole day on one page, with the path of the sun</li>
+        <li>An adhan or an alarm, only for the prayers you choose</li>
+        <li>The qibla, and how far you are from Makkah</li>
+        <li>Widgets for the Home Screen and the Lock Screen</li>
+        <li>The next prayer on your Apple Watch</li>
       </ul>
     </div>
-  </section>
-
-  <!-- REVIEWS: App Store and Google Play reviews, word for word, with the names
-       the store shows. Only real ones, newest first. On 1 December 2026 these
-       thirteen were every written review on both stores (eleven on the App
-       Store, two on Google Play); the owner asked for all of them.
-       Google Play shows
-       no country, so its card names the store instead. A review in another
-       language carries an English line under it. -->
-  <section id="reviews" class="reviews center">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <h2>Reviews from the App&nbsp;Store and Google&nbsp;Play.</h2>
-      </div>
-      <div class="said">
-        <figure class="review card reveal">
-          <blockquote>
-            <p>Alhamdulillah. The app has everything I was looking for reciting the Qur'an. In addition the aesthetics are very pleasant. May Allah reward your endeavour.</p>
-          </blockquote>
-          <figcaption>Kazi Mohammad Zakaria <span>· Google Play, November 2026</span></figcaption>
-        </figure>
-        <figure class="review card reveal later">
-          <blockquote>
-            <p class="r-title">Amazing App</p>
-            <p>Undoubtedly one of the best Quran apps. The experience on duo is one of the finest. The animations, the clarity, the scripture, etc  everything is perfect. May God bless you</p>
-          </blockquote>
-          <figcaption>hammadkhan97 <span>· Malaysia, November 2026</span></figcaption>
-        </figure>
-        <figure class="review card reveal">
-          <blockquote>
-            <p class="r-title">Good one</p>
-            <p>I would've rated 5 if it had urdu translation kanz ul eman</p>
-          </blockquote>
-          <figcaption>owaisraza12 <span>· Pakistan, November 2026</span></figcaption>
-        </figure>
-        <figure class="review card reveal later">
-          <blockquote>
-            <p class="r-title">Masallah</p>
-            <p>Tabarakallah</p>
-          </blockquote>
-          <figcaption>Abdul571 <span>· Germany, November 2026</span></figcaption>
-        </figure>
-        <figure class="review card reveal">
-          <blockquote lang="id">
-            <p class="r-title">Quran</p>
-            <p>Sangat bagus audio y</p>
-          </blockquote>
-          <div class="r-english">
-            <p class="r-label">In English</p>
-            <p>The audio is very good.</p>
-          </div>
-          <figcaption>Wabunnn <span>· Japan, November 2026</span></figcaption>
-        </figure>
-        <figure class="review card reveal later">
-          <blockquote>
-            <p>The most lively Quran app I have seen.</p>
-          </blockquote>
-          <figcaption>Samir Ahmed <span>· Google Play, November 2026</span></figcaption>
-        </figure>
-        <figure class="review card reveal">
-          <blockquote>
-            <p class="r-title">Helpful</p>
-            <p>It’s super helpful for me and it’s also really easy and clear.<br>⭐️⭐️⭐️⭐️⭐️☪️💖</p>
-          </blockquote>
-          <figcaption>Al Quran Memorizer💖 <span>· United States, November 2026</span></figcaption>
-        </figure>
-        <figure class="review card reveal later">
-          <blockquote>
-            <p class="r-title">Most lively Quran app I have seen</p>
-            <p>and it’s free!</p>
-          </blockquote>
-          <figcaption>Steamcore <span>· United States, November 2026</span></figcaption>
-        </figure>
-        <figure class="review card reveal">
-          <blockquote>
-            <p class="r-title">So good</p>
-            <p>Thanks to the developer, May Allah bless you</p>
-          </blockquote>
-          <figcaption>Abu Dihyah <span>· Malaysia, October 2026</span></figcaption>
-        </figure>
-        <figure class="review card reveal later">
-          <blockquote>
-            <p class="r-title">Best Quran app for the iPhone Duo</p>
-            <p>Most polished Quran app created, I prefer the indo pak script and this makes it very easy to use with the Duo!</p>
-          </blockquote>
-          <figcaption>ImmortalChef <span>· Canada, October 2026</span></figcaption>
-        </figure>
-        <figure class="review card reveal">
-          <blockquote>
-            <p class="r-title">Free app</p>
-            <p>Loved the app, let allah give a place in heaven who made this app for free</p>
-          </blockquote>
-          <figcaption>Izza_chockly <span>· India, October 2026</span></figcaption>
-        </figure>
-        <figure class="review card reveal later">
-          <blockquote>
-            <p class="r-title">Best Quran App</p>
-            <p>The best well thought out Quran app I ever used. I have used multiple different ones over the last few years but this one is clean, and the UI is very nice. May Allah bless the maker of this app</p>
-          </blockquote>
-          <figcaption>runnerboy67 <span>· Canada, October 2026</span></figcaption>
-        </figure>
-        <figure class="review card reveal">
-          <blockquote lang="ar" dir="rtl">
-            <p class="r-title">تطبيق رائع جدا</p>
-            <p>تطبيق مرة حلو يخليك تحفظ جد وشكر خاص للمطور🫡</p>
-          </blockquote>
-          <div class="r-english">
-            <p class="r-label">In English</p>
-            <p class="r-title">A really great app</p>
-            <p>A very nice app. It really makes you memorize. Special thanks to the developer.</p>
-          </div>
-          <figcaption><bdi lang="ar">ناقد اسطوري</bdi> <span>· Saudi Arabia, September 2026</span></figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- QUESTIONS: the doubts people have before they download -->
-  <!-- QUESTIONS: the doubts people have before they download. A ruled list,
-       not boxes. Is it free is answered by the promise in the last panel. -->
-  <section id="questions" class="questions center">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <h2>Questions before you download.</h2>
-      </div>
-      <div class="qa">
-        <div class="q reveal">
-          <h3>Is the mushaf the same as my printed one?</h3>
-          <p>Yes. The Madina pages match the printed mushaf line for line. The Indopak 15-line pages were checked line by line against the printed book. The painting is only around the words.</p>
-        </div>
-        <div class="q reveal later">
-          <h3>Do I need the internet?</h3>
-          <p>Only to download a recitation: the first time you play it, or ahead of time from Settings, then Saved recitations. The mushaf, translations, tafsir and duas are inside the app.</p>
-        </div>
-        <div class="q reveal">
-          <h3>Does the app listen to me?</h3>
-          <p>No. The app cannot use the microphone. Nothing you recite is heard or recorded.</p>
-        </div>
-        <div class="q reveal later">
-          <h3>The gold moves with my phone. Is that tracking me?</h3>
-          <p>No. The app reads only how the phone is tilted, to move the light on the gold. It keeps nothing and sends nothing.</p>
-        </div>
-        <div class="q reveal">
-          <h3>Is it on Android?</h3>
-          <p>Yes. It is <a href="https://play.google.com/store/apps/details?id=com.hifzquran.app">on Google Play</a>, the same app as on iPhone and iPad.</p>
-        </div>
-        <div class="q reveal later">
-          <h3>Something else?</h3>
-          <p>The <a href="support.html">Support page</a> answers more, and a real person reads every email.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- The third vine, before the last panel -->
-  <div class="vine" aria-hidden="true">
-    <div class="illum" data-art="assets/art/vine-c" data-maps="time,mat" data-dur="3.2">
-      <img src="assets/art/vine-c.webp" width="2400" height="312" alt="" loading="lazy" decoding="async">
+    <div class="phones">
+      <div class="phone"><img src="assets/shots/salah.webp" width="680" height="1477" alt="The Salah page: Asr in 1 hour 3 minutes, the path of the sun, and the six times of the day" loading="lazy" decoding="async"></div>
+      <div class="phone"><img src="assets/shots/widgets.webp" width="680" height="1477" alt="Three widgets on a Home Screen: the six times of the day beside a gold line, the next prayer, and the Islamic date" loading="lazy" decoding="async"></div>
+      <div class="watch"><img src="assets/shots/watch.webp" width="422" height="514" alt="Prayer times on an Apple Watch, with Dhuhr next at 13:00" loading="lazy" decoding="async"></div>
     </div>
   </div>
+</section>
 
-  <!-- GET IT, and our promise: the button again, inside the store banner's
-       painted border, with why it is free -->
-  <section id="get" class="get">
-    <div class="wrap">
-      <div class="framed reveal" id="private">
-        <picture>
-          <source srcset="assets/img/app-icon.webp" type="image/webp">
-          <img class="get-icon" src="assets/img/apple-touch-icon.png" width="96" height="96" alt="" aria-hidden="true" loading="lazy">
-        </picture>
-        <h2>Free forever. No ads, ever.</h2>
-        <p class="lead">
-          Quran Pages will always be free, and it will never show an ad. So nothing haram, and nothing you
-          would not want your family to see, can ever appear next to the Quran.
-        </p>
-        <p class="promise">
-          There is no account and we have no servers, so nothing about you comes to us. Your progress stays
-          on your phone or iPad. Read the <a href="privacy.html">privacy policy</a>.
-        </p>
-        <div class="cta">
-          <a class="badge ios-only" href="https://apps.apple.com/us/app/quran-pages-read-repeat/id6792413377">
-            <img class="day-only" src="assets/img/app-store-black.svg" width="162" height="54" alt="Download on the App Store">
-            <img class="night-only" src="assets/img/app-store-white.svg" width="162" height="54" alt="Download on the App Store">
-          </a>
-          <a class="badge play-badge" href="https://play.google.com/store/apps/details?id=com.hifzquran.app" aria-label="Get it on Google Play">
-            <span class="play-small">GET IT ON</span><span class="play-big">Google Play</span>
-          </a>
+<!-- DUA -->
+<section class="leaf ruby" id="dua">
+  <div class="garden" aria-hidden="true">
+    <picture><source media="(max-width: 720px)" srcset="assets/art/dua-l-s.webp"><img src="assets/art/dua-l.webp" width="900" height="1055" alt="" loading="lazy" decoding="async"></picture>
+    <picture><source media="(max-width: 720px)" srcset="assets/art/dua-r-s.webp"><img src="assets/art/dua-r.webp" width="900" height="1055" alt="" loading="lazy" decoding="async"></picture>
+  </div>
+  <div class="wrap center">
+    <h2>Duas for every part of the day.</h2>
+    <p class="first">The morning ones come first in the morning, and the evening ones in the evening. There are more for sleep, travel, food and the masjid.</p>
+    <div class="phone"><img src="assets/shots/dua.webp" width="720" height="1564" alt="The Dua page in the morning: 24 morning duas under a painted heading, then the evening, after the prayer, durood, and duas for when you need them" loading="lazy" decoding="async"></div>
+    <p class="after">73 duas, and every one says where it comes from.</p>
+  </div>
+</section>
+
+<!-- NIGHT: the picture's own colour is the colour of the leaf, so the pages have no edge -->
+<section class="leaf deep night" id="night">
+  <div class="wrap center">
+    <h2>At night the paper turns deep blue.</h2>
+  </div>
+  <picture>
+    <source media="(max-width: 720px)" srcset="assets/shots/night-s.webp" width="800" height="1343">
+    <img src="assets/shots/night.webp" srcset="assets/shots/night-m.webp 1200w, assets/shots/night.webp 2100w" sizes="(max-width: 1500px) 88vw, 1320px" width="2100" height="1756" alt="Two pages at night, cream letters and gold ayah marks on deep blue, with the opening of Surah Ar-Rahman on the right" loading="lazy" decoding="async">
+  </picture>
+</section>
+
+<!-- BIG SCREENS -->
+<section class="paper" id="pen">
+  <div class="wrap big">
+    <figure>
+      <img class="duo" src="assets/shots/duo-spread.webp" width="1920" height="1351" alt="An open iPhone Duo with the first two Indopak pages side by side: Al-Fatihah on the right and Al-Baqarah on the left" loading="lazy" decoding="async">
+      <figcaption><h2>Two pages open, like a book.</h2><p>Open an iPhone Duo, or turn an iPad on its side. Closed, the Duo shows one page like any iPhone.</p></figcaption>
+    </figure>
+    <figure>
+      <img class="screen" src="assets/shots/pen.webp" width="1100" height="1467" alt="The last page of the Quran on an iPad: the first ayah of Al-Ikhlas marked in gold, a tick in the margin beside An-Nas, and the pens at the foot of the page" loading="lazy" decoding="async">
+      <figcaption><h2>Write on the page.</h2><p>Mark an ayah or make a note with Apple Pencil or your finger. The ink goes under the letters. A family or a class can share one iPad, and each person sees only their own writing.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- REVIEWS: word for word, newest first. A review in another language has an English line under it. -->
+<section class="leaf green" id="reviews">
+  <div class="vines" aria-hidden="true">
+    <picture><source media="(max-width: 720px)" srcset="assets/art/reviews-l-s.webp"><img src="assets/art/reviews-l.webp" width="1000" height="340" alt="" loading="lazy" decoding="async"></picture>
+    <picture><source media="(max-width: 720px)" srcset="assets/art/reviews-r-s.webp"><img src="assets/art/reviews-r.webp" width="1000" height="340" alt="" loading="lazy" decoding="async"></picture>
+  </div>
+  <div class="wrap">
+    <h2 class="center">What people wrote.</h2>
+    <p class="first center">On the App Store and Google Play, in their own words.</p>
+    <div class="letters">
+      <figure class="review">
+        <blockquote>
+          <p>Alhamdulillah. The app has everything I was looking for reciting the Qur'an. In addition the aesthetics are very pleasant. May Allah reward your endeavour.</p>
+        </blockquote>
+        <figcaption>Kazi Mohammad Zakaria <span>· Google Play, November 2026</span></figcaption>
+      </figure>
+      <figure class="review">
+        <blockquote>
+          <p class="r-title">Amazing App</p>
+          <p>Undoubtedly one of the best Quran apps. The experience on duo is one of the finest. The animations, the clarity, the scripture, etc  everything is perfect. May God bless you</p>
+        </blockquote>
+        <figcaption>hammadkhan97 <span>· Malaysia, November 2026</span></figcaption>
+      </figure>
+      <figure class="review">
+        <blockquote>
+          <p class="r-title">Good one</p>
+          <p>I would've rated 5 if it had urdu translation kanz ul eman</p>
+        </blockquote>
+        <figcaption>owaisraza12 <span>· Pakistan, November 2026</span></figcaption>
+        <p class="reply">Kanz ul Iman has been in the app since version 4.8.</p>
+      </figure>
+      <figure class="review">
+        <blockquote>
+          <p class="r-title">Masallah</p>
+          <p>Tabarakallah</p>
+        </blockquote>
+        <figcaption>Abdul571 <span>· Germany, November 2026</span></figcaption>
+      </figure>
+      <figure class="review">
+        <blockquote lang="id">
+          <p class="r-title">Quran</p>
+          <p>Sangat bagus audio y</p>
+        </blockquote>
+        <div class="r-english">
+          <p class="r-label">In English</p>
+          <p>The audio is very good.</p>
         </div>
-      </div>
+        <figcaption>Wabunnn <span>· Japan, November 2026</span></figcaption>
+      </figure>
+      <figure class="review">
+        <blockquote>
+          <p>The most lively Quran app I have seen.</p>
+        </blockquote>
+        <figcaption>Samir Ahmed <span>· Google Play, November 2026</span></figcaption>
+      </figure>
+      <figure class="review">
+        <blockquote>
+          <p class="r-title">Helpful</p>
+          <p>It’s super helpful for me and it’s also really easy and clear.<br>⭐️⭐️⭐️⭐️⭐️☪️💖</p>
+        </blockquote>
+        <figcaption>Al Quran Memorizer💖 <span>· United States, November 2026</span></figcaption>
+      </figure>
+      <figure class="review">
+        <blockquote>
+          <p class="r-title">Most lively Quran app I have seen</p>
+          <p>and it’s free!</p>
+        </blockquote>
+        <figcaption>Steamcore <span>· United States, November 2026</span></figcaption>
+      </figure>
+      <figure class="review">
+        <blockquote>
+          <p class="r-title">So good</p>
+          <p>Thanks to the developer, May Allah bless you</p>
+        </blockquote>
+        <figcaption>Abu Dihyah <span>· Malaysia, October 2026</span></figcaption>
+      </figure>
+      <figure class="review">
+        <blockquote>
+          <p class="r-title">Best Quran app for the iPhone Duo</p>
+          <p>Most polished Quran app created, I prefer the indo pak script and this makes it very easy to use with the Duo!</p>
+        </blockquote>
+        <figcaption>ImmortalChef <span>· Canada, October 2026</span></figcaption>
+      </figure>
+      <figure class="review">
+        <blockquote>
+          <p class="r-title">Free app</p>
+          <p>Loved the app, let allah give a place in heaven who made this app for free</p>
+        </blockquote>
+        <figcaption>Izza_chockly <span>· India, October 2026</span></figcaption>
+      </figure>
+      <figure class="review">
+        <blockquote>
+          <p class="r-title">Best Quran App</p>
+          <p>The best well thought out Quran app I ever used. I have used multiple different ones over the last few years but this one is clean, and the UI is very nice. May Allah bless the maker of this app</p>
+        </blockquote>
+        <figcaption>runnerboy67 <span>· Canada, October 2026</span></figcaption>
+      </figure>
+      <figure class="review">
+        <blockquote lang="ar" dir="rtl">
+          <p class="r-title">تطبيق رائع جدا</p>
+          <p>تطبيق مرة حلو يخليك تحفظ جد وشكر خاص للمطور🫡</p>
+        </blockquote>
+        <div class="r-english">
+          <p class="r-label">In English</p>
+          <p class="r-title">A really great app</p>
+          <p>A very nice app. It really makes you memorize. Special thanks to the developer.</p>
+        </div>
+        <figcaption><bdi lang="ar">ناقد اسطوري</bdi> <span>· Saudi Arabia, September 2026</span></figcaption>
+      </figure>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- THANKS -->
-  <section class="thanks center" style="padding-top:16px;">
-    <div class="wrap">
-      <h2 class="thanks-title">With thanks to</h2>
-      <p class="sources reveal">
-        <span class="src">King Fahd Glorious Quran Printing Complex</span>
-        <span class="src">Quranic Universal Library</span>
-        <span class="src">Quran.com</span>
-        <span class="src">QuranEnc.com</span>
-        <span class="src">Tafsir Center for Quranic Studies</span>
-        <span class="src">QuranWBW</span>
-        <span class="src">everyayah.com</span>
-        <span class="src">IslamHouse</span>
-        <span class="src">GeoNames</span>
-        <span class="src">The reciters and translators</span>
-      </p>
+<!-- INSIDE: a contents page. The numbers come from the app (README, Counts). -->
+<section class="paper" id="inside">
+  <div class="wrap">
+    <h2 class="center">What is inside.</h2>
+    <dl class="contents">
+      <div><dt>Prints of the Quran: Madina, Classic, Indopak</dt><dd>3</dd></div>
+      <div><dt>Reciters</dt><dd>31</dd></div>
+      <div><dt>Surahs you can save and play with no internet</dt><dd>114</dd></div>
+      <div><dt>Translations, in 17 languages</dt><dd>24</dd></div>
+      <div><dt>Languages with a tafsir</dt><dd>9</dd></div>
+      <div><dt>Duas, each with its source</dt><dd>73</dd></div>
+      <div><dt>Adhans to choose from</dt><dd>12</dd></div>
+      <div><dt>Languages the app speaks: English, Arabic, Urdu, French, Indonesian</dt><dd>5</dd></div>
+      <div><dt>Ads, accounts, things to buy</dt><dd>None</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- QUESTIONS -->
+<section class="paper joined" id="questions">
+  <div class="wrap">
+    <h2 class="center">Questions before you download.</h2>
+    <dl class="questions">
+      <div><dt>Is it the same as my printed Quran?</dt><dd>Yes. The Madina pages match the printed one line for line. The Indopak pages were checked line by line against the printed book. The painting is only around the words.</dd></div>
+      <div><dt>Do I need the internet?</dt><dd>Only to download a recitation, the first time you play it or ahead of time from Settings, then Saved recitations. The pages, translations, tafsir and duas are inside the app.</dd></div>
+      <div><dt>Does the app listen to me?</dt><dd>No. The app cannot use the microphone. Nothing you recite is heard or recorded.</dd></div>
+      <div><dt>The gold moves with my phone. Is that tracking me?</dt><dd>No. The app reads only how the phone is tilted, to move the light on the gold. It keeps nothing and sends nothing.</dd></div>
+      <div><dt>Is it on Android?</dt><dd>Yes. It is <a href="https://play.google.com/store/apps/details?id=com.hifzquran.app">on Google Play</a>, the same app as on iPhone and iPad.</dd></div>
+      <div><dt>Something else?</dt><dd>The <a href="support.html">Support page</a> answers more, and a real person reads every email.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- GET IT, and our promise -->
+<section class="leaf blue get" id="get">
+  <div class="garden" aria-hidden="true">
+    <picture><source media="(max-width: 720px)" srcset="assets/art/get-l-s.webp"><img src="assets/art/get-l.webp" width="1000" height="1234" alt="" loading="lazy" decoding="async"></picture>
+    <picture><source media="(max-width: 720px)" srcset="assets/art/get-r-s.webp"><img src="assets/art/get-r.webp" width="1000" height="1234" alt="" loading="lazy" decoding="async"></picture>
+  </div>
+  <div class="wrap center" id="private">
+    <h2>Free forever. No ads, ever.</h2>
+    <p class="first">So nothing haram, and nothing you would not want your family to see, can ever appear next to the Quran.</p>
+    <p>There is no account and we have no servers, so nothing about you comes to us. Your progress stays on your phone or iPad. Read the <a href="privacy.html">privacy policy</a>.</p>
+    <div class="stores">
+      <a class="ios-only" href="https://apps.apple.com/us/app/quran-pages-read-repeat/id6792413377"><img src="assets/img/app-store-white.svg" width="162" height="54" alt="Download on the App Store"></a>
+      <a class="play" href="https://play.google.com/store/apps/details?id=com.hifzquran.app" aria-label="Get it on Google Play"><small>Get it on</small>Google Play</a>
     </div>
-  </section>
+  </div>
+</section>
 
 </main>
 
-<footer class="site-footer">
-  <div class="wrap foot-grid">
-    <div>
-      <a class="wordmark" href="/">
-        <span class="mark" aria-hidden="true"></span>
-        <b>Quran <i>Pages</i></b>
-      </a>
-      <!-- Al-Qamar 54:17, word for word from the app's own text (ayahs.json)
-           and Saheeh International (tr_en-saheeh.json). tools/check_site.py
-           checks both against the app. -->
-      <figure class="foot-ayah">
-        <p class="ar" lang="ar" dir="rtl">وَلَقَدۡ يَسَّرۡنَا ٱلۡقُرۡءَانَ لِلذِّكۡرِ فَهَلۡ مِن مُّدَّكِرٖ</p>
-        <p class="en">And We have certainly made the Qur’ān easy for remembrance, so is there any who will remember?</p>
-        <p class="ref">Al-Qamar 54:17, Saheeh International</p>
-      </figure>
-    </div>
-    <div>
-      <div class="foot-links">
-        <a href="support.html">Support</a>
-        <a href="privacy.html">Privacy</a>
-        <a href="terms.html">Terms</a>
-        <a href="mailto:contact@bluetomatostudio.com">Contact</a>
-      </div>
-      <p class="foot-note">© 2026 Blue Tomato Studio LLC · Made by Farhan Hossain</p>
-      <p class="foot-note">Quran Pages used to be called Hifz Quran.</p>
-      <p class="foot-note">Apple, the Apple logo, iPhone, iPad and Apple Pencil are trademarks of Apple Inc., registered in the U.S. and other countries and regions. App Store is a service mark of Apple Inc. Android and Google Play are trademarks of Google LLC.</p>
-    </div>
+<footer class="leaf deep">
+  <div class="wrap center">
+<!-- Al-Qamar 54:17, word for word from the app's own text (ayahs.json) and
+     Saheeh International (tr_en-saheeh.json). tools/check_site.py checks both. -->
+<figure class="foot-ayah">
+  <p class="ar" lang="ar" dir="rtl">وَلَقَدۡ يَسَّرۡنَا ٱلۡقُرۡءَانَ لِلذِّكۡرِ فَهَلۡ مِن مُّدَّكِرٖ</p>
+  <p class="en">And We have certainly made the Qur’ān easy for remembrance, so is there any who will remember?</p>
+  <p class="ref">Al-Qamar 54:17, Saheeh International</p>
+</figure>
+    <p class="colophon">With thanks to the King Fahd Glorious Quran Printing Complex, the Quranic Universal Library, Quran.com, QuranEnc.com, Tafsir Center for Quranic Studies, QuranWBW, everyayah.com, IslamHouse, GeoNames, and the reciters and translators.</p>
+    <nav aria-label="Foot">
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="mailto:contact@bluetomatostudio.com">Contact</a>
+    </nav>
+    <p class="note">© 2026 Blue Tomato Studio LLC. Made by Farhan Hossain. Quran Pages used to be called Hifz Quran.</p>
+    <p class="note">Apple, the Apple logo, iPhone, iPad, Apple Watch and Apple Pencil are trademarks of Apple Inc., registered in the U.S. and other countries and regions. App Store is a service mark of Apple Inc. Android and Google Play are trademarks of Google LLC.</p>
   </div>
 </footer>
 
-<script src="assets/site.js?v=20261117"></script>
+<script src="assets/site.js?v=20261223"></script>
 </body>
 </html>
