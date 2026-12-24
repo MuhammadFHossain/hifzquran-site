@@ -64,12 +64,12 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
   if (!gl) { still(); return; }
   var prog = gl.createProgram();
   [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].forEach(function (s) { var o = gl.createShader(s[0]); gl.shaderSource(o, s[1]); gl.compileShader(o); gl.attachShader(prog, o); });
-  gl.linkProgram(prog);
+  gl.bindAttribLocation(prog, 0, "p"); gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { still(); return; }
   gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, "p"); gl.linkProgram(prog); gl.useProgram(prog);
+  gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   function U(n) { return gl.getUniformLocation(prog, n); }
   var u = { prog: U("prog"), L: U("L"), size: U("size") };
@@ -82,9 +82,14 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
     return t;
   }
-  function load(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); }
+  // decoded away from the page's own thread where the browser can, so the page never stops
+  function load(src) {
+    return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }).then(function (i) {
+      return window.createImageBitmap ? createImageBitmap(i, { premultiplyAlpha: "none", colorSpaceConversion: "none" }).catch(function () { return i; }) : i;
+    });
+  }
 
-  var GROW = 2600, start = 0, grown = 0, near = true, running = false, plants = [];
+  var GROW = 3000, start = 0, grown = 0, near = true, running = false, plants = [];
   var light = [0, -0.62, 0.78], aim = light.slice();
   function point(x, y) {
     x = Math.max(-1, Math.min(1, x)) * 0.85; y = Math.max(-1, Math.min(1, y)) * 0.55 - 0.62;
@@ -125,9 +130,12 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
   })).then(function (ps) {
     plants = ps;
     plants.forEach(function (p) { p.el.appendChild(p.canvas); });
-    fit(); start = performance.now(); kick();
+    fit(); start = performance.now();
+    // below the first screen, as on a phone, they are already grown: nothing enters on scroll
+    if (els[0].getBoundingClientRect().top > innerHeight) { start -= GROW; grown = 1; draw(); }
+    kick();
     window.addEventListener("resize", function () { fit(); draw(); });
-    new IntersectionObserver(function (es) { near = es[es.length - 1].isIntersecting; kick(); }).observe(els[0]);
+    new IntersectionObserver(function (es) { near = es[es.length - 1].isIntersecting; kick(); }, { rootMargin: "200px" }).observe(els[0]);
     if (window.matchMedia("(pointer: fine)").matches) window.addEventListener("pointermove", function (e) { point(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); }, { passive: true });
     else window.addEventListener("deviceorientation", function (e) { if (e.gamma != null && e.beta != null) point(e.gamma / 35, (e.beta - 50) / 35); }, { passive: true });
   }).catch(still);

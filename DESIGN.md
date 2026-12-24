@@ -78,7 +78,8 @@ times) has gold scrolls in its two top corners instead.
 ## Movement
 
 One thing moves: the flowers at the very top of the front page grow once, as one plant,
-when the page opens, and their gold catches the light. Nothing else enters, slides, fades,
+when the page opens, and their gold catches the light. On a phone they stand below the first screen, so
+they are there already, finished. Nothing else enters, slides, fades,
 lifts or follows the scroll. With Reduce Motion or without JavaScript the finished painting is
 there from the start. In `/try/` only the app's own movements belong.
 

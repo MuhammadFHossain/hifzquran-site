@@ -34,10 +34,11 @@ FEAST = dict(lotus=("white", "red", "lapis"), rosette=("red", "white", "gold"), 
 # name: (width, height, colours, where the root stands, flowers back to front).
 # A flower is (x from the outer edge, y, kind, radius, lean towards the middle).
 PLANTS = {
-    "hero": (1100, 1640, WARM, 210, [
-        (150, 190, "tulip", 92, .10), (330, 420, "bud", 80, .42), (120, 520, "rosette", 112, -.05), (370, 690, "carnation", 116, .40),
-        (190, 830, "lotus", 140, .06), (520, 1010, "tulip", 98, .72), (110, 1130, "carnation", 112, -.18), (360, 1160, "rosette", 128, .30),
-        (690, 1340, "bud", 84, 1.0), (560, 1420, "lotus", 122, .70), (170, 1440, "tulip", 106, -.05), (330, 1510, "rosette", 116, .2)]),
+    "hero": (1100, 2440, WARM, 210, [
+        (160, 200, "tulip", 88, .05), (285, 430, "bud", 78, .30), (120, 560, "rosette", 104, -.06), (270, 760, "carnation", 108, .24), (120, 930, "lotus", 124, -.05),
+        (300, 1130, "tulip", 92, .22), (150, 1300, "rosette", 112, -.04), (420, 1420, "bud", 82, .42), (320, 1560, "lotus", 126, .30),
+        (110, 1690, "tulip", 98, -.10), (520, 1790, "carnation", 112, .62), (240, 1880, "carnation", 112, .05), (700, 2130, "bud", 84, 1.0), (440, 2010, "rosette", 124, .38),
+        (580, 2220, "lotus", 122, .70), (150, 2110, "lotus", 122, -.10), (330, 2300, "rosette", 116, .2)]),
     "repeat": (900, 1040, WARM, 200, [
         (130, 150, "lotus", 110, .05), (300, 390, "bud", 78, .5), (110, 520, "tulip", 92, -.12), (330, 640, "rosette", 116, .4),
         (150, 800, "carnation", 112, .0), (560, 850, "tulip", 92, .95), (400, 930, "lotus", 106, .5)]),
@@ -101,7 +102,7 @@ def paint(job):
         L.clock = ("open", m(x), y, r, t1 - .06, .42); KINDS[kind](L, m(x), y, r, -a if R else a, rnd, pal[kind])
     a = np.clip(L.a, 0, 1); rgb = np.where(a[..., None] > 1e-4, L.rgb / np.maximum(a, 1e-4)[..., None], 0)
     im = Image.fromarray((np.clip(np.dstack([rgb, a]), 0, 1) * 255).astype(np.uint8), "RGBA"); p = f"{OUT}/{name}-{side}"
-    im.save(p + ".webp", quality=84, method=6, alpha_quality=90); im.resize((W // 2, H // 2), Image.LANCZOS).save(p + "-s.webp", quality=84, method=6, alpha_quality=90)
+    im.save(p + ".webp", quality=84, method=6, alpha_quality=90); im.resize((W // 2, H // 2), Image.LANCZOS).save(p + "-s.webp", quality=74, method=6, alpha_quality=90)
     if name in GROWS:
         t = np.where(L.t > 0, .02 + .98 * L.t / L.t.max(), 0)
         Image.fromarray((t * 255).astype(np.uint8), "L").resize((W // 2, H // 2), Image.BILINEAR).save(p + "-time.png", optimize=True)

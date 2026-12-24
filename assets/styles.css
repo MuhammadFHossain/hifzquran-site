@@ -105,10 +105,11 @@ section + section::before, footer::before { content: ""; position: absolute; ins
 nav { display: flex; flex-wrap: wrap; gap: 8px 32px; }
 nav a { text-decoration: none; }
 nav a:hover { text-decoration: underline; }
-.hero h1 { margin-top: clamp(40px, 5.5vw, 80px); }
-.hero .note { margin-top: 24px; }
-.book { width: min(72vw, 864px); margin: clamp(48px, 5vw, 72px) auto 0; }
-.hero .garden > * { width: min(30vw, 520px); }
+.hero h1 { margin-top: clamp(32px, 4vw, 64px); }
+.hero .stores { margin-top: 32px; }
+.hero .note { margin-top: 16px; }
+.book { width: min(72vw, 864px); margin: clamp(40px, 4vw, 56px) auto 0; }
+.hero .garden > * { width: min(29vw, 500px); }
 
 /* ---- pages ---- */
 .sheets { display: grid; gap: clamp(24px, 5vw, 72px); justify-content: center; margin-top: 72px; }
@@ -182,7 +183,8 @@ nav a:hover { text-decoration: underline; }
 .get .first + p { margin-top: 20px; }
 .get .garden > * { width: min(28vw, 440px); }
 .foot-ayah .ar { font-family: UthmanicHafs, serif; font-size: clamp(1.75rem, 3.4vw, 2.5rem); line-height: 1.9; }
-.js .foot-ayah .ar:not(.ready) { visibility: hidden; }
+/* no face named until it is wanted: a hidden line would still fetch it */
+.js .foot-ayah .ar:not(.ready) { font-family: serif; visibility: hidden; }
 .foot-ayah .en { font-size: clamp(1.25rem, 1.7vw, 1.5rem); line-height: 1.45; max-width: 27em; margin: 16px auto 0; text-wrap: balance; }
 .foot-ayah .ref { font-size: 1rem; color: #E9C979; margin-top: 12px; }
 .colophon { max-width: 34em; margin-top: 80px; }
