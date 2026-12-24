@@ -127,11 +127,11 @@ window.Garden = (function () {
   function load(src, o) {
     if (tex[src]) return tex[src]; var t = tex[src] = { t: null, ready: false }; o = o || {};
     fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: o.alpha ? "premultiply" : "none", colorSpaceConversion: "none" }); }).then(function (i) {
-      t.t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!o.alpha);
+      if (!gl) return; t.t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!o.alpha);
       gl.texImage2D(gl.TEXTURE_2D, 0, o.grey ? gl.R8 : gl.RGBA, o.grey ? gl.RED : gl.RGBA, gl.UNSIGNED_BYTE, i); gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); var w = o.wrap === "mirror" ? gl.MIRRORED_REPEAT : o.wrap ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w);
       t.ready = true; t.w = i.width; t.h = i.height; if (i.close) i.close(); if (Garden.wake) Garden.wake();
-    }).catch(function () { t.failed = true; });
+    }).catch(function () { if (gl && src.indexOf("/mat/") < 0) stop(); });
     return t;
   }
 
@@ -235,6 +235,8 @@ window.Garden = (function () {
       if (left.length) setTimeout(next, 0); else { grow(); done(true); }
     })();
   }
+  // the still garden comes back: the browser took the canvas away, or a flower could not be fetched
+  function stop() { root.classList.remove("gl", "live"); cv.remove(); glints.forEach(function (g) { g.c.remove(); }); gl = null; }
   function grow() {
     if (!root.classList.contains("gl")) born = -9;                       // it came late, and the still flowers are there: they do not grow again
     // the cloth: 14 by 20 little squares
@@ -242,7 +244,7 @@ window.Garden = (function () {
     points("cloth", new Float32Array(v)); buf.cloth.n = v.length / 6;
     points("unit", new Float32Array([0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0]));
     var A = Garden.base; load(A + "scroll.webp", { grey: true, wrap: "mirror" }); load(A + "leaf.webp", { wrap: "repeat" }); load(A + "tiny.webp", { alpha: true });
-    cv.addEventListener("webglcontextlost", function () { root.classList.remove("live"); cv.remove(); glints.forEach(function (g) { g.c.remove(); }); gl = null; });
+    cv.addEventListener("webglcontextlost", stop);
     document.body.prepend(cv); root.classList.add("live"); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
   }
 
