@@ -40,7 +40,7 @@ h1 { font-size: clamp(3rem, 7.4vw, 6.5rem); line-height: 1; letter-spacing: -.02
 h2 { font-size: clamp(2.25rem, 4.6vw, 4rem); line-height: 1.06; letter-spacing: -.015em; }
 h3 { font-size: 1.625rem; line-height: 1.2; }
 .first { font-size: clamp(1.25rem, 1.7vw, 1.5rem); line-height: 1.45; max-width: 31em; margin-top: 24px; }
-.note, figcaption, small { font-size: .9375rem; line-height: 1.5; }
+.note, figcaption, small { font-size: 1rem; line-height: 1.5; }
 .after { max-width: 34em; margin-top: 56px; }
 .first, .after { text-wrap: balance; }
 img, video, picture { display: block; max-width: 100%; height: auto; }
@@ -100,7 +100,7 @@ section + section::before, footer::before { content: ""; position: absolute; ins
 /* ---- the first leaf ---- */
 .hero { padding-top: 0; padding-bottom: clamp(72px, 8vw, 120px); }
 .top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px var(--side); }
-.wordmark { display: inline-flex; align-items: center; gap: 12px; font-size: 1.375rem; text-decoration: none; }
+.wordmark { display: inline-flex; align-items: center; gap: 12px; font-size: 1.375rem; text-decoration: none; white-space: nowrap; }
 .wordmark img { width: 40px; height: 40px; }
 nav { display: flex; flex-wrap: wrap; gap: 8px 32px; }
 nav a { text-decoration: none; }
@@ -121,7 +121,7 @@ nav a:hover { text-decoration: underline; }
 .margins > :first-child { justify-self: end; }
 .margins > div:not(.phone) { max-width: 17.5em; padding-top: 32px; }
 .margins p { margin-top: 8px; }
-.margins p + h3 { margin-top: 48px; }
+.margins p + h3 { margin-top: 64px; }
 
 .paper .screen { margin-top: 72px; }
 .card { width: min(100%, 640px); margin-top: 64px; }
@@ -132,7 +132,7 @@ nav a:hover { text-decoration: underline; }
 .film .tall { max-width: 320px; justify-self: end; }
 
 /* ---- words beside phones ---- */
-.phones { display: flex; justify-content: center; gap: clamp(20px, 2.6vw, 40px); }
+.phones { display: flex; justify-content: center; align-items: center; gap: clamp(20px, 2.6vw, 40px); }
 .center .phones, .center > .phone { margin-top: 72px; }
 .beside { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(40px, 5vw, 80px); align-items: center; padding-top: 48px; }
 .beside .phones { align-items: flex-end; }
@@ -143,12 +143,13 @@ nav a:hover { text-decoration: underline; }
 
 /* ---- night ---- */
 .night picture { width: min(88vw, 1320px); margin: 56px auto 0; }
-.night img { width: 100%; }
+/* the hizb mark stands outside the right-hand page, so the pages are moved to the middle by eye */
+.night img { position: relative; left: 1.6%; width: 100%; }
 
 /* ---- the open phone and the pen ---- */
-.big { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(40px, 7vw, 104px); align-items: end; }
+.big { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 36px clamp(40px, 7vw, 104px); align-items: end; }
 .big .screen { margin-top: 0; }
-.big figcaption { margin-top: 40px; font-size: inherit; line-height: inherit; }
+.big figcaption { margin-top: 0; font-size: inherit; line-height: inherit; }
 .big h2 { font-size: clamp(1.875rem, 2.8vw, 2.5rem); }
 .big p { margin-top: 12px; max-width: 28em; }
 .big figure { display: grid; grid-template-rows: subgrid; grid-row: span 2; }
@@ -159,9 +160,9 @@ nav a:hover { text-decoration: underline; }
 .review { break-inside: avoid; padding-bottom: 48px; }
 .review .r-title { font-size: 1.625rem; line-height: 1.25; margin-bottom: 8px; }
 .review blockquote > p:only-child { font-size: 1.375rem; line-height: 1.45; }
-.review figcaption { margin-top: 12px; color: #F1DC9B; }
+.review figcaption { margin-top: 10px; color: #F1DC9B; }
 .review .r-english, .review .reply { margin-top: 12px; }
-.review .r-english .r-title { font-size: inherit; margin: 0; }
+.review .r-english .r-title { font: inherit; margin: 0; }
 .review [lang="ar"] { font-family: "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", serif; }
 
 /* ---- the contents page ---- */
@@ -183,7 +184,7 @@ nav a:hover { text-decoration: underline; }
 .foot-ayah .ar { font-family: UthmanicHafs, serif; font-size: clamp(1.75rem, 3.4vw, 2.5rem); line-height: 1.9; }
 .js .foot-ayah .ar:not(.ready) { visibility: hidden; }
 .foot-ayah .en { font-size: clamp(1.25rem, 1.7vw, 1.5rem); line-height: 1.45; max-width: 27em; margin: 16px auto 0; text-wrap: balance; }
-.foot-ayah .ref { font-size: .9375rem; color: #E9C979; margin-top: 12px; }
+.foot-ayah .ref { font-size: 1rem; color: #E9C979; margin-top: 12px; }
 .colophon { max-width: 34em; margin-top: 80px; }
 footer nav { justify-content: center; margin-top: 56px; }
 footer .note { max-width: 46em; margin-top: 24px; color: #C9C5BD; }
@@ -199,7 +200,7 @@ footer .note { max-width: 46em; margin-top: 24px; color: #C9C5BD; }
 .doc ul, .doc ol { padding-left: 1.3em; }
 .doc li + li { margin-top: 6px; }
 .doc .lead { font-size: clamp(1.25rem, 1.7vw, 1.5rem); line-height: 1.45; }
-.doc .updated, .doc .ref { color: var(--soft); font-size: .9375rem; }
+.doc .updated, .doc .ref { color: var(--soft); font-size: 1rem; }
 .doc table { border-collapse: collapse; width: 100%; margin-top: 16px; }
 .doc th, .doc td { text-align: left; vertical-align: top; font-weight: 400; padding: 12px 16px 12px 0; border-top: 1px solid var(--rule); }
 .doc .cartouche { background: var(--blue); color: var(--cream); }
@@ -223,6 +224,7 @@ footer .note { max-width: 46em; margin-top: 24px; color: #C9C5BD; }
   .film .tall { justify-self: center; }
   .big { grid-template-columns: minmax(0, 1fr); gap: 88px; }
   .big figure { display: block; }
+  .big figcaption { margin-top: 32px; }
   .big .screen { max-width: 480px; }
 }
 @media (max-width: 720px) {
@@ -234,7 +236,7 @@ footer .note { max-width: 46em; margin-top: 24px; color: #C9C5BD; }
   .stores { justify-content: flex-start; }
   .get .stores { justify-content: center; }
   .top nav { gap: 8px 20px; }
-  .front .top nav a:first-child { display: none; }
+  .front .top nav a:not(:last-child) { display: none; }
   .garden > *, .get .garden > * { width: 47vw; }
   .hero .garden > * { width: 46vw; }
   .leaf:has(.garden) { padding-bottom: 62vw; }
@@ -246,11 +248,12 @@ footer .note { max-width: 46em; margin-top: 24px; color: #C9C5BD; }
   .sheets .sheet { margin: 0 auto; }
   .sheets figcaption { text-align: center; margin-top: 16px; }
   .center .phones, .center > .phone, .margins, .paper .screen, .letters { margin-top: 48px; }
-  .center .phones { flex-direction: column; align-items: center; gap: 32px; }
   .paper .screen { border-width: 7px; border-radius: 26px; }
-  .beside .phones { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 14px; }
+  .phones { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 24px 14px; }
+  .phones .phone { width: 100%; padding: 5px; }
   .beside .watch { width: 150px; grid-column: 1 / -1; justify-self: center; }
   .night picture { width: calc(100% - 2 * 16px); margin-top: 40px; }
+  .night img { left: 3.6%; }
   .contents { text-align: left !important; }
   .questions div { grid-template-columns: 1fr; padding: 22px 0; }
   .questions dt { font-size: 1.375rem; }

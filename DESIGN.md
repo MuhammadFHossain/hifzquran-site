@@ -44,7 +44,7 @@ bold, no capitals spaced out, no small label over a heading. Six sizes:
 | Small heading | `1.625rem`, line 1.2 |
 | First words under a heading | `clamp(1.25rem, 1.7vw, 1.5rem)`, line 1.45 |
 | Reading text | `1.1875rem`, line 1.6 (`1.0625rem` on a phone) |
-| Notes | `.9375rem`, line 1.5 |
+| Notes | `1rem`, line 1.5 |
 
 Lines are at most 34em long. Headings are balanced (`text-wrap: balance`).
 
