@@ -6,25 +6,27 @@
     python3 tools/build.py 5.1 try       # the same, with the leaf that opens the demo in /try/
 
 In src/index.html a part for one version stands between <!--[now]--> and
-<!--[/now]-->, <!--[5.1]--> and <!--[/5.1]-->, <!--[try]--> and <!--[/try]-->. The parts not asked for
-are left out of index.html, so nothing there speaks of what is not live.
+<!--[/now]-->, <!--[5.1]--> and <!--[/5.1]-->, <!--[try]--> and <!--[/try]-->
+(<!--[no try]--> while the demo is not in). The parts not asked for are left
+out of index.html, so nothing there speaks of what is not live.
 """
 import os, re, sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-PARTS = ("now", "5.1", "try")
+PARTS = ("now", "5.1", "try", "no try")
 
 
 def build(want, src):
+    parts = [*want, *([] if "try" in want else ["no try"])]
     for p in PARTS:
-        src = re.sub(rf"\n?<!--\[{re.escape(p)}\]-->(.*?)<!--\[/{re.escape(p)}\]-->", (lambda m: m.group(1).rstrip("\n") if m.group(1).startswith("\n") else m.group(1)) if p in want else "", src, flags=re.S)
+        src = re.sub(rf"\n?<!--\[{re.escape(p)}\]-->(.*?)<!--\[/{re.escape(p)}\]-->", (lambda m: m.group(1).rstrip("\n") if m.group(1).startswith("\n") else m.group(1)) if p in parts else "", src, flags=re.S)
     assert "<!--[" not in src, "a part is not closed"
     return src.replace("<!DOCTYPE html>", f"<!DOCTYPE html>\n<!-- Made by tools/build.py {' '.join(want)} from src/index.html. Edit that, not this. -->", 1)
 
 
 if __name__ == "__main__":
     want = sys.argv[1:]
-    if not want or set(want) - set(PARTS) or ("now" in want) == ("5.1" in want):
+    if not want or set(want) - {"now", "5.1", "try"} or ("now" in want) == ("5.1" in want):
         sys.exit("say which version: now or 5.1, and try if the demo is in")
     out = build(want, open(f"{ROOT}/src/index.html", encoding="utf-8").read())
     open(f"{ROOT}/index.html", "w", encoding="utf-8").write(out)

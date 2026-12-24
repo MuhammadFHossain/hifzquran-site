@@ -9,11 +9,13 @@
 2. No em dashes, and not the word "illuminated" (say "painted in gold and
    blue": the owner found nobody knows the word).
 3. The Quran shown on the site is the app's own text: the footer's Al-Qamar
-   54:17, letter for letter against ayahs.json, and its English against
-   Saheeh International (tr_en-saheeh.json), both in the app.
+   54:17 and the One ayah card's Al-Qadr 97:1 to 5, letter for letter against
+   ayahs.json, and their English against Saheeh International
+   (tr_en-saheeh.json), both in the app. No other Quran words are typed.
 4. index.html is what tools/build.py makes from src/index.html, and today's
    page names nothing of 5.1.
-5. Nothing on the pages slides, fades or lifts (the owner, 23 December 2026).
+5. The garden may move, but nothing enters on scroll: no reveal, no slide or
+   fade in, no scroll-driven or smooth scrolling (DESIGN.md, Movement).
 6. Every picture, film, font and page a page asks for is here.
 
     python3 tools/check_site.py
@@ -72,22 +74,28 @@ for path in pages:
         ctx = text[max(0, m.start() - 50):m.end() + 50]
         fail(f"{name}: {m.group(0)!r} in ...{ctx}...")
 
-# The footer's ayah, on every page that shows it.
+# The Quran words that are typed: the footer's ayah, and the card of Al-Qadr.
 ayahs = app_json("ayahs.json")
-i = next(k for k, d in enumerate(ayahs) if d["s"] == 54 and d["a"] == 17)
-arabic = ayahs[i]["u"].strip()
-english = app_json("tr_en-saheeh.json")["verses"][i]
-for path in sorted(glob.glob(f"{SITE}/*.html")):
+saheeh = app_json("tr_en-saheeh.json")["verses"]
+place = {(d["s"], d["a"]): k for k, d in enumerate(ayahs)}
+for path in sorted(glob.glob(f"{SITE}/*.html")) + [f"{SITE}/src/index.html"]:
+    name = os.path.relpath(path, SITE)
     raw = open(path, encoding="utf-8").read()
-    for m in re.finditer(r'<figure class="foot-ayah">(.*?)</figure>', raw, flags=re.S):
-        ar = re.search(r'<p class="ar"[^>]*>([^<]*)</p>', m.group(1)).group(1)
-        en = re.search(r'<p class="en">([^<]*)</p>', m.group(1)).group(1)
-        if ar != arabic:
-            fail(f"{os.path.basename(path)}: the footer's Arabic is not the app's 54:17")
-        if html.unescape(en) != english:
-            fail(f"{os.path.basename(path)}: the footer's English is not Saheeh's 54:17")
-    if re.search(r'lang="ar"[^>]*>[^<]*[ً-ْۡ][^<]*<', raw) and "foot-ayah" not in raw:
-        fail(f"{os.path.basename(path)}: Quran-like Arabic outside the checked footer")
+    typed = [((54, 17), m) for m in re.findall(r'<figure class="foot-ayah">.*?</figure>', raw, flags=re.S)]
+    card = re.findall(r'<div class="ayah[^"]*" data-ayah="(\d+):(\d+)">(.*?)</div>', raw, flags=re.S)
+    typed += [((int(a), int(b)), m) for a, b, m in card]
+    for (surah, ayah), m in typed:
+        ar = re.search(r'<p class="ar"[^>]*>([^<]*)</p>', m).group(1)
+        en = re.search(r'<p class="en">([^<]*)</p>', m).group(1)
+        if ar != ayahs[place[surah, ayah]]["u"].strip():
+            fail(f"{name}: the Arabic of {surah}:{ayah} is not the app's")
+        if html.unescape(en) != saheeh[place[surah, ayah]]:
+            fail(f"{name}: the English of {surah}:{ayah} is not Saheeh's")
+        raw = raw.replace(m, "")
+    if card and [(int(a), int(b)) for a, b, _ in card] != [(97, k) for k in range(1, 6)]:
+        fail(f"{name}: the One ayah card is not Al-Qadr, 1 to 5, in order")
+    if re.search(r'lang="ar"[^>]*>[^<]*[\u064b-\u0652\u06d6-\u06ed][^<]*<', raw):
+        fail(f"{name}: vowelled Arabic outside the checked ayat")
 
 # The front page is the one its source makes, and says nothing before its day.
 import build
@@ -98,11 +106,13 @@ if index != build.build(want, open(f"{SITE}/src/index.html", encoding="utf-8").r
 if "now" in want and re.search(r"shots/51-|\b5\.1\b|\b101 duas|\b34 reciters", index):
     fail("index.html speaks of 5.1 before it is live")
 
-css = open(f"{SITE}/assets/styles.css", encoding="utf-8").read()
-js = open(f"{SITE}/assets/site.js", encoding="utf-8").read()
-for word in ("transition", "animation", "@keyframes", "scroll-behavior", "translateY"):
-    if word in css or word in js:
-        fail(f"movement in the stylesheet or script: {word}")
+for name in ("styles.css", "site.js", "garden.js"):
+    code = open(f"{SITE}/assets/{name}", encoding="utf-8").read()
+    for word in ("scroll-behavior", "animation-timeline", "@starting-style", "translateY", "reveal", "fadeIn", "slideIn"):
+        if word in code:
+            fail(f"{name}: {word}, something that enters on scroll")
+    if name == "styles.css" and "prefers-reduced-motion" not in code:
+        fail("styles.css: nothing rests with Reduce Motion")
 
 for path in sorted(glob.glob(f"{SITE}/*.html")) + [f"{SITE}/src/index.html"]:
     raw = re.sub(r"<!--(?!\[).*?-->", " ", open(path, encoding="utf-8").read(), flags=re.S)

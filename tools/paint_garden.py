@@ -10,9 +10,9 @@ each side is painted on its own, so no flower is a copy.
     DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib python3 tools/paint_garden.py [name ...]
 
 Writes assets/art/<name>-l.webp and -r.webp, and a half-size -s copy of each
-for phones. The two that grow (GROWS) also get -time.png (when each pixel
-appears: a stem from its root, a leaf when the stem reaches it, a flower from
-its middle) and -mat.png (red where there is gold), for assets/site.js.
+for phones. The two that grow (GROWS) also get -time.png: when each pixel
+appears, a stem from its root, a leaf when the stem reaches it, a flower from
+its middle. assets/garden.js grows them by it.
 """
 import math, os, random, sys
 from concurrent.futures import ProcessPoolExecutor
@@ -29,7 +29,6 @@ OUT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 # petals, heart, sepals: colours that stand clear of each ground
 WARM = dict(lotus=("white", "red", "lapis"), rosette=("white", "red", "gold"), tulip=("red", "saffron", "green"), carnation=("red", "white", "turq"), bud=("pink", "red", "green"))
 COOL = dict(lotus=("white", "lapis", "deep"), rosette=("white", "lapis", "gold"), tulip=("white", "red", "green"), carnation=("white", "red", "lapis"), bud=("white", "pink", "green"))
-FEAST = dict(lotus=("white", "red", "lapis"), rosette=("red", "white", "gold"), tulip=("red", "white", "deep"), carnation=("lapis", "white", "red"), bud=("red", "white", "deep"))
 
 # name: (width, height, colours, where the root stands, flowers back to front).
 # A flower is (x from the outer edge, y, kind, radius, lean towards the middle).
@@ -45,9 +44,6 @@ PLANTS = {
     "ayah": (900, 1000, COOL, 200, [
         (200, 130, "rosette", 104, .15), (100, 340, "tulip", 88, -.1), (340, 450, "carnation", 104, .5), (140, 620, "lotus", 118, -.05),
         (560, 760, "bud", 78, .95), (380, 800, "rosette", 110, .45), (130, 880, "carnation", 100, -.1)]),
-    "ramadan": (900, 1040, FEAST, 210, [
-        (140, 150, "tulip", 96, .05), (320, 330, "lotus", 104, .42), (110, 480, "bud", 80, -.2), (330, 660, "rosette", 116, .38),
-        (130, 740, "carnation", 112, -.05), (580, 830, "bud", 80, 1.0), (420, 920, "tulip", 98, .5), (200, 930, "lotus", 106, .05)]),
     "dua": (900, 1000, COOL, 200, [
         (180, 140, "tulip", 92, .1), (330, 330, "rosette", 100, .45), (110, 420, "carnation", 100, -.15), (180, 640, "bud", 80, .05),
         (390, 690, "lotus", 116, .5), (620, 850, "rosette", 92, 1.0), (170, 860, "tulip", 100, .0)]),
@@ -59,9 +55,9 @@ GROWS = {"hero"}
 
 
 class Grown(Layer):
-    """A layer that also keeps when each pixel appears and where the gold is."""
+    """A layer that also keeps when each pixel appears."""
     def __init__(self, w, h):
-        super().__init__(w, h, 0); self.t, self.gold, self.clock = np.zeros((h, w), np.float32), np.zeros((h, w), np.float32), None
+        super().__init__(w, h, 0); self.t, self.clock = np.zeros((h, w), np.float32), None
 
     def _over(self, rgb, a, x, y, sh=0.42):
         super()._over(rgb, a, x, y, sh)
@@ -76,7 +72,6 @@ class Grown(Layer):
             cx, cy, r, t0, d = k; t = t0 + d * np.clip(np.hypot(xx - cx, yy - cy) / r, 0, 1.3)
         s = np.s_[Y0:Y1, X0:X1]; on = al > .25
         self.t[s] = np.where(on | (self.t[s] == 0) & (al > .003), t, self.t[s])
-        self.gold[s] = np.where(on, float(kind == "stem"), self.gold[s])
 
 
 def paint(job):
@@ -106,45 +101,36 @@ def paint(job):
     if name in GROWS:
         t = np.where(L.t > 0, .02 + .98 * L.t / L.t.max(), 0)
         Image.fromarray((t * 255).astype(np.uint8), "L").resize((W // 2, H // 2), Image.BILINEAR).save(p + "-time.png", optimize=True)
-        g = (L.gold * 255).astype(np.uint8); Image.fromarray(np.dstack([g, g * 0, g * 0]), "RGB").resize((W // 4, H // 4), Image.BILINEAR).save(p + "-mat.png", optimize=True)
-    return f"{name}-{side}: {os.path.getsize(p + '.webp') // 1024} KB, {os.path.getsize(p + '-s.webp') // 1024} KB small"
-
-
-def vine(job):
-    """A gold scroll that climbs the edge of a leaf and turns in along its top, with small flowers."""
-    name, side = job; from illum import GOLD, GREEN, LAPIS, RED, TURQ, WHITE, Page, SpiralField, box, paint_scroll, bez as curve
-    from shapely import affinity
-    W, H = 100, 34; rnd = random.Random(sum(map(ord, name)) + (71 if side == "r" else 0))
-    F = SpiralField(box(1.5, 1.5, 20, H - 1.5).union(box(1.5, 1.5, 96, 17)), rnd, keep=.32, scale=1.5)
-    k = rnd.uniform(0, 3); up = [(10 + 1.6 * math.sin(y / 8.5 + k), y) for y in np.arange(H - 4, 24, -.35)]; e = up[-1]
-    F.add_stem(up + curve(e, (e[0], 18), (12, 9), (24, 8.5), 40)[1:] + curve((24, 8.5), (42, 7.5), (60, 11.5), (92, 7), 60)[1:], .6, 0.0)
-    F.grow(n=60, min_r=1.7, max_r=6.0, cols={"hatayi": (WHITE, RED, TURQ), "penc": (WHITE, RED, GOLD), "rumi": GOLD, "leaf": GOLD if name == "reviews" else GREEN}, w=.5); F.halkar(n=90, min_r=.6)
-    P = Page(W, H, 1000, seed=5, ss=1); P.screen = False; paint_scroll(P, F, "lapis", dict(amp=.10, wl=9.0, seed=3))
-    a = np.clip(P.alpha, 0, 1); im = Image.fromarray(np.dstack([(np.clip(P.img, 0, 1) * (a[..., None] > .003) * 255).astype(np.uint8), (a * 255).astype(np.uint8)]), "RGBA")
-    im = im.transpose(Image.FLIP_LEFT_RIGHT) if side == "r" else im; p = f"{OUT}/{name}-{side}"
-    im.save(p + ".webp", quality=80, method=6, alpha_quality=85); im.resize((500, 170), Image.LANCZOS).save(p + "-s.webp", quality=82, method=6, alpha_quality=85)
     return f"{name}-{side}: {os.path.getsize(p + '.webp') // 1024} KB, {os.path.getsize(p + '-s.webp') // 1024} KB small"
 
 
 def stuff():
-    """gold.webp, the gold line round a leaf, and ground.webp, the unevenness of a painted sheet. Both repeat."""
+    """ground.webp, the unevenness of dyed cloth. It repeats, and is laid on the colour with soft-light."""
     from scipy import ndimage as ndi
-    from bloom import hx
     rng = np.random.default_rng(5); n = lambda h, w, s: (lambda q: q / q.std())(ndi.gaussian_filter(rng.standard_normal((h, w)), s, mode="wrap"))
-    t = np.clip(.5 + .2 * n(12, 1200, (3, 26)) + .16 * n(12, 1200, 1.6) + .1 * n(12, 1200, .6), 0, 1)[..., None]
-    g = np.where(t < .5, hx("#9A6F27") + (hx("#D3A64E") - hx("#9A6F27")) * t * 2, hx("#D3A64E") + (hx("#FBEDBB") - hx("#D3A64E")) * (t - .5) * 2)
-    Image.fromarray((np.clip(g, 0, 1) * 255).astype(np.uint8)).save(f"{OUT}/gold.webp", quality=88)
     m = .6 * n(512, 512, 40) + .5 * n(512, 512, 8) + .35 * n(512, 512, 1.4)
-    Image.fromarray(np.clip(128 + m * 8, 0, 255).astype(np.uint8), "L").convert("RGB").save(f"{OUT}/ground.webp", quality=38, method=6)      # laid on the colour with soft-light
-    return f"gold.webp {os.path.getsize(OUT + '/gold.webp') // 1024} KB, ground.webp {os.path.getsize(OUT + '/ground.webp') // 1024} KB"
+    Image.fromarray(np.clip(128 + m * 8, 0, 255).astype(np.uint8), "L").convert("RGB").save(f"{OUT}/ground.webp", quality=38, method=6)
+    return f"ground.webp {os.path.getsize(OUT + '/ground.webp') // 1024} KB"
 
 
-VINES = ("reviews", "salah")
+def scroll():
+    """scroll.webp, the scrolling stems that lie in the ground of the garden, seen where the light falls. White on
+    black. The page lays it turned over at every edge, so the stems run on from sheet to sheet."""
+    from illum import WHITE, Page, SpiralField, box, paint_scroll, bez as curve
+    N, rnd = 64, random.Random(11); F = SpiralField(box(-1, -1, N + 1, N + 1), rnd, keep=.42, scale=1.35)
+    F.add_stem(curve((0, N), (20, 46), (6, 24), (32, 32), 60) + curve((32, 32), (58, 40), (44, 18), (N, 0), 60)[1:], .5, 0.0)
+    F.grow(n=190, min_r=1.5, max_r=7.2, cols={k: WHITE if k in ("rumi", "leaf") else (WHITE,) * 3 for k in ("hatayi", "penc", "rumi", "leaf")}, w=.42); F.halkar(n=200, min_r=.6)
+    P = Page(N, N, 1536, seed=5, ss=1); P.screen = False; paint_scroll(P, F, "lapis", dict(amp=.0, wl=9.0, seed=3))
+    a = np.clip(P.alpha, 0, 1) * np.clip(P.img, 0, 1).mean(2)
+    Image.fromarray((a * 255).astype(np.uint8)).resize((768, 768), Image.LANCZOS).convert("RGB").save(f"{OUT}/scroll.webp", quality=70, method=6)
+    return f"scroll.webp {os.path.getsize(OUT + '/scroll.webp') // 1024} KB"
+
 
 if __name__ == "__main__":
     os.nice(10)
-    names = sys.argv[1:] or [*PLANTS, *VINES, "stuff"]
+    names = sys.argv[1:] or [*PLANTS, "stuff", "scroll"]
     if "stuff" in names: print(stuff())
+    if "scroll" in names: print(scroll())
     with ProcessPoolExecutor(3) as ex:
-        jobs = [ex.submit(vine if n in VINES else paint, (n, s)) for n in names if n != "stuff" for s in "lr"]
+        jobs = [ex.submit(paint, (n, s)) for n in names if n not in ("stuff", "scroll") for s in "lr"]
         for j in jobs: print(j.result(), flush=True)

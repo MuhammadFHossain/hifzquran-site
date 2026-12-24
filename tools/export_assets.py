@@ -2,25 +2,28 @@
 """Cuts the site's pictures out of the store kit's real screens, and makes the films light enough for a page.
 
     python3 tools/export_assets.py [name ...]      # no name: every picture
-    python3 tools/export_assets.py films           # the two films (slow, one at a time)
+    python3 tools/export_assets.py films           # the films (slow, one at a time)
+    CAPTURES=/some/folder python3 tools/export_assets.py new    # everything of 5.1, from a folder of screens
 
 Every picture is a screen of the app, whole or cut along the edge of a printed
 page, never through a word. The store kit and the notes folder are only read.
 Pictures under 5.1 show what comes with 5.1: src/index.html uses them only in
 its 5.1 parts (see README, Two versions of the front page).
+
+A picture whose gold should catch the light also gets a small map of where the gold
+is (assets/mat/<name>.webp, white on black), found by its colour. The ink is never in it.
 """
 import os, subprocess, sys
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageDraw
 
 KIT = os.path.expanduser("~/hifz-wt-store-41/AppStore")
 WATCH = os.path.expanduser("~/hifz-wt-classic-heritage/AppStore/watch/en")
-NOTES = os.path.expanduser("~/Library/Application Support/Claude/side-session-notes/local_2dcce44a-993b-44dd-8c09-1a56375c42a4/classic-heritage")
 POSTS = os.path.expanduser("~/Desktop/Blue Tomato Studio/Hifz/Launch posts")
 OUT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "shots"))
 
 PAGE = (22, 232, 1298, 2692)           # a page and its margins on a 1320 x 2868 iPhone
 WIDE = (0, 190, 1320, 2736)            # the Indopak page, whose small notes reach the screen's edge
-PAGE17, WIDE17 = (20, 212, 1186, 2460), (0, 176, 1206, 2502)      # the same two on a 1206 x 2622 iPhone
 # name: (screen, cut or None, width in pixels)
 PICTURES = {
     "book": (f"{KIT}/shots/ipad/pad_spread.png", (236, 70, 2515, 2064), 1640),
@@ -31,7 +34,6 @@ PICTURES = {
     "repeat": (f"{KIT}/shots/02_repeat.png", None, 720),
     "meaning": (f"{KIT}/shots/ipad/pad_meaning.png", None, 2000),
     "meaning-s": (f"{KIT}/shots/duo-inner/pad_meaning.png", (1560, 90, 2590, 1556), 800),
-    "one-ayah": (f"{KIT}/store51/rawc/one152.png", (6, 474, 1314, 1376), 1240),
     "salah": (f"{KIT}/shots/06_salah.png", None, 680),
     "widgets": (f"{KIT}/store51/raw/widgets.png", None, 680),
     "watch": (f"{WATCH}/1-app.png", None, None),
@@ -41,21 +43,77 @@ PICTURES = {
     "night-m": (f"{KIT}/shots/ipad/pad_night.png", (236, 74, 2592, 2044), 1200),
     "night-s": (f"{KIT}/shots/ipad/pad_night.png", (1420, 74, 2592, 2044), 800),
     "pen": (f"{KIT}/shots/ipad/pad_pen.png", None, 1100),
-    # 5.1
-    "51-madina": (f"{KIT}/store51/raw/yasin.png", PAGE, 760),
-    "51-classic": (f"{NOTES}/classic-page-1-day.png", PAGE17, 760),
-    "51-indopak": (f"{NOTES}/indopak-page-1-day.png", WIDE17, 760),
-    "51-ramadan": (f"{KIT}/store51/rawc/ram12.png", None, 720),
-    "51-welcome": (f"{KIT}/store51/raw/ramwel.png", None, 720),
 }
 # name: (film, width, the second its still picture is taken from)
 FILMS = {"film": (f"{POSTS}/launch-film-4x5.mp4", 864, 12.6), "51-film": (f"{KIT}/video51/out/iphone.mp4", 720, 1.95)}
+
+# ---- 5.1 as it looks on 23 December: screens of the joined build go in CAPTURES under these names ----
+CAP = os.environ.get("CAPTURES", "")
+ART = os.path.expanduser("~/hifz-wt-flowers/HifzQuran/Resources/Illumination")      # only read
+OPEN = {"m": ("madani", 255), "c": ("classic", 255), "i": ("indopak", 231)}         # the opening pages, and where the painting stands in them
+NEW = {f"51-{k}{n}": (f"new_{p}_light_{n}.png", (0, y, 1080, y + 2000), 800) for k, (p, y) in OPEN.items() for n in (1, 2)}
+NEW |= {
+    "51-kahf-m": ("rg_madani.png", None, 640), "51-kahf-c": ("rg_classic.png", None, 640), "51-kahf-i": ("rg_indopak.png", None, 640),
+    "51-mulk": ("x5.png", None, 800),
+    "51-meaning": ("ipad_meaning.png", None, 2000), "51-meaning-s": ("ipad_meaning.png", (1840, 24, 2640, 1064), 800),
+    "51-salah": ("f_salah.png", None, 640), "51-dua": ("f_dua.png", None, 640), "51-dua-evening": ("g5.png", None, 640),
+    "51-day-m": ("page_madina.png", (0, 40, 1206, 2220), 900), "51-night-m": ("page_madina_n.png", (0, 40, 1206, 2220), 900),
+    "51-day-c": ("page_classic.png", (0, 42, 1206, 2092), 900), "51-night-c": ("page_classic_n.png", (0, 42, 1206, 2092), 900),
+    "51-duo": ("e2.png", None, 1900),
+}
+GLINT = ("book", "book-1", "51-m1", "51-m2", "51-c1", "51-c2", "51-i1", "51-i2", "51-mulk", "51-kahf-m", "51-kahf-c", "51-kahf-i", "51-meaning", "51-salah", "51-dua", "51-dua-evening", "51-duo", "dua", "dua-evening", "indopak", "madina", "duo-spread")
+
+
+def gold(im, w):
+    """Where the gold is, by its colour: yellow brown, clearly coloured, not dark."""
+    a = np.asarray(im.convert("RGB")).astype(np.float32) / 255; hi, lo = a.max(2), a.min(2); r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    sat = (hi - lo) / np.maximum(hi, 1e-3); warm = (g - b) / np.maximum(r - b, 1e-3)                # 1 is yellow, 0 is red
+    m = np.clip((sat - .19) / .12, 0, 1) * np.clip((hi - .5) / .15, 0, 1) * np.clip((warm - .5) / .12, 0, 1) * np.clip((1.02 - warm) / .06, 0, 1) * (r >= g)
+    return Image.fromarray((m * 255).astype(np.uint8)).resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+
+
+def new():
+    mat = f"{OUT}/../mat"; os.makedirs(mat, exist_ok=True)
+    for name, (src, cut, w) in NEW.items():
+        im = Image.open(f"{CAP}/{src}").convert("RGB"); im = im.crop(cut) if cut else im
+        if name == "51-day-c" or name == "51-night-c":                                              # paper where the page's top line was cut
+            im2 = Image.new("RGB", (im.width, 2180), im.getpixel((20, 30))); im2.paste(im, (0, 60)); im = im2
+        im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(f"{OUT}/{name}.webp", quality=74, method=6); print(kb(f"{OUT}/{name}.webp"))
+        if name in ("51-c1", "51-c2"):                                                              # the same page before its marbling is poured
+            tmp = f"{CAP}/pour.png"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{ART}/il_marble_pour_{name[-1]}.mp4", "-frames:v", "1", tmp], check=True)
+            x0, y0, x1, y1 = POUR; bare = Image.open(tmp).convert("RGB").resize((x1 - x0, y1 - y0), Image.LANCZOS); keep = im.copy(); im.paste(bare, (x0, y0), round_mask(bare.size, 62))
+            hole = Image.new("L", im.size, 0); [ImageDraw.Draw(hole).polygon(h, fill=255) for h in HOLES]; im.paste(keep, (0, 0), hole)
+            im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(f"{OUT}/{name}-bare.webp", quality=70, method=6); print(kb(f"{OUT}/{name}-bare.webp"))
+            subprocess.run(["nice", "ffmpeg", "-v", "error", "-y", "-i", f"{ART}/il_marble_pour_{name[-1]}.mp4", "-vf", "scale=480:-2:flags=lanczos,format=yuv420p", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "30", "-movflags", "+faststart", f"{OUT}/{name}-pour.mp4"], check=True); print(kb(f"{OUT}/{name}-pour.mp4"))
+    for part in ("", "_sketch"):                                                                    # the picture of thirty pieces: six across, five down
+        s = Image.new("RGB", (6 * 180, 5 * 180))
+        for k in range(30): s.paste(Image.open(f"{ART}/il_rtile_{k + 1:02d}{part}.jpg").convert("RGB").resize((180, 180), Image.LANCZOS), (k % 6 * 180, k // 6 * 180))
+        s.save(f"{OUT}/51-thirty{part.replace('_', '-')}.webp", quality=72, method=6); print(kb(f"{OUT}/51-thirty{part.replace('_', '-')}.webp"))
+
+
+# The painted panel of the Classic page in its picture, and the two places in it that hold words: they come
+# from the page itself and are never covered. The same shapes are the clip-path of .pour in styles.css.
+POUR = (32, 108, 1048, 1893)
+HOLES = (((196, 448), (884, 448), (914, 478), (914, 1382), (884, 1412), (196, 1412), (166, 1382), (166, 478)), ((305, 278), (375, 227), (715, 227), (785, 278), (715, 329), (375, 329)))
+
+
+def round_mask(size, r):
+    m = Image.new("L", size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), r, fill=255); return m
+
+
+def mats():
+    mat = f"{OUT}/../mat"; os.makedirs(mat, exist_ok=True)
+    for name in GLINT:
+        im = Image.open(f"{OUT}/{name}.webp"); gold(im, min(im.width, 640 if im.width < 1300 else 1100)).convert("RGB").save(f"{mat}/{name}.webp", quality=50, method=6); print(kb(f"{mat}/{name}.webp"))
+
 
 def kb(p): return f"{os.path.relpath(p, OUT)} {os.path.getsize(p) // 1024} KB"
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     want = sys.argv[1:] or list(PICTURES)
+    if "new" in want: new()
+    if "mats" in want or "new" in want: mats()
     for name in want:
         if name not in PICTURES: continue
         src, cut, w = PICTURES[name]; im = Image.open(src).convert("RGB"); im = im.crop(cut) if cut else im

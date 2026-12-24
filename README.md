@@ -1,7 +1,7 @@
 # Quran Pages, the website
 
 The site for **Quran Pages** (iPhone, iPhone Duo, iPad and Android), at **quranpages.org**.
-Plain HTML, one stylesheet, one small script. No tracking, no cookies, nothing fetched from
+Plain HTML, one stylesheet, two scripts (`garden.js` paints what moves, `site.js` moves it). No tracking, no cookies, nothing fetched from
 anybody else. hifzquran.org sends every page to the same page here (see Hosting).
 
 How it looks is written down in `DESIGN.md`. Read that before changing anything you can see.
@@ -17,14 +17,19 @@ python3 tools/build.py 5.1 try    # the same, with the leaf that opens the demo 
 python3 tools/check_site.py       # must say "all clear"
 ```
 
-What 5.1 brings (the three painted prints, the Ramadan leaf, the new film, the larger counts)
+What 5.1 brings (the book that turns through the three painted prints, the new screens, the
+page that repeats, the Ramadan leaf, night coming down, the new film, the larger counts)
 stands in `src/index.html` between `<!--[5.1]-->` and `<!--[/5.1]-->`, and its pictures are
 the `51-` files in `assets/shots`. None of it is on the page until 5.1 is built. Before that day:
 
-1. Take the 5.1 film again: `tools/export_assets.py films`. The Indopak part of it was still to
-   be filmed from the finished 5.1 app on 23 December 2026.
-2. Read every line against the app that ships, and the counts below.
-3. Change the date in `sitemap.xml`.
+1. Cut the 5.1 screens again from the finished app. The ones here are working screens of
+   23 December 2026. Put the new ones in a folder under the names in `NEW` in
+   `tools/export_assets.py`, then `CAPTURES=<folder> python3 tools/export_assets.py new`. If the reader's
+   screen moves, `AYAT` in `site.js` says where ayat 1 to 5 of Al-Mulk stand on it.
+2. Take the 5.1 film again: `tools/export_assets.py films`. It shows the app as it looked before its
+   garden, and its Indopak part was still to be filmed.
+3. Read every line against the app that ships, and the counts below.
+4. Change the date in `sitemap.xml`.
 
 Pages link the stylesheet and script with `?v=YYYYMMDD`, because browsers hold on to old copies.
 Change the number, in `src/index.html` and the four other pages, on any edit to either file.
@@ -52,11 +57,13 @@ terms.html        Terms of Use, beside Apple's standard EULA and Google Play's t
 support.html      Support (Apple needs its address)
 404.html          not found
 og-render.html    the share card, assets/img/og.jpg (how to make it is inside)
-assets/art        flowers and gold scrolls painted for the site; -s is the small copy for
-                  phones, -time says when each stroke of the first flowers grows, -mat where
-                  the gold is
+assets/art        flowers painted for the site (-s is the small copy for phones, -time says when
+                  each stroke of the first flowers grows), the stems in the ground, and three
+                  things from the app's own art: its gold leaf (leaf), its tiny flowers (tiny)
+                  and its flower of the day (day-on, day-off)
+assets/mat        where the gold is in a picture, so that the light finds it
 assets/shots      screens of the app, and the films
-assets/fonts      Alice (OFL) and the mushaf's own face for the footer ayah (KFGQPC)
+assets/fonts      Alice (OFL) and the mushaf's own face for the typed ayat (KFGQPC)
 adhans/           the eight adhans the app fetches when someone chooses one. Copied as they
                   are from the app's Site/adhans. The app refuses a file that is changed by
                   one byte, so never edit or re-encode one here
@@ -77,8 +84,8 @@ ads, no account"; the App Store text never does, by Apple's rules. Nothing may i
 listens: it has no microphone access. Location, alerts and alarms are asked for only when
 somebody turns them on.
 
-The Quran in type is one ayah, in the footer: Al-Qamar 54:17, letter for letter from the app, with
-Saheeh International. `tools/check_site.py` compares them. Everywhere else the Quran is a picture
+The Quran in type is the footer's ayah, Al-Qamar 54:17, and the card of Al-Qadr, 97:1 to 5, letter for
+letter from the app, with Saheeh International. `tools/check_site.py` compares them. Everywhere else the Quran is a picture
 of the app's own page, whole, with nothing over it.
 
 ## Reviews

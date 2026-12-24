@@ -20,12 +20,12 @@
 <meta name="twitter:title" content="Quran Pages · Read, repeat, remember">
 <meta name="twitter:description" content="The Quran on pages that match the printed book. Free forever, no ads, no account.">
 <meta name="twitter:image" content="https://quranpages.org/assets/img/og.jpg">
-<meta name="theme-color" content="#2A5181">
+<meta name="theme-color" content="#1F3479">
 <!-- iPhone Safari shows Apple's own bar with Get or Open at the top -->
 <meta name="apple-itunes-app" content="app-id=6792413377">
-<!-- ?theme=dark or ?theme=light forces a theme, for checking; js and gl let
-     the stylesheet know the script and the paintings are coming. -->
-<script>(function(){var r=document.documentElement,t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")r.classList.add(t);r.classList.add("js");try{if(window.WebGLRenderingContext&&!matchMedia("(prefers-reduced-motion: reduce)").matches){r.classList.add("gl");setTimeout(function(){if(!window.__illum)r.classList.remove("gl")},4000)}}catch(e){}})();</script>
+<!-- ?theme=dark or ?theme=light forces a theme, for checking; js and gl let the
+     stylesheet know that the script and the moving garden (assets/garden.js) are coming. -->
+<script>(function(){var r=document.documentElement,t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")r.classList.add(t);r.classList.add("js");if(window.WebGL2RenderingContext&&window.createImageBitmap){r.classList.add("gl");setTimeout(function(){if(!r.classList.contains("live"))r.classList.remove("gl")},5000)}})();</script>
 <!-- What the app is, for search engines. No rating in here: Google asks that a
      rating in this data not be taken from another site. -->
 <script type="application/ld+json">
@@ -60,7 +60,7 @@
   }
 }
 </script>
-<link rel="stylesheet" href="assets/styles.css?v=20261223">
+<link rel="stylesheet" href="assets/styles.css?v=20261224">
 <link rel="preload" href="assets/fonts/Alice.woff" as="font" type="font/woff" crossorigin>
 </head>
 <body class="front">
@@ -68,11 +68,15 @@
 
 <main>
 
-<!-- HERO: the app's first two pages, open, among flowers that grow once (assets/site.js) -->
-<section class="leaf blue hero" id="top">
+<!-- The site is the app's garden. A leaf is coloured ground; a page of paper with a gold edge lies in a
+     bed of the ground, whose colour runs from the leaf above it (a) to the leaf below it (b).
+     What moves is written down in DESIGN.md, and lives in assets/garden.js and assets/site.js. -->
+
+<!-- HERO: the open book, among flowers that grow once and then sway -->
+<section class="leaf print hero" id="top" data-print="m">
   <div class="garden" aria-hidden="true">
-    <picture class="illum" data-art="assets/art/hero-l"><source media="(max-width: 720px)" srcset="assets/art/hero-l-s.webp"><img src="assets/art/hero-l.webp" width="1100" height="2440" alt="" fetchpriority="low"></picture>
-    <picture class="illum" data-art="assets/art/hero-r"><source media="(max-width: 720px)" srcset="assets/art/hero-r-s.webp"><img src="assets/art/hero-r.webp" width="1100" height="2440" alt="" fetchpriority="low"></picture>
+    <picture data-grow="assets/art/hero-l-time.png"><source media="(max-width: 720px)" srcset="assets/art/hero-l-s.webp"><img src="assets/art/hero-l.webp" width="1100" height="2440" alt="" fetchpriority="low"></picture>
+    <picture data-grow="assets/art/hero-r-time.png"><source media="(max-width: 720px)" srcset="assets/art/hero-r-s.webp"><img src="assets/art/hero-r.webp" width="1100" height="2440" alt="" fetchpriority="low"></picture>
   </div>
   <header class="top">
     <a class="wordmark" href="/"><img src="assets/img/mark.webp" width="40" height="40" alt="">Quran Pages</a>
@@ -90,33 +94,47 @@
       <a class="play" href="https://play.google.com/store/apps/details?id=com.hifzquran.app"><small>Get it on </small>Google Play</a>
     </div>
     <p class="note">Free forever, no ads, no account. For iPhone, iPad and Android.</p>
-    <picture>
-      <source media="(max-width: 720px)" srcset="assets/shots/book-1.webp" width="800" height="1401">
-      <img class="sheet book" src="assets/shots/book.webp" srcset="assets/shots/book-m.webp 900w, assets/shots/book.webp 1640w" sizes="(max-width: 1200px) 72vw, 864px" width="1640" height="1435" fetchpriority="high" alt="The first two pages of the Quran in the app, painted in gold and blue: Al-Fatihah on the right, and the first ayat of Al-Baqarah on the left">
-    </picture>
+<!--[now]-->
+    <div class="book tilt" data-depth="0">
+      <picture>
+        <source media="(max-width: 720px)" srcset="assets/shots/book-1.webp" width="800" height="1401">
+        <img src="assets/shots/book.webp" data-mat="book" data-mat-s="book-1" srcset="assets/shots/book-m.webp 900w, assets/shots/book.webp 1640w" sizes="(max-width: 1200px) 72vw, 864px" width="1640" height="1435" fetchpriority="high" alt="The first two pages of the Quran in the app, painted in gold and blue: Al-Fatihah on the right, and the first ayat of Al-Baqarah on the left">
+      </picture>
+    </div>
+<!--[/now]-->
+<!--[5.1]-->
+    <!-- The page turns from print to print (assets/site.js), or when it is touched. Without the script: the Madina pages. -->
+    <div class="book pair tilt" id="book" data-depth="0" data-prints="m c i">
+      <img class="verso" src="assets/shots/51-m2.webp" width="800" height="1481" loading="lazy" alt="The first ayat of Al-Baqarah in the app, on a painted page">
+      <img class="recto" src="assets/shots/51-m1.webp" width="800" height="1481" fetchpriority="high" alt="Al-Fatihah in the app, on a painted page">
+    </div>
+    <div class="prints" role="group" aria-label="The print of the Quran shown in the book"><button type="button" aria-pressed="true">Madina</button><button type="button" aria-pressed="false">Classic</button><button type="button" aria-pressed="false">Indopak</button></div>
+<!--[/5.1]-->
   </div>
 </section>
 
 <!-- PAGES -->
-<section class="paper" id="pages">
+<div class="bed print" data-print="m" style="--b:var(<!--[try]-->--teal<!--[/try]--><!--[no try]-->--plum<!--[/no try]-->)">
+<section class="page" id="pages">
   <div class="wrap center">
     <h2>The same pages as your printed Quran.</h2>
     <p class="first">Page 562 in the app is page 562 of the Madina print, line for line. Go straight to any ayah, page or juz, and leave a ribbon where you stop.</p>
 <!--[now]-->
     <div class="sheets two">
-      <figure><img class="sheet" src="assets/shots/madina.webp" width="900" height="1735" alt="Page 440 of the Madina Quran in the app, where Surah Ya-Sin begins" loading="lazy" decoding="async"><figcaption>Madina, with or without tajweed colours</figcaption></figure>
-      <figure><img class="sheet" src="assets/shots/indopak.webp" width="900" height="1736" alt="The opening of Al-Baqarah in the Indopak print, inside a painted frame of blue, gold and red flowers" loading="lazy" decoding="async"><figcaption>Indopak, 15 lines to the page</figcaption></figure>
+      <figure><div class="sheet tilt"><img data-mat="madina" src="assets/shots/madina.webp" width="900" height="1735" alt="Page 440 of the Madina Quran in the app, where Surah Ya-Sin begins" loading="lazy" decoding="async"></div><figcaption>Madina, with or without tajweed colours</figcaption></figure>
+      <figure><div class="sheet tilt"><img data-mat="indopak" src="assets/shots/indopak.webp" width="900" height="1736" alt="The opening of Al-Baqarah in the Indopak print, inside a painted frame of blue, gold and red flowers" loading="lazy" decoding="async"></div><figcaption>Indopak, 15 lines to the page</figcaption></figure>
     </div>
 <!--[/now]-->
 <!--[5.1]-->
     <div class="sheets three">
-      <figure><img class="sheet" src="assets/shots/51-madina.webp" width="760" height="1465" alt="Page 440 of the Madina Quran in the app, where Surah Ya-Sin begins" loading="lazy" decoding="async"><figcaption>Madina, with or without tajweed colours</figcaption></figure>
-      <figure><img class="sheet" src="assets/shots/51-classic.webp" width="760" height="1465" alt="Al-Fatihah in the Classic Madina print, inside a frame of teal marbled paper with white flowers" loading="lazy" decoding="async"><figcaption>Classic Madina, on marbled paper</figcaption></figure>
-      <figure><img class="sheet" src="assets/shots/51-indopak.webp" width="760" height="1466" alt="Al-Fatihah in the Indopak print, inside a painted frame of green, gold and red flowers" loading="lazy" decoding="async"><figcaption>Indopak, 15 lines to the page</figcaption></figure>
+      <figure><div class="phone tilt" data-depth=".6"><img data-mat="51-kahf-m" src="assets/shots/51-kahf-m.webp" width="640" height="1422" alt="A page of Surah Al-Kahf in the Madina print, with a gold edge, in a blue garden" loading="lazy" decoding="async"></div><figcaption>Madina, with or without tajweed colours</figcaption></figure>
+      <figure><div class="phone tilt" data-depth="1.3"><img data-mat="51-kahf-c" src="assets/shots/51-kahf-c.webp" width="640" height="1422" alt="The same ayat in the Classic Madina print, in a teal garden" loading="lazy" decoding="async"></div><figcaption>Classic Madina, on marbled paper</figcaption></figure>
+      <figure><div class="phone tilt" data-depth=".6"><img data-mat="51-kahf-i" src="assets/shots/51-kahf-i.webp" width="640" height="1422" alt="The opening of Al-Kahf in the Indopak print, in a green garden" loading="lazy" decoding="async"></div><figcaption>Indopak, 15 lines to the page</figcaption></figure>
     </div>
 <!--[/5.1]-->
   </div>
 </section>
+</div>
 
 <!--[try]-->
 <!-- TRY: the working demo, in /try/ (branch site-demo) -->
@@ -129,8 +147,8 @@
 </section>
 <!--[/try]-->
 
-<!-- REPEAT: the sheet in the middle, notes in its margins, as in a book with notes -->
-<section class="leaf plum" id="repeat">
+<!-- REPEAT: the page in the middle, notes in its margins, as in a book with notes -->
+<section class="leaf plum<!--[try]--> melt" style="--a:var(--teal)<!--[/try]-->" id="repeat">
   <div class="garden" aria-hidden="true">
     <picture><source media="(max-width: 720px)" srcset="assets/art/repeat-l-s.webp"><img src="assets/art/repeat-l.webp" width="900" height="1118" alt="" loading="lazy" decoding="async"></picture>
     <picture><source media="(max-width: 720px)" srcset="assets/art/repeat-r-s.webp"><img src="assets/art/repeat-r.webp" width="900" height="1118" alt="" loading="lazy" decoding="async"></picture>
@@ -144,7 +162,16 @@
         <h3>Choose how many times</h3>
         <p>One by one, or one by one and then together, so each new ayah joins the ones before it.</p>
       </div>
-      <div class="phone"><img src="assets/shots/repeat.webp" width="720" height="1564" alt="The Repeat sheet for Al-Mulk, ayat 1 to 4: each ayah three times on its own, then three times together, and a place to choose when you say it yourself" loading="lazy" decoding="async"></div>
+<!--[now]-->
+      <div class="phone tilt" data-depth="1"><img src="assets/shots/repeat.webp" width="720" height="1564" alt="The Repeat sheet for Al-Mulk, ayat 1 to 4: each ayah three times on its own, then three times together, and a place to choose when you say it yourself" loading="lazy" decoding="async"></div>
+<!--[/now]-->
+<!--[5.1]-->
+      <!-- The wash on the page is the app's own: it moves from ayah to ayah (assets/site.js). -->
+      <div class="playing">
+        <div class="phone tilt"><div id="again"><img data-mat="51-mulk" src="assets/shots/51-mulk.webp" width="800" height="1778" alt="The first page of Surah Al-Mulk in the app. The ayah that plays is marked, and each one repeats three times." loading="lazy" decoding="async"></div></div>
+        <p class="beads" aria-hidden="true"><span>Ayah 1</span><i></i><i></i><i></i></p>
+      </div>
+<!--[/5.1]-->
       <div>
         <h3>Take your turn</h3>
         <p>Leave a gap after each play and say it after the reciter, or say it from memory.</p>
@@ -156,18 +183,23 @@
 </section>
 
 <!-- MEANING -->
-<section class="paper" id="meaning">
+<div class="bed" style="--a:var(--plum);--b:var(--teal)">
+<section class="page" id="meaning">
   <div class="wrap center">
     <h2>Read what it means, beside the page.</h2>
     <p class="first">24 translations in 17 languages. A short tafsir for every ayah, in 9&nbsp;languages. Press and hold a word to see what that one word means.</p>
-    <picture>
-      <source media="(max-width: 720px)" srcset="assets/shots/meaning-s.webp" width="800" height="1139">
-      <img class="screen" src="assets/shots/meaning.webp" width="2000" height="1500" alt="Surah Az-Zumar on an iPad, with ayah 53 chosen on the page, and its meaning and tafsir beside it" loading="lazy" decoding="async">
-    </picture>
+<!--[now]-->
+    <div class="screen tilt"><picture><source media="(max-width: 720px)" srcset="assets/shots/meaning-s.webp" width="800" height="1139"><img src="assets/shots/meaning.webp" width="2000" height="1500" alt="Surah Az-Zumar on an iPad, with ayah 53 chosen on the page, and its meaning and tafsir beside it" loading="lazy" decoding="async"></picture></div>
+<!--[/now]-->
+<!--[5.1]-->
+    <div class="screen tilt"><picture><source media="(max-width: 720px)" srcset="assets/shots/51-meaning-s.webp"><img data-mat="51-meaning" data-mat-s="" src="assets/shots/51-meaning.webp" width="2000" height="1500" alt="The first page of Surah Ali ‘Imran on an iPad, in a blue garden, with the tafsir of the first ayah on a page beside it" loading="lazy" decoding="async"></picture></div>
+<!--[/5.1]-->
   </div>
 </section>
+</div>
 
-<!-- ONE AYAH -->
+<!-- ONE AYAH: Al-Qadr, from the app's own text (ayahs.json) and Saheeh International (tr_en-saheeh.json).
+     tools/check_site.py checks every letter. The flower is the app's: it opens one petal for each ayah. -->
 <section class="leaf teal" id="one-ayah">
   <div class="garden" aria-hidden="true">
     <picture><source media="(max-width: 720px)" srcset="assets/art/ayah-l-s.webp"><img src="assets/art/ayah-l.webp" width="900" height="1087" alt="" loading="lazy" decoding="async"></picture>
@@ -176,13 +208,23 @@
   <div class="wrap center">
     <h2>One ayah at a time.</h2>
     <p class="first">The ayah in large letters, with its meaning under it. Read it, listen to it, then turn to the next.</p>
-    <img class="sheet card" src="assets/shots/one-ayah.webp" width="1240" height="855" alt="Al-Baqarah, ayah 152, in large letters, with its meaning: So remember Me; I will remember you. And be grateful to Me and do not deny Me." loading="lazy" decoding="async">
+    <div class="one" id="one" data-vine="ring">
+      <span class="num" aria-hidden="true">1</span>
+      <div class="ayah on" data-ayah="97:1"><p class="ar" lang="ar" dir="rtl">إِنَّآ أَنزَلۡنَٰهُ فِي لَيۡلَةِ ٱلۡقَدۡرِ</p><p class="en">Indeed, We sent it [i.e., the Qur’ān] down during the Night of Decree.</p></div>
+      <div class="ayah" data-ayah="97:2"><p class="ar" lang="ar" dir="rtl">وَمَآ أَدۡرَىٰكَ مَا لَيۡلَةُ ٱلۡقَدۡرِ</p><p class="en">And what can make you know what is the Night of Decree?</p></div>
+      <div class="ayah" data-ayah="97:3"><p class="ar" lang="ar" dir="rtl">لَيۡلَةُ ٱلۡقَدۡرِ خَيۡرٞ مِّنۡ أَلۡفِ شَهۡرٖ</p><p class="en">The Night of Decree is better than a thousand months.</p></div>
+      <div class="ayah" data-ayah="97:4"><p class="ar" lang="ar" dir="rtl">تَنَزَّلُ ٱلۡمَلَٰٓئِكَةُ وَٱلرُّوحُ فِيهَا بِإِذۡنِ رَبِّهِم مِّن كُلِّ أَمۡرٖ</p><p class="en">The angels and the Spirit [i.e., Gabriel] descend therein by permission of their Lord for every matter.</p></div>
+      <div class="ayah" data-ayah="97:5"><p class="ar" lang="ar" dir="rtl">سَلَٰمٌ هِيَ حَتَّىٰ مَطۡلَعِ ٱلۡفَجۡرِ</p><p class="en">Peace it is until the emergence of dawn.</p></div>
+    </div>
+    <p class="ref" id="one-ref" aria-live="polite">Al-Qadr 97:1, Saheeh International</p>
+    <div class="turner"><button type="button" class="cartouche" id="one-back">Back</button><span class="day" id="day" aria-hidden="true"></span><button type="button" class="cartouche" id="one-next">Next</button></div>
     <p class="after">Choose how much to read each day, from one ayah to a whole juz. The app shows the days you have read, and you can rest one day a week.</p>
   </div>
 </section>
 
-<!-- THE FILM: silent, and it starts only when someone presses play -->
-<section class="paper" id="film">
+<!-- THE FILM: silent. It plays while it is on the screen, and its own buttons stop it -->
+<div class="bed" style="--a:var(--teal);--b:var(<!--[now]-->--sky<!--[/now]--><!--[5.1]-->--saffron<!--[/5.1]-->)">
+<section class="page" id="film">
   <div class="wrap film">
 <!--[now]-->
     <video controls muted playsinline preload="none" poster="assets/shots/film.webp" width="864" height="1080" aria-label="A silent film of the app, 35 seconds long: the pages, the Repeat sheet, prayer times and duas"><source src="assets/shots/film.mp4" type="video/mp4"></video>
@@ -200,51 +242,67 @@
 <!--[/5.1]-->
   </div>
 </section>
+</div>
 
 <!--[5.1]-->
-<!-- RAMADAN -->
+<!-- RAMADAN: the app's picture of thirty pieces. Each one is painted as the leaf goes by, or where the mouse goes -->
 <section class="leaf saffron" id="ramadan">
-  <div class="garden" aria-hidden="true">
-    <picture><source media="(max-width: 720px)" srcset="assets/art/ramadan-l-s.webp"><img src="assets/art/ramadan-l.webp" width="900" height="1092" alt="" loading="lazy" decoding="async"></picture>
-    <picture><source media="(max-width: 720px)" srcset="assets/art/ramadan-r-s.webp"><img src="assets/art/ramadan-r.webp" width="900" height="1092" alt="" loading="lazy" decoding="async"></picture>
-  </div>
   <div class="wrap center">
     <h2>The whole Quran this Ramadan.</h2>
     <p class="first">Read or listen to one juz a day, or choose less. Each day you finish, one more piece of your picture is painted.</p>
-    <div class="phones">
-      <div class="phone"><img src="assets/shots/51-welcome.webp" width="720" height="1564" alt="Ramadan Mubarak: a painted lamp under an arch, with a garden of flowers round it" loading="lazy" decoding="async"></div>
-      <div class="phone"><img src="assets/shots/51-ramadan.webp" width="720" height="1564" alt="My Ramadan: one juz a day, a suhoor alarm, and a picture of flowers half painted" loading="lazy" decoding="async"></div>
-    </div>
+    <div class="thirty tilt" id="thirty" data-depth=".5"><img src="assets/shots/51-thirty.webp" width="1080" height="900" alt="The picture of thirty pieces: red roses, carnations and green leaves inside a blue border" loading="lazy" decoding="async"></div>
     <p class="after">The Salah page counts down to iftar and to the start of the fast. In the last ten nights there are duas for those nights.</p>
   </div>
 </section>
 <!--[/5.1]-->
 
-<!-- SALAH -->
-<section class="leaf violet" id="salah">
-  <div class="vines" aria-hidden="true">
-    <picture><source media="(max-width: 720px)" srcset="assets/art/salah-l-s.webp"><img src="assets/art/salah-l.webp" width="1000" height="340" alt="" loading="lazy" decoding="async"></picture>
-    <picture><source media="(max-width: 720px)" srcset="assets/art/salah-r-s.webp"><img src="assets/art/salah-r.webp" width="1000" height="340" alt="" loading="lazy" decoding="async"></picture>
-  </div>
-  <div class="wrap beside">
-    <div>
+<!-- SALAH: the arch of the app's Salah page. The sun goes over it, and the ground takes the colour of the sky -->
+<section class="leaf sky<!--[5.1]--> melt" style="--a:var(--saffron)<!--[/5.1]-->" id="salah">
+  <div class="wrap center">
+    <div class="dome" data-vine="sky">
       <h2>Prayer times for your city.</h2>
       <p class="first">Worked out by the method most people use in your country. When you travel, they change with you.</p>
-      <ul class="ruled">
-        <li>The path of the sun, on one page</li>
-        <li>An adhan or an alarm, if you want one</li>
-        <li>The qibla, and how far to Makkah</li>
-        <li>Widgets, on the Lock Screen too</li>
-        <li>The next prayer on your Apple Watch</li>
-      </ul>
+      <div class="phones">
+<!--[now]-->
+        <div class="phone tilt" data-depth="1"><img src="assets/shots/salah.webp" width="680" height="1477" alt="The Salah page: Asr in 1 hour 3 minutes, the path of the sun, and the six times of the day" loading="lazy" decoding="async"></div>
+<!--[/now]-->
+<!--[5.1]-->
+        <div class="phone tilt" data-depth="1"><img data-mat="51-salah" src="assets/shots/51-salah.webp" width="640" height="1422" alt="The Salah page in the morning: the sun on an arch of flowers, and the times of the day under it" loading="lazy" decoding="async"></div>
+<!--[/5.1]-->
+        <div class="phone tilt" data-depth=".5"><img src="assets/shots/widgets.webp" width="680" height="1477" alt="Three widgets on a Home Screen: the six times of the day beside a gold line, the next prayer, and the Islamic date" loading="lazy" decoding="async"></div>
+        <div class="watch tilt" data-depth="1.6"><img src="assets/shots/watch.webp" width="422" height="514" alt="Prayer times on an Apple Watch, with Dhuhr next at 13:00" loading="lazy" decoding="async"></div>
+      </div>
     </div>
-    <div class="phones">
-      <div class="phone"><img src="assets/shots/salah.webp" width="680" height="1477" alt="The Salah page: Asr in 1 hour 3 minutes, the path of the sun, and the six times of the day" loading="lazy" decoding="async"></div>
-      <div class="phone"><img src="assets/shots/widgets.webp" width="680" height="1477" alt="Three widgets on a Home Screen: the six times of the day beside a gold line, the next prayer, and the Islamic date" loading="lazy" decoding="async"></div>
-      <div class="watch"><img src="assets/shots/watch.webp" width="422" height="514" alt="Prayer times on an Apple Watch, with Dhuhr next at 13:00" loading="lazy" decoding="async"></div>
-    </div>
+    <ul class="ruled">
+      <li>The path of the sun, on one page</li>
+      <li>An adhan or an alarm, if you want one</li>
+      <li>The qibla, and how far to Makkah</li>
+      <li>Widgets, on the Lock Screen too</li>
+      <li>The next prayer on your Apple Watch</li>
+    </ul>
   </div>
 </section>
+
+<!-- BIG SCREENS -->
+<div class="bed sky" style="--a:var(--sky);--b:var(--ruby)">
+<section class="page" id="pen">
+  <div class="wrap big">
+    <figure>
+<!--[now]-->
+      <div class="duo tilt"><img data-mat="duo-spread" src="assets/shots/duo-spread.webp" width="1920" height="1351" alt="An open iPhone Duo with the first two Indopak pages side by side: Al-Fatihah on the right and Al-Baqarah on the left" loading="lazy" decoding="async"></div>
+<!--[/now]-->
+<!--[5.1]-->
+      <div class="duo" id="fold"><img src="assets/shots/51-duo.webp" width="1900" height="1337" alt="An open iPhone Duo with two pages side by side: the end of At-Tahrim on the right and the start of Al-Mulk on the left" loading="lazy" decoding="async"></div>
+<!--[/5.1]-->
+      <figcaption><h2>Two pages open, like a book.</h2><p>Open an iPhone Duo, or turn an iPad on its side. Closed, the Duo shows one page like any iPhone.</p></figcaption>
+    </figure>
+    <figure>
+      <div class="screen tilt"><img src="assets/shots/pen.webp" width="1100" height="1467" alt="The last page of the Quran on an iPad: the first ayah of Al-Ikhlas marked in gold, a tick in the margin beside An-Nas, and the pens at the foot of the page" loading="lazy" decoding="async"></div>
+      <figcaption><h2>Write on the page.</h2><p>Mark an ayah or make a note with Apple Pencil or your finger. The ink goes under the letters. A family or a class can share one iPad, and each person sees only their own writing.</p></figcaption>
+    </figure>
+  </div>
+</section>
+</div>
 
 <!-- DUA -->
 <section class="leaf ruby" id="dua">
@@ -256,43 +314,54 @@
     <h2>Duas for every part of the day.</h2>
     <p class="first">The morning ones come first in the morning, and the evening ones in the evening. There are more for sleep, travel, food and the masjid.</p>
     <div class="phones">
-      <div class="phone"><img src="assets/shots/dua.webp" width="720" height="1564" alt="The Dua page on an iPhone at 7 in the morning: 24 morning duas first, under a painted heading" loading="lazy" decoding="async"></div>
-      <div class="phone"><img src="assets/shots/dua-evening.webp" width="720" height="1600" alt="The same page on an Android phone in the evening: 23 evening duas first" loading="lazy" decoding="async"></div>
+<!--[now]-->
+      <div class="phone tilt" data-depth=".6"><img data-mat="dua" src="assets/shots/dua.webp" width="720" height="1564" alt="The Dua page on an iPhone at 7 in the morning: 24 morning duas first, under a painted heading" loading="lazy" decoding="async"></div>
+      <div class="phone tilt" data-depth="1.4"><img data-mat="dua-evening" src="assets/shots/dua-evening.webp" width="720" height="1600" alt="The same page on an Android phone in the evening: 23 evening duas first" loading="lazy" decoding="async"></div>
+<!--[/now]-->
+<!--[5.1]-->
+      <div class="phone tilt" data-depth=".6"><img data-mat="51-dua" src="assets/shots/51-dua.webp" width="640" height="1422" alt="The Dua page in the morning: the morning duas first, under a gold heading, in a border of flowers" loading="lazy" decoding="async"></div>
+      <div class="phone tilt" data-depth="1.4"><img data-mat="51-dua-evening" src="assets/shots/51-dua-evening.webp" width="640" height="1391" alt="The same page in the evening: the evening duas first, under a blue heading" loading="lazy" decoding="async"></div>
+<!--[/5.1]-->
     </div>
   </div>
 </section>
 
-<!-- NIGHT: the picture's own colour is the colour of the leaf, so the pages have no edge -->
-<section class="leaf deep night" id="night">
+<!-- NIGHT -->
+<div class="bed" style="--a:var(--ruby);--b:var(--green)">
+<!--[now]-->
+<section class="page dark" id="night">
   <div class="wrap center">
     <h2>At night the paper turns deep blue.</h2>
-  </div>
-  <picture>
-    <source media="(max-width: 720px)" srcset="assets/shots/night-s.webp" width="800" height="1343">
-    <img src="assets/shots/night.webp" srcset="assets/shots/night-m.webp 1200w, assets/shots/night.webp 2100w" sizes="(max-width: 1500px) 88vw, 1320px" width="2100" height="1756" alt="Two pages at night, cream letters and gold ayah marks on deep blue, with the opening of Surah Ar-Rahman on the right" loading="lazy" decoding="async">
-  </picture>
-</section>
-
-<!-- BIG SCREENS -->
-<section class="paper" id="pen">
-  <div class="wrap big">
-    <figure>
-      <img class="duo" src="assets/shots/duo-spread.webp" width="1920" height="1351" alt="An open iPhone Duo with the first two Indopak pages side by side: Al-Fatihah on the right and Al-Baqarah on the left" loading="lazy" decoding="async">
-      <figcaption><h2>Two pages open, like a book.</h2><p>Open an iPhone Duo, or turn an iPad on its side. Closed, the Duo shows one page like any iPhone.</p></figcaption>
-    </figure>
-    <figure>
-      <img class="screen" src="assets/shots/pen.webp" width="1100" height="1467" alt="The last page of the Quran on an iPad: the first ayah of Al-Ikhlas marked in gold, a tick in the margin beside An-Nas, and the pens at the foot of the page" loading="lazy" decoding="async">
-      <figcaption><h2>Write on the page.</h2><p>Mark an ayah or make a note with Apple Pencil or your finger. The ink goes under the letters. A family or a class can share one iPad, and each person sees only their own writing.</p></figcaption>
-    </figure>
+    <picture class="nights">
+      <source media="(max-width: 720px)" srcset="assets/shots/night-s.webp" width="800" height="1343">
+      <img src="assets/shots/night.webp" srcset="assets/shots/night-m.webp 1200w, assets/shots/night.webp 2100w" sizes="(max-width: 1500px) 80vw, 1160px" width="2100" height="1756" alt="Two pages at night, cream letters and gold ayah marks on deep blue, with the opening of Surah Ar-Rahman on the right" loading="lazy" decoding="async">
+    </picture>
   </div>
 </section>
+<!--[/now]-->
+<!--[5.1]-->
+<!-- The page is there twice, by day and at night, the same letters in the same places. The night comes down over it. -->
+<section class="page light" id="night" data-night>
+  <div class="wrap center by-day">
+    <h2>At night the paper turns dark.</h2>
+    <div class="sheets two">
+      <img src="assets/shots/51-day-c.webp" width="900" height="1627" alt="Three short surahs in the Classic print, by day, on cream paper" loading="lazy" decoding="async">
+      <img src="assets/shots/51-day-m.webp" width="900" height="1627" alt="The first page of Al-Mulk in the Madina print, by day, on cream paper" loading="lazy" decoding="async">
+    </div>
+  </div>
+  <div class="wrap center by-night" aria-hidden="true">
+    <p class="h2">At night the paper turns dark.</p>
+    <div class="sheets two">
+      <img src="assets/shots/51-night-c.webp" width="900" height="1627" alt="" loading="lazy" decoding="async">
+      <img src="assets/shots/51-night-m.webp" width="900" height="1627" alt="" loading="lazy" decoding="async">
+    </div>
+  </div>
+</section>
+<!--[/5.1]-->
+</div>
 
 <!-- REVIEWS: word for word, newest first. A review in another language has an English line under it. -->
 <section class="leaf green" id="reviews">
-  <div class="vines" aria-hidden="true">
-    <picture><source media="(max-width: 720px)" srcset="assets/art/reviews-l-s.webp"><img src="assets/art/reviews-l.webp" width="1000" height="340" alt="" loading="lazy" decoding="async"></picture>
-    <picture><source media="(max-width: 720px)" srcset="assets/art/reviews-r-s.webp"><img src="assets/art/reviews-r.webp" width="1000" height="340" alt="" loading="lazy" decoding="async"></picture>
-  </div>
   <div class="wrap">
     <h2 class="center">What people wrote.</h2>
     <p class="first center">On the App Store and Google Play, in their own words.</p>
@@ -400,8 +469,10 @@
   </div>
 </section>
 
-<!-- INSIDE: a contents page. The numbers come from the app (README, Counts). -->
-<section class="paper" id="inside">
+<!-- INSIDE: a contents page. The numbers come from the app (README, Counts). QUESTIONS under it on the same page. -->
+<div class="bed" style="--a:var(--green);--b:var(--blue)">
+<div class="page">
+<section id="inside">
   <div class="wrap">
     <h2 class="center">What is inside.</h2>
     <dl class="contents">
@@ -417,9 +488,7 @@
     </dl>
   </div>
 </section>
-
-<!-- QUESTIONS -->
-<section class="paper joined" id="questions">
+<section id="questions">
   <div class="wrap">
     <h2 class="center">Questions before you download.</h2>
     <dl class="questions">
@@ -432,13 +501,11 @@
     </dl>
   </div>
 </section>
+</div>
+</div>
 
 <!-- GET IT, and our promise -->
 <section class="leaf blue get" id="get">
-  <div class="garden" aria-hidden="true">
-    <picture><source media="(max-width: 720px)" srcset="assets/art/get-l-s.webp"><img src="assets/art/get-l.webp" width="1000" height="1234" alt="" loading="lazy" decoding="async"></picture>
-    <picture><source media="(max-width: 720px)" srcset="assets/art/get-r-s.webp"><img src="assets/art/get-r.webp" width="1000" height="1234" alt="" loading="lazy" decoding="async"></picture>
-  </div>
   <div class="wrap center" id="private">
     <h2>Free forever. No ads, ever.</h2>
     <p class="first">So nothing haram, and nothing you would not want your family to see, can ever appear next to the Quran.</p>
@@ -452,7 +519,11 @@
 
 </main>
 
-<footer class="leaf deep">
+<footer class="leaf deep melt" style="--a:var(--blue)" data-star=".5">
+  <div class="garden" aria-hidden="true">
+    <picture><source media="(max-width: 720px)" srcset="assets/art/get-l-s.webp"><img src="assets/art/get-l.webp" width="1000" height="1234" alt="" loading="lazy" decoding="async"></picture>
+    <picture><source media="(max-width: 720px)" srcset="assets/art/get-r-s.webp"><img src="assets/art/get-r.webp" width="1000" height="1234" alt="" loading="lazy" decoding="async"></picture>
+  </div>
   <div class="wrap center">
 <!-- Al-Qamar 54:17, word for word from the app's own text (ayahs.json) and
      Saheeh International (tr_en-saheeh.json). tools/check_site.py checks both. -->
@@ -467,12 +538,14 @@
       <a href="privacy.html">Privacy</a>
       <a href="terms.html">Terms</a>
       <a href="mailto:contact@bluetomatostudio.com">Contact</a>
+      <button type="button" class="hush" aria-pressed="false">Keep still</button>
     </nav>
     <p class="note">© 2026 Blue Tomato Studio LLC. Made by Farhan Hossain. Quran Pages used to be called Hifz Quran.</p>
     <p class="note">Apple, the Apple logo, iPhone, iPad, Apple Watch and Apple Pencil are trademarks of Apple Inc., registered in the U.S. and other countries and regions. App Store is a service mark of Apple Inc. Android and Google Play are trademarks of Google LLC.</p>
   </div>
 </footer>
 
-<script src="assets/site.js?v=20261223"></script>
+<script src="assets/garden.js?v=20261224" defer></script>
+<script src="assets/site.js?v=20261224" defer></script>
 </body>
 </html>
