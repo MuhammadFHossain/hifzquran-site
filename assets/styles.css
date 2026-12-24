@@ -89,13 +89,13 @@ a:hover { text-decoration-thickness: 2px; }
 /* ---- round corners: Apple's continuous curve, never a quarter of a circle. --r and --v are the radius across and down.
    Where the browser has corner-shape it is a superellipse of 2.6 at 1.24 times the radius, which lies on Apple's curve
    to within 0.2% of the radius; Safari gets the curve itself as a path. ---- */
-.page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .one, .film, .sheet, .sheet img, .sheets > img, .pair, .pair > img, .pair .bare, .half, .half div { border-radius: var(--r) / var(--v); }
+.page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .one, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div { border-radius: var(--r) / var(--v); }
 @supports (corner-shape: superellipse(1.38)) {
-  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .one, .film, .sheet, .sheet img, .sheets > img, .pair, .pair > img, .pair .bare, .half, .half div { corner-shape: superellipse(1.38); }
-  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .one, .film, .sheet, .sheet img, .sheets > img, .pair, .pair > img, .pair .bare, .half, .half div { border-radius: calc(var(--l, var(--r)) * 1.24) calc(var(--q, var(--r)) * 1.24) calc(var(--q, var(--r)) * 1.24) calc(var(--l, var(--r)) * 1.24) / calc(var(--v) * 1.24); }
+  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .one, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div { corner-shape: superellipse(1.38); }
+  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .one, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div { border-radius: calc(var(--l, var(--r)) * 1.24) calc(var(--q, var(--r)) * 1.24) calc(var(--q, var(--r)) * 1.24) calc(var(--l, var(--r)) * 1.24) / calc(var(--v) * 1.24); }
 }
 @supports (not (corner-shape: superellipse(1.38))) and (clip-path: shape(from 0 0, line to 1px 1px)) {
-  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .one, .film, .sheet, .sheet img, .sheets > img, .pair, .pair > img, .pair .bare, .half, .half div { border-radius: 0; clip-path: shape(from calc(100% - var(--q, var(--r)) * 1.52866) 0,
+  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .one, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div { border-radius: 0; clip-path: shape(from calc(100% - var(--q, var(--r)) * 1.52866) 0,
     curve to calc(100% - var(--q, var(--r)) * 0.63149) calc(var(--v) * 0.07491) with calc(100% - var(--q, var(--r)) * 1.08849) 0 / calc(100% - var(--q, var(--r)) * 0.86841) 0,
     curve to calc(100% - var(--q, var(--r)) * 0.07491) calc(var(--v) * 0.63149) with calc(100% - var(--q, var(--r)) * 0.37282) calc(var(--v) * 0.16906) / calc(100% - var(--q, var(--r)) * 0.16906) calc(var(--v) * 0.37282),
     curve to 100% calc(var(--v) * 1.52866) with 100% calc(var(--v) * 0.86841) / 100% calc(var(--v) * 1.08849),
@@ -173,9 +173,9 @@ nav a:hover, nav button:hover { text-decoration-color: currentColor; }
 .hero h1 + .first { margin-top: calc(var(--s1) * 1.7); } .hero .stores { margin-top: calc(var(--s1) * 1.4); }
 .hero .note { margin-top: var(--s1); }
 .hero .garden > * { width: min(27vw, 460px); }
-.book { --shape: 1.1429; width: min(100cqw, 780px, 100cqh * var(--shape)); }
+.book { --r: 14px; --v: 14px; --shape: 1.1429; width: min(100cqw, 780px, 100cqh * var(--shape)); }
 .book picture > img { width: 100%; }
-.pair { --shape: 1.0804; display: flex; background: #F9F2E1; --r: 14px; --v: 14px; }
+.pair { --shape: 1.0804; display: flex; background: #F9F2E1; }
 .pair > img { width: 50%; } .pair > .verso { --q: 0px; } .pair > .recto { --l: 0px; }
 .pair::after { content: ""; position: absolute; z-index: 3; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 44%, rgba(60, 40, 10, .20) 49.8%, rgba(60, 40, 10, .28) 50%, rgba(60, 40, 10, .16) 50.3%, transparent 55%); }      /* the fold */
 .pair > * { transition: opacity .26s; } .pair.out > * { opacity: 0; transition-duration: .18s; }
