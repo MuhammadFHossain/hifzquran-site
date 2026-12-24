@@ -2,8 +2,8 @@
 
 The site is the app's own garden (its look from version 5.1). Coloured ground runs down
 the whole site from one colour to the next, one woven vine goes all the way round it, and pages of paper
-with round corners and a gold edge lie in it. Flowers stand behind the pages. The app's real
-screens are the pictures. One light wanders over everything, and gold shines where it falls.
+with round corners lie in it. Flowers stand behind the pages. The app's real
+screens are the pictures. Gold shines a little near the mouse.
 
 `/try/` follows this file too.
 
@@ -58,17 +58,17 @@ exceptions are typed: the footer's ayah and the card of Al-Qadr under "One ayah 
 
 The base is 8px. Side margin 34 / 68 / 96px (phone / tablet / desktop), of which 14 / 32 / 44px
 is the strip of garden beside a page, where the vine grows (`--gut`). Content is at most
-1200px wide. A leaf has `clamp(80px, 10vw, 144px)` above and below. 24px from heading to
+1200px wide. A leaf has `clamp(72px, 8.4vw, 120px)` above and below. 24px from heading to
 first words, 56 to 80px from words to picture.
 
 ## Shapes
 
-- **A page** of paper has round corners (40 / 56 / 68px), like the app's page in its garden, and
-  a gold edge of 4 or 5px. Garden shows on both sides of it, never a second border.
+- **A page** of paper has round corners (40 / 56 / 68px), like the app's page in its garden,
+  and no border. Garden shows on both sides of it.
 - **A phone** is the real screen with the phone's own round corners and a thin dark rim. No glow.
 - **A button** is the app's cartouche: a gold line that comes to a point at each end (`.cartouche`).
-  Never a pill, never a rounded box. The two store buttons are the exception: Apple's badge is Apple's
-  drawing, and Google Play's beside it has the same shape.
+  Never a pill, never a rounded box. The two store badges are the
+  exception: they are Apple's and Google's own drawings (`app-store-black.svg`, `google-play.png`), never redrawn or recoloured.
 - **Lists** are ruled lines, like the contents page of a book. No cards, no boxes, no tick
   marks, no numbered steps.
 
@@ -79,33 +79,44 @@ first words, 56 to 80px from words to picture.
   the middle of the foot. Small ones go round the ayah card and over the day (`data-vine`).
 - **Tall flowers** stand at the left and right foot of a leaf (`.garden`), behind the page that
   follows. The two sides are in balance and each is painted by itself, so none is a copy.
-- **The scrolling stems** in the ground (`assets/art/scroll.webp`) can hardly be seen until the light
-  falls on them. They keep clear of words.
+- **The scrolling stems** in the ground (`assets/art/scroll.webp`) can hardly be seen. None are behind words.
 
 ## Movement
 
-The owner asked for a site where nothing stands still (23 December 2026). It is a garden and a
-book, so it moves as they do: air, light, a page that turns. `garden.js` paints it and `site.js` moves it.
+The owner asked for a living site (23 December 2026), then for less of it (24 December): movement has to make
+sense, hover has to be subtle, and every opening page has to paint itself in the same way.
+`garden.js` paints and `site.js` moves.
 
 1. **Words never move**, and Quran words are never covered. Only the pictures around them do.
-2. **Nothing enters.** No fading in, sliding up or appearing on scroll. What is on the page
-   is there when you get to it.
-3. **One light.** It is the mouse. On a phone, or when the mouse rests, it wanders by itself, and it follows the
-   tilt where the browser gives that without asking. Gold leaf, the vine, the gold edges, the gold in the
-   pictures (`assets/mat/`, which knows where the gold is) and the big headings all catch the same light.
-4. **One wind.** Flowers sway always, and part where the mouse goes. The vine shivers when the mouse crosses it.
-5. **Each leaf has one movement of its own**, and it is something the app does: the book turns from print to print and
-   the garden takes that print's colour; the marbling is poured; the ayah that plays is marked, one by
-   one, then together; the vine grows as you go down; the sun crosses its arch and the sky changes with the hour; the thirty pieces
-   are painted; the folding phone opens; night comes down over the page.
-6. **Scroll** moves pictures by a few pixels more or less than the page, so the garden has depth. It is never taken over.
-7. **Rest.** With Reduce Motion, or after "Keep still" at the foot, everything is there, whole and
-   lit, and stands still. Without JavaScript or WebGL the still paintings are there instead.
-8. It must be smooth: about 1ms of script a picture. A slow machine gets fewer points in the canvas, never fewer flowers.
+2. **Nothing enters on scroll.** No fading in, no sliding up. What is on the page is there when you get to it.
+3. **The gold shines near the mouse**, a little, in the vine and in the pictures (`assets/mat/` says where the gold
+   is). On a phone the shine goes slowly over the screen, and changes with the tilt where the browser gives
+   that without asking. Headings and page edges do not shine.
+4. **Hover** does one small thing. A picture under the mouse leans by about one degree. A button or a badge gets a
+   little lighter, and a link gets its line. Nothing grows, lifts, glows or opens on hover.
+5. **Flowers** sway by a few pixels. They do not move away from the mouse.
+6. **Each section has at most one movement of its own**, and it shows what the app does: the chosen print is painted
+   (Madina and Indopak stroke by stroke, Classic as marbling); the ayah that plays is marked; the thirty
+   pieces are painted one after another; the sun crosses its arch as you scroll; the folding phone opens;
+   the pages change from day to night. Nothing changes by itself every few seconds.
+7. **Scroll** moves a picture by at most 20 pixels more or less than the page. It is never taken over.
+8. With Reduce Motion, or after "Stop animations" at the foot, everything is there, whole, and nothing moves. Without
+   JavaScript or WebGL the finished paintings are there instead.
+9. It must be smooth: about 1ms of script a picture. A slow machine gets fewer points in the canvas, never fewer flowers.
 
 In `/try/` only the app's own movements belong.
 
 ## Words
 
-Short, plain, warm. Say what is there. No em dashes, no "illuminated", no ranking ourselves
-above others, nobody told to pray. "Free forever, no ads, no account."
+Write for a grandmother who reads English as her second language. Say what the app does, in everyday words, and stop.
+
+- Things do not act like people or weather. Paper does not turn dark, gold does not catch the light, a phone does not
+  go quiet, the app does not ask, know, wait or remember. Say what you see or what you can do: "Dark pages for
+  reading at night".
+- If the picture shows it, do not write it. One heading, and at most two short sentences.
+- No clever lines, no slogans beyond "Read, repeat, remember.", no "not this but that", no reassurance, and no "simply",
+  "gently" or "quietly".
+- No em dashes, no "illuminated", no ranking ourselves above others, nobody told to pray.
+- "Free forever, no ads, no account."
+
+`tools/check_site.py` stops the commonest of these.

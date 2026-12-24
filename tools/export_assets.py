@@ -3,6 +3,7 @@
 
     python3 tools/export_assets.py [name ...]      # no name: every picture
     python3 tools/export_assets.py films           # the films (slow, one at a time)
+    python3 tools/export_assets.py paint           # the opening pages before they are painted, and the order of the painting
     CAPTURES=/some/folder python3 tools/export_assets.py new    # everything of 5.1, from a folder of screens
 
 Every picture is a screen of the app, whole or cut along the edge of a printed
@@ -107,6 +108,29 @@ def mats():
         im = Image.open(f"{OUT}/{name}.webp"); gold(im, min(im.width, 640 if im.width < 1300 else 1100)).convert("RGB").save(f"{mat}/{name}.webp", quality=50, method=6); print(kb(f"{mat}/{name}.webp"))
 
 
+# Where the app's painting stands in the picture of an opening page: (painting, x, y, width) in the picture's pixels.
+PAINT = {"book": (("il_opening_2", 76, 92, 707), ("il_opening_1", 857, 93, 708)), "book-1": (("il_opening_1", 37, 90, 690),),
+         "51-m1": (("il_opening_1", 38, 95, 724),), "51-m2": (("il_opening_2", 38, 95, 724),),
+         "51-i1": (("il_mughal_opening", 24, 80, 753),), "51-i2": (("il_mughal_opening", 24, 80, 753),)}
+
+
+def paint():
+    """The app paints its opening pages stem by stem, in the order its time maps give. For each picture here: the page
+    with only its ground and its words (-bare), and that order (-time, black where nothing is painted). The words are
+    the page's own in both pictures, and stand where the order is black, so nothing is ever drawn over them."""
+    from scipy import ndimage as ndi
+    for name, arts in PAINT.items():
+        page = Image.open(f"{OUT}/{name}.webp").convert("RGB"); done = np.asarray(page).astype(np.float32); bare = done.copy(); when = np.zeros(done.shape[:2], np.float32)
+        for art, x, y, w in arts:
+            t = Image.open(f"{ART}/{art}_time.png").convert("L"); size = (w, round(w * t.height / t.width)); box = np.s_[y:y + size[1], x:x + w]
+            a, b = (np.asarray(Image.open(f"{ART}/{art}{e}.jpg").convert("RGB").resize(size, Image.LANCZOS)).astype(np.float32) for e in ("", "_base"))
+            t = ndi.grey_dilation(np.asarray(t).astype(np.float32), 5); t = np.asarray(Image.fromarray(t).resize(size, Image.BILINEAR))
+            on = ndi.binary_dilation(np.abs(a - b).max(2) > 14, iterations=4) & (ndi.gaussian_filter(np.abs(done[box] - a).mean(2), 5) < 100); edge = ndi.gaussian_filter(on.astype(np.float32), .8)[..., None]
+            bare[box] = done[box] * (1 - edge) + b * edge; when[box] = np.where(ndi.binary_dilation(on, iterations=2), 24 + t * 231 / 255, 0)
+        for part, im, w, q in (("bare", bare, page.width, 66), ("time", np.repeat(when[..., None], 3, 2), page.width * 3 // 4, 60)):
+            i = Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)); i.resize((w, round(i.height * w / i.width)), Image.LANCZOS).save(f"{OUT}/{name}-{part}.webp", quality=q, method=6); print(kb(f"{OUT}/{name}-{part}.webp"))
+
+
 def kb(p): return f"{os.path.relpath(p, OUT)} {os.path.getsize(p) // 1024} KB"
 
 if __name__ == "__main__":
@@ -114,6 +138,7 @@ if __name__ == "__main__":
     want = sys.argv[1:] or list(PICTURES)
     if "new" in want: new()
     if "mats" in want or "new" in want: mats()
+    if "paint" in want or "new" in want: paint()
     for name in want:
         if name not in PICTURES: continue
         src, cut, w = PICTURES[name]; im = Image.open(src).convert("RGB"); im = im.crop(cut) if cut else im

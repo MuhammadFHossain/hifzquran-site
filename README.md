@@ -17,8 +17,8 @@ python3 tools/build.py 5.1 try    # the same, with the leaf that opens the demo 
 python3 tools/check_site.py       # must say "all clear"
 ```
 
-What 5.1 brings (the book that turns through the three painted prints, the new screens, the
-page that repeats, the Ramadan leaf, night coming down, the new film, the larger counts)
+What 5.1 brings (the three painted prints to choose from, the new screens, the page that repeats, the
+Ramadan section, the pages that change from day to night, the new film, the larger counts)
 stands in `src/index.html` between `<!--[5.1]-->` and `<!--[/5.1]-->`, and its pictures are
 the `51-` files in `assets/shots`. None of it is on the page until 5.1 is built. Before that day:
 
@@ -28,7 +28,9 @@ the `51-` files in `assets/shots`. None of it is on the page until 5.1 is built.
    screen moves, `AYAT` in `site.js` says where ayat 1 to 5 of Al-Mulk stand on it.
 2. Take the 5.1 film again: `tools/export_assets.py films`. It shows the app as it looked before its
    garden, and its Indopak part was still to be filmed.
-3. Read every line against the app that ships, and the counts below.
+3. Read every line against the app that ships, and the counts below. `support.html` is one page for both
+   versions: change 31 reciters to 34 there. "Every line of the Indopak was checked against the printed book"
+   has to be true that day.
 4. Change the date in `sitemap.xml`.
 
 Pages link the stylesheet and script with `?v=YYYYMMDD`, because browsers hold on to old copies.
@@ -62,7 +64,10 @@ assets/art        flowers painted for the site (-s is the small copy for phones,
                   things from the app's own art: its gold leaf (leaf), its tiny flowers (tiny)
                   and its flower of the day (day-on, day-off)
 assets/mat        where the gold is in a picture, so that the light finds it
-assets/shots      screens of the app, and the films
+assets/shots      screens of the app, and the films. An opening page also has a -bare copy (the ground and the
+                  words) and a -time copy (when each stroke is painted; black under the words)
+assets/img        the icon, the share card and the two official store badges. Google's comes from
+                  play.google.com/intl/en_us/badges, with its empty margin cut off
 assets/fonts      Alice (OFL) and the mushaf's own face for the typed ayat (KFGQPC)
 adhans/           the eight adhans the app fetches when someone chooses one. Copied as they
                   are from the app's Site/adhans. The app refuses a file that is changed by
@@ -71,7 +76,7 @@ tools/
   build.py          writes index.html
   check_site.py     words, movement, the ayah, and that index.html is what src says
   paint_garden.py   paints the flowers, with the app's own painter from the store kit
-  export_assets.py  cuts the screens and films from the store kit
+  export_assets.py  cuts the screens and films from the store kit; `paint` makes the -bare and -time copies
   subset_fonts.py   cuts Alice down to the letters used
   shoot_site.py     photographs the site with Chrome
 ```
@@ -96,7 +101,8 @@ Only real ones; nothing is ever invented or paraphrased into a quote. A review
 in another language keeps its own words and gets an English version under it,
 marked as such. Newest first. The owner asked for every written review, the
 4-star ones too (27 October and 12 November 2026). On 23 December there were
-thirteen we knew of with kind or useful words, and all thirteen are on the page: Kazi Mohammad Zakaria (Google Play,
+thirteen we knew of with kind or useful words, and all thirteen are on the page (six at first, the other
+seven under "Read all 13 reviews"): Kazi Mohammad Zakaria (Google Play,
 30 November, 5 stars), hammadkhan97 (Malaysia,
 22 November, 5 stars), owaisraza12 (Pakistan, 15 November,
 4 stars, asks for Kanz ul Iman, which 4.8 added; our line under it says so), Abdul571 (Germany,

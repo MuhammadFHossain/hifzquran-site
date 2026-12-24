@@ -12,6 +12,7 @@
    54:17 and the One ayah card's Al-Qadr 97:1 to 5, letter for letter against
    ayahs.json, and their English against Saheeh International
    (tr_en-saheeh.json), both in the app. No other Quran words are typed.
+   Our own words do not make things act like people (SLOP below).
 4. index.html is what tools/build.py makes from src/index.html, and today's
    page names nothing of 5.1.
 5. The garden may move, but nothing enters on scroll: no reveal, no slide or
@@ -39,6 +40,9 @@ def app_json(name):
     raise SystemExit(f"cannot read {name} from {APP_REPO} ({', '.join(APP_REFS)})")
 
 WORDS = r"\b(best|top[- ]rated)\b|#1\b"
+# Things that act like people or weather, and filler: DESIGN.md, Words.
+SLOP = (r"\b(quietly|gently|simply|effortless\w*|seamless\w*|whisper\w*|elevat\w*|catch(es)? the light|(goes|stays?) quiet"
+        r"|turns? dark|comes? down|wander\w*|breathes?|comes? alive|the app (knows|remembers|waits|understands))\b")
 
 
 def visible(text):
@@ -73,6 +77,10 @@ for path in pages:
     for m in re.finditer(WORDS, text, flags=re.I):
         ctx = text[max(0, m.start() - 50):m.end() + 50]
         fail(f"{name}: {m.group(0)!r} in ...{ctx}...")
+    if name.endswith(".html"):
+        own = visible(re.sub(r'<p class="en">.*?</p>', " ", raw, flags=re.S))
+        for m in re.finditer(SLOP, own, flags=re.I):
+            fail(f"{name}: {m.group(0)!r}, say plainly what happens: ...{own[max(0, m.start() - 50):m.end() + 50]}...")
 
 # The Quran words that are typed: the footer's ayah, and the card of Al-Qadr.
 ayahs = app_json("ayahs.json")
