@@ -85,6 +85,7 @@
     </nav>
   </header>
   <div class="wrap">
+   <div class="words">
     <h1>Read the Quran every day</h1>
     <p class="first">On the same pages as the printed book.</p>
     <div class="stores">
@@ -92,24 +93,26 @@
       <a href="https://play.google.com/store/apps/details?id=com.hifzquran.app"><img src="assets/img/google-play.png" width="564" height="168" alt="Get it on Google Play"></a>
     </div>
     <p class="note">Free forever, no ads, no account.</p>
+   </div>
+   <div class="show">
 <!--[now]-->
-    <div class="book tilt" data-depth="0">
+    <div class="stage"><div class="book tilt" data-depth="0">
       <picture>
-        <source media="(max-width: 560px)" srcset="assets/shots/book-1.webp" width="800" height="1401">
-        <img src="assets/shots/book.webp" data-paint="book" data-paint-s="book-1" data-mat="book" data-mat-s="book-1" srcset="assets/shots/book-m.webp 900w, assets/shots/book.webp 1640w" sizes="(max-width: 1200px) 72vw, 864px" width="1640" height="1435" fetchpriority="high" alt="The first two pages of the Quran in the app, painted in gold and blue: Al-Fatihah on the right, and the first ayat of Al-Baqarah on the left">
+        <img src="assets/shots/book.webp" data-paint="book" data-mat="book" srcset="assets/shots/book-m.webp 900w, assets/shots/book.webp 1640w" sizes="(max-width: 1200px) 72vw, 864px" width="1640" height="1435" fetchpriority="high" alt="The first two pages of the Quran in the app, painted in gold and blue: Al-Fatihah on the right, and the first ayat of Al-Baqarah on the left">
       </picture>
       <i class="bare"></i>
-    </div>
+    </div></div>
 <!--[/now]-->
 <!--[5.1]-->
     <!-- .bare is the same two pages before they are painted. It is only there while assets/site.js paints them. -->
-    <div class="book pair tilt" id="book" data-depth="0" data-prints="m c i">
+    <div class="stage"><div class="book pair tilt" id="book" data-depth="0" data-prints="m c i">
       <img class="verso" data-paint="51-m2" data-mat="51-m2" src="assets/shots/51-m2.webp" width="800" height="1481" loading="lazy" alt="The first ayat of Al-Baqarah in the app, on a painted page">
       <img class="recto" data-paint="51-m1" data-mat="51-m1" src="assets/shots/51-m1.webp" width="800" height="1481" fetchpriority="high" alt="Al-Fatihah in the app, on a painted page">
       <i class="bare"></i>
-    </div>
+    </div></div>
     <div class="prints" role="group" aria-label="Choose a print of the Quran"><button type="button" aria-pressed="true">Madina</button><button type="button" aria-pressed="false">Classic</button><button type="button" aria-pressed="false">Indopak</button></div>
 <!--[/5.1]-->
+   </div>
   </div>
 </section>
 
@@ -186,7 +189,7 @@
       <div class="ayah" data-ayah="97:5"><p class="ar" lang="ar" dir="rtl">سَلَٰمٌ هِيَ حَتَّىٰ مَطۡلَعِ ٱلۡفَجۡرِ</p><p class="en">Peace it is until the emergence of dawn.</p></div>
     </div>
     <p class="ref" id="one-ref" aria-live="polite">Al-Qadr 97:1, Saheeh International</p>
-    <div class="turner"><button type="button" class="cartouche" id="one-back">Back</button><span class="day" id="day" aria-hidden="true"></span><button type="button" class="cartouche" id="one-next">Next</button></div>
+    <div class="turner"><button type="button" class="cartouche" id="one-back">Back</button><span class="day" id="day" aria-hidden="true"></span><button type="button" class="cartouche" id="one-next"><span class="says">Next</span></button></div>
   </div>
 </section>
 
@@ -315,8 +318,8 @@
         <figcaption>Kazi Mohammad Zakaria <span>· Google Play, November 2026</span></figcaption>
       </figure>
     </div>
-    <details class="more">
-      <summary>Read 10 more</summary>
+    <details class="more" data-less="Show less">
+      <summary><span class="says">Read 10 more</span></summary>
       <div class="letters">
       <figure class="review">
         <blockquote>
@@ -421,8 +424,8 @@
 
 <footer class="leaf" id="get">
   <div class="garden" aria-hidden="true">
-    <picture><source media="(max-width: 720px)" srcset="assets/art/get-l-s.webp"><img src="assets/art/get-l.webp" width="1000" height="1234" alt="" loading="lazy" decoding="async"></picture>
-    <picture><source media="(max-width: 720px)" srcset="assets/art/get-r-s.webp"><img src="assets/art/get-r.webp" width="1000" height="1234" alt="" loading="lazy" decoding="async"></picture>
+    <picture data-grow="assets/art/end-l-time.png"><source media="(max-width: 720px)" srcset="assets/art/end-l-s.webp"><img src="assets/art/end-l.webp" width="1900" height="1170" alt="" loading="lazy" decoding="async"></picture>
+    <picture data-grow="assets/art/end-r-time.png"><source media="(max-width: 720px)" srcset="assets/art/end-r-s.webp"><img src="assets/art/end-r.webp" width="1900" height="1170" alt="" loading="lazy" decoding="async"></picture>
   </div>
   <div class="wrap">
     <h2>Get Quran Pages</h2>

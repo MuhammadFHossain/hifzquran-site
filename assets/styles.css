@@ -37,11 +37,17 @@
 *, *::before, *::after { box-sizing: border-box; }
 /* the ground: one colour under the whole site, with the grain of cloth in it. It is the garden of the print in the book.
    html has a colour of its own, or Safari paints the ground without its colour (a blend does not work on the root). */
-html { background: var(--blue); }
+html { --ground: var(--blue); background: var(--ground); transition: background-color 1.2s ease; }
+html:has(body[data-print="c"]) { --ground: var(--marble); } html:has(body[data-print="i"]) { --ground: var(--green); }
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+/* from page to page, and to a far place on the same page: the old one goes, then the new one is there */
+::view-transition { background: var(--ground); }
+::view-transition-old(root) { animation: go .18s ease-in both; } ::view-transition-new(root) { animation: come .4s .1s ease-out both; }
+@keyframes go { to { opacity: 0; } } @keyframes come { from { opacity: 0; } }
 body { margin: 0; position: relative; isolation: isolate; color: var(--cream); background: var(--blue) url("art/ground.webp") 50% 0 / 512px; background-blend-mode: soft-light; transition: background-color 1.2s ease;
   font: 1.0625rem/1.55 Alice, "Iowan Old Style", Palatino, Georgia, serif; font-synthesis: none; text-wrap: pretty; -webkit-text-size-adjust: 100%; overflow-wrap: break-word; }
-body[data-print="c"] { background-color: var(--marble); --paper: var(--paper-c, #FFFAEE); }
-body[data-print="i"] { background-color: var(--green); --paper: var(--paper-i, #FFFAEE); }
+body[data-print="c"] { background-color: var(--ground); --paper: var(--paper-c, #FFFAEE); }
+body[data-print="i"] { background-color: var(--ground); --paper: var(--paper-i, #FFFAEE); }
 @media (min-width: 1100px) { body { font-size: 1.1875rem; } }
 h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
 h1, h2, h3, b, strong, em, i { font-weight: 400; font-style: normal; }
@@ -54,14 +60,17 @@ h3 { font-size: 1.5rem; line-height: 1.2; }
 .note, .ref, figcaption, small { font-size: 1rem; line-height: 1.5; }
 h1 + * { margin-top: calc(var(--s1) * 1.4); } h2 + * { margin-top: var(--s1); }
 img, video, picture { display: block; max-width: 100%; height: auto; }
-a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px; transition: text-decoration-thickness .25s; }
+/* words that change in their place (say, in site.js) */
+.ref, .says, .hush { transition: opacity .28s; } .gone { opacity: 0; transition-duration: .16s; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 16px; top: 16px; z-index: 5; padding: 8px 16px; background: var(--paper); color: var(--ink); }
 
 /* ---- the garden, the leaves and the pages ---- */
-#garden { position: absolute; z-index: 0; left: 0; top: 0; width: 100%; pointer-events: none; will-change: transform; }
+#garden { position: absolute; z-index: 0; left: 0; top: 0; width: 100%; pointer-events: none; will-change: transform; opacity: 0; transition: opacity .6s; }
+#garden.here { opacity: 1; }
 .leaf { position: relative; padding: var(--s3) 0; overflow: hidden; overflow: clip; }
 .leaf + .leaf, footer.leaf { padding-top: 0; }
 .live .leaf { position: static; }                          /* the canvas lies over the ground, under the words */
@@ -107,19 +116,21 @@ a:hover { text-decoration-thickness: 2px; }
 /* ---- pictures ---- */
 .tilt { position: relative; will-change: transform; }
 .glint { position: absolute; pointer-events: none; }
-.phone { width: min(300px, 78vw); padding: 7px; background: #17181C; --r: 15.2%; --v: 7.2%; }
+/* no picture is taller than the window: --see is what is left of it under a heading */
+:root { --see: max(340px, 100svh - var(--bar, 0px) - 150px); --phone: calc((var(--see) + 78px) * .46); }
+.phone { width: min(300px, 78vw, var(--phone)); padding: 7px; background: #17181C; --r: 15.2%; --v: 7.2%; }
 .phone > img { width: 100%; background: #F7F0DF; --r: 13.6%; --v: 6.3%; }
 .screen { border: 9px solid #17181C; background: #17181C; --r: 24px; --v: 24px; }
 .screen img { width: 100%; --r: 14px; --v: 14px; }
 .duo { padding: 9px; background: #17181C; --r: 6.6%; --v: 9.2%; }
 .duo > img { width: 100%; --r: 6%; --v: 8.4%; }
-.page .wrap > .screen { max-width: 1040px; margin: var(--s2) auto 0; }
-.phones, .sheets { display: grid; grid-template-columns: repeat(2, minmax(0, 300px)); justify-content: center; align-items: center; gap: clamp(16px, 4vw, 56px); margin-top: var(--s2); }
+.page .wrap > .screen { max-width: min(1040px, var(--see) * 4 / 3); margin: var(--s2) auto 0; }
+.phones, .sheets { display: grid; grid-template-columns: repeat(2, minmax(0, min(300px, var(--phone)))); justify-content: center; align-items: center; gap: clamp(16px, 4vw, 56px); margin-top: var(--s2); }
 .phones .phone { width: 100%; }
-.sheets { grid-template-columns: repeat(2, minmax(0, 400px)); }
+.sheets { grid-template-columns: repeat(2, minmax(0, min(400px, var(--see) * .55))); }
 .sheets img { width: 100%; --r: 14px; --v: 14px; }
-.film { width: min(100%, 480px); margin: var(--s2) auto 0; background: #EDE7D6; --r: 24px; --v: 24px; }
-.film.wide { width: min(100%, 960px); aspect-ratio: 4 / 3; object-fit: cover; }
+.film { width: min(100%, 480px, var(--see) * .8); margin: var(--s2) auto 0; background: #EDE7D6; --r: 24px; --v: 24px; }
+.film.wide { width: min(100%, 960px, var(--see) * 4 / 3); aspect-ratio: 4 / 3; object-fit: cover; }
 
 /* ---- words beside one phone ---- */
 .duet { display: grid; justify-items: center; gap: var(--s2); }
@@ -145,20 +156,26 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .android .ios-only { display: none; }
 
 /* ---- the first screen ---- */
-.hero { padding-top: 0; }
-.top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: clamp(28px, 4vw, 52px) var(--side) 0; }
+/* It is one window high at most: the words stand at their size, and the book takes the height that is left. In a wide window the
+   words stand beside the book. --bar is the height of anything above the page (the preview has a line there). */
+.hero { --s1: clamp(14px, min(2.3vw, 2.5svh), 32px); --s2: clamp(20px, min(4.6vw, 4.4svh), 60px); 
+  display: flex; flex-direction: column; min-height: min(100svh - var(--bar, 0px), 330px + 4 * var(--s2) + min(780px, 100vw - 2 * var(--side)) / 1.08); padding: 0 0 var(--s2); }
+.hero .wrap { flex: 1; display: flex; flex-direction: column; width: 100%; }
+.show { flex: 1; container-type: inline-size; display: flex; flex-direction: column; justify-content: center; margin-top: var(--s2); }
+.stage { flex: 1 1 232px; max-height: calc(min(780px, 100cqw) / 1.08); container-type: size; display: grid; place-content: center; }
+.top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; max-width: calc(1240px + 2 * var(--side)); margin: 0 auto; padding: clamp(24px, min(4vw, 4svh), 52px) var(--side) 0; }
 .wordmark { display: inline-flex; align-items: center; gap: 12px; font-size: 1.375rem; text-decoration: none; white-space: nowrap; }
 .wordmark img { width: 40px; height: 40px; }
 nav { display: flex; flex-wrap: wrap; gap: 8px 32px; }
 nav a, nav button { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .3em; transition: text-decoration-color .25s; }
 nav a:hover, nav button:hover { text-decoration-color: currentColor; }
-.hero h1 { margin-top: var(--s2); }
-.hero .stores { margin-top: calc(var(--s1) * 1.4); }
+.hero h1 { margin-top: var(--s2); font-size: min(clamp(min(2.75rem, 11.8vw), 7.2vw, 6.25rem), 11svh); }
+.hero h1 + .first { margin-top: calc(var(--s1) * 1.7); } .hero .stores { margin-top: calc(var(--s1) * 1.4); }
 .hero .note { margin-top: var(--s1); }
 .hero .garden > * { width: min(27vw, 460px); }
-.book { width: min(100%, 780px); margin: var(--s2) auto 0; }
+.book { --shape: 1.1429; width: min(100cqw, 780px, 100cqh * var(--shape)); }
 .book picture > img { width: 100%; }
-.pair { display: flex; background: #F9F2E1; --r: 14px; --v: 14px; }
+.pair { --shape: 1.0804; display: flex; background: #F9F2E1; --r: 14px; --v: 14px; }
 .pair > img { width: 50%; } .pair > .verso { --q: 0px; } .pair > .recto { --l: 0px; }
 .pair::after { content: ""; position: absolute; z-index: 3; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 44%, rgba(60, 40, 10, .20) 49.8%, rgba(60, 40, 10, .28) 50%, rgba(60, 40, 10, .16) 50.3%, transparent 55%); }      /* the fold */
 .pair > * { transition: opacity .26s; } .pair.out > * { opacity: 0; transition-duration: .18s; }
@@ -169,10 +186,12 @@ nav a:hover, nav button:hover { text-decoration-color: currentColor; }
 .book .glint { z-index: 1; }
 /* the marbling is poured round the words: this shape leaves them out, and is made with tools/export_assets.py (HOLES) */
 .pour { position: absolute; z-index: 2; object-fit: fill; clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 16.14% 19.05%, 83.86% 19.05%, 86.81% 20.73%, 86.81% 71.37%, 83.86% 73.05%, 16.14% 73.05%, 13.19% 71.37%, 13.19% 20.73%, 16.14% 19.05%, 0 0, 26.87% 9.52%, 33.76% 6.67%, 67.22% 6.67%, 74.11% 9.52%, 67.22% 12.38%, 33.76% 12.38%, 26.87% 9.52%, 0 0); border-radius: 6% / 3.4%; max-width: none; }
-.prints { display: flex; justify-content: center; gap: 8px 16px; margin-top: 28px; }
-.prints button { height: 48px; padding: 0 14px; border: solid transparent; border-width: 0 24px; font-size: 1.125rem; transition: opacity .25s; }
+.prints { display: flex; justify-content: center; align-self: center; gap: 8px 16px; margin-top: calc(var(--s1) * .8); }
+.prints button { height: 48px; padding: 0 14px; border: solid transparent; border-width: 0 24px; font-size: 1.125rem; position: relative; isolation: isolate; transition: opacity .25s, color .16s; }
 .prints button:hover { opacity: .85; }
-.prints [aria-pressed="true"] { color: #1F3479; border-image: url("art/cartouche.svg") 0 27 fill / 0 24px; }
+/* the frame goes out at the old name and comes in at the new one */
+.prints button::before { content: ""; position: absolute; z-index: -1; inset: 0 -24px; border: solid transparent; border-width: 0 24px; border-image: url("art/cartouche.svg") 0 27 fill / 0 24px; opacity: 0; transition: opacity .16s; }
+.prints [aria-pressed="true"] { color: #1F3479; transition: opacity .25s, color .3s .1s; } .prints [aria-pressed="true"]::before { opacity: 1; transition: opacity .3s .1s; }
 html:not(.js) .prints, html:not(.js) .turner .cartouche, html:not(.js) .hush { display: none; }
 
 /* ---- the ayah that repeats ---- */
@@ -192,11 +211,12 @@ html:not(.js) .prints, html:not(.js) .turner .cartouche, html:not(.js) .hush { d
 #one-ref { margin-top: var(--s1); }
 .turner { display: flex; align-items: center; justify-content: center; gap: 24px; margin-top: var(--s1); }
 /* the app's flower of the day: one petal opens for each ayah */
-.day { position: relative; flex: none; width: 84px; height: 84px; background: url("art/day-off.webp") 50% / contain no-repeat; }
+@property --open { syntax: "<number>"; inherits: true; initial-value: 1; }
+.day { position: relative; flex: none; width: 84px; height: 84px; background: url("art/day-off.webp") 50% / contain no-repeat; transition: --open .6s ease-in-out; }
 .day::after { content: ""; position: absolute; inset: 0; background: url("art/day-on.webp") 50% / contain no-repeat; -webkit-mask: conic-gradient(from -36deg, #000 calc(var(--open, 1) * 72deg), transparent 0); mask: conic-gradient(from -36deg, #000 calc(var(--open, 1) * 72deg), transparent 0); }
 
 /* ---- the picture of thirty pieces: a drawing that hides the painting, and gives way to it ---- */
-.thirty { width: min(100%, 760px); margin: var(--s2) auto 0; display: grid; grid-template-columns: repeat(6, 1fr); box-shadow: 0 0 0 5px #17305F; }
+.thirty { width: min(100%, 760px, var(--see) * 1.2); margin: var(--s2) auto 0; display: grid; grid-template-columns: repeat(6, 1fr); box-shadow: 0 0 0 5px #17305F; }
 .thirty > img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .thirty > i { position: relative; aspect-ratio: 1; background: url("shots/51-thirty-sketch.webp") 0 0 / 600% 500%; transition: --p .9s ease-out;
   -webkit-mask: radial-gradient(circle at var(--ox) var(--oy), transparent calc(var(--p) * 130% - 30%), #000 calc(var(--p) * 130%)); mask: radial-gradient(circle at var(--ox) var(--oy), transparent calc(var(--p) * 130% - 30%), #000 calc(var(--p) * 130%)); }
@@ -204,7 +224,7 @@ html:not(.js) .prints, html:not(.js) .turner .cartouche, html:not(.js) .hush { d
 html:not(.js) .thirty { display: block; } html:not(.js) .thirty > img { position: static; }
 
 /* ---- the open phone and the pen ---- */
-.nights { display: block; width: min(100%, 1040px); margin: var(--s2) auto 0; }
+.nights { display: block; width: min(100%, 1040px, var(--see) * 1.196); margin: var(--s2) auto 0; }
 .nights img { position: relative; left: 1.6%; width: 100%; }      /* moved to the middle by eye: the hizb mark stands outside the page */
 .big { display: grid; gap: var(--s3); }
 .big figcaption { font-size: inherit; line-height: inherit; margin-top: var(--s2); }
@@ -231,28 +251,33 @@ html:not(.js) .thirty { display: block; } html:not(.js) .thirty > img { position
 .review .r-english .r-title { font: inherit; margin: 0; }
 .review [lang="ar"] { font-family: "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", serif; }
 summary::-webkit-details-marker { display: none; }
+/* site.js gives the height: the space opens, then the words are there; closing, the words go first */
+.js details { overflow: hidden; overflow: clip; transition: height .4s cubic-bezier(.4, 0, .2, 1); } .js details.more { transition-duration: .6s; } .js details.shut { transition-delay: .08s; }
+.js details > :not(summary) { transition: opacity .3s .16s; } .js details.shut > :not(summary) { opacity: 0; transition: opacity .16s; }
 
 /* ---- questions: the whole row opens ---- */
 .questions { max-width: 720px; margin: var(--s2) auto 0; text-align: left; }
 .questions details { border-bottom: 1px solid rgba(233, 201, 121, .38); }
 .questions summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 18px 0; font-size: clamp(1.1875rem, 1.75vw, 1.375rem); line-height: 1.3; cursor: pointer; list-style: none; }
-.questions summary::after { content: ""; flex: none; width: 14px; height: 14px; background: linear-gradient(#E9C979, #E9C979) 50% / 100% 1.5px no-repeat, linear-gradient(#E9C979, #E9C979) 50% / 1.5px 100% no-repeat; }
-.questions [open] > summary::after { background-size: 100% 1.5px, 0 0; }
+.questions summary::after { content: ""; flex: none; width: 14px; height: 14px; background: linear-gradient(#E9C979, #E9C979) 50% / 100% 1.5px no-repeat, linear-gradient(#E9C979, #E9C979) 50% / 1.5px 100% no-repeat; transition: background-size .4s cubic-bezier(.4, 0, .2, 1); }
+.questions [open]:not(.shut) > summary::after { background-size: 100% 1.5px, 1.5px 0; }
 .questions details > p { padding: 0 38px 22px 0; }
 .questions > a { display: block; width: fit-content; margin: var(--s2) auto 0; }
 
 /* ---- the foot ---- */
-footer .garden > * { width: min(24vw, 116px); }
+/* the page ends as it began, with flowers: they stand along the whole foot, high at the sides and low in the middle, and they grow when you
+   get there. The words are above them. Each half is a little wider than half the window, so that the two meet. */
+footer .garden > *, .lost .garden > * { width: 56vw; }
 /* no face named until it is wanted: a hidden line would still fetch it */
 .js .ar:not(.ready) { font-family: serif; visibility: hidden; }
 .ar { text-align: center; }
-.foot-ayah { margin-top: var(--s3); }
-.foot-ayah .ar { font-size: clamp(1.75rem, 3.2vw, 2.375rem); line-height: 1.9; }
+.foot-ayah { margin-top: calc(var(--s3) + var(--s2)); }
+.foot-ayah .ar { font-size: clamp(2rem, 4.8vw, 3.5rem); line-height: 1.9; text-wrap: balance; }
 .foot-ayah .en { font-size: clamp(1.125rem, 1.6vw, 1.375rem); line-height: 1.45; max-width: 27em; margin: 8px auto 0; text-wrap: balance; }
 .ref { color: #E9C979; } .foot-ayah .ref { margin-top: var(--s1); }
-footer nav { justify-content: center; margin: var(--s2) auto 0; gap: 0 28px; } footer nav > * { padding: 10px 0; }
-footer .note { margin-top: 28px; color: #C9C5BD; }
-footer.leaf { padding-bottom: calc(var(--gut) + 44px); }
+footer nav { justify-content: center; margin: var(--s3) auto 0; gap: 0 28px; } footer nav > * { padding: 10px 0; }
+footer .note { margin-top: 20px; color: #C9C5BD; }
+footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
 
 /* ---- the reading pages: support, privacy, terms, not found ---- */
 .slim { padding: 0 0 clamp(28px, 4vw, 52px); }
@@ -268,12 +293,18 @@ footer.leaf { padding-bottom: calc(var(--gut) + 44px); }
 .doc table { border-collapse: collapse; width: 100%; margin-top: 16px; }
 .doc th, .doc td { text-align: left; vertical-align: top; font-weight: 400; padding: 12px 16px 12px 0; border-top: 1px solid var(--rule); }
 .lost { min-height: 100vh; padding: clamp(96px, 20vh, 220px) 0 0; }
-.lost .garden > * { width: min(28vw, 440px); }
 .callout { margin-top: 32px; }
 .signoff { margin-top: 56px; }
 
 /* ---- from the widest down ---- */
-@media (min-width: 1000px) { footer .garden > * { width: min(25vw, 400px); } }
+@media (min-width: 760px) and (min-aspect-ratio: 5/4) {
+  .hero { min-height: min(100svh - var(--bar, 0px), 62vw); }
+  .hero .wrap { flex-direction: row; align-items: stretch; gap: clamp(32px, 5vw, 80px); max-width: calc(1240px + 2 * var(--side)); text-align: left; }
+  .words { flex: 1 1 0; align-self: center; } .show { flex: 1.4 1 0; margin-top: var(--s1); } .hero .stores { justify-content: start; }
+  .prints { gap: 8px clamp(0px, 2vw - 8px, 16px); }
+  .hero h1 { margin: 0; font-size: clamp(2.125rem, min(4.4vw, 11svh), 4.1rem); }
+  .hero .garden > * { width: min(13vw, 28svh); }
+}
 @media (min-width: 800px) {
   .big { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 0 clamp(40px, 7vw, 96px); }
   .big figure { display: grid; grid-template-rows: subgrid; grid-row: span 2; }
@@ -284,21 +315,18 @@ footer.leaf { padding-bottom: calc(var(--gut) + 44px); }
 }
 @media (min-width: 561px) {
   .duet { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(32px, 7vw, 104px); max-width: calc(920px + 2 * var(--side)); text-align: left; }
-  .duet .phone { width: clamp(220px, 35vw, 330px); }
+  .duet .phone { width: min(clamp(220px, 35vw, 330px), var(--phone)); }
 }
 @media (min-width: 561px) and (max-width: 799px) {
-  #salah > .duet > :first-child { grid-column: 1 / -1; text-align: center; } #salah .phone { width: clamp(180px, 31vw, 260px); }
+  #salah > .duet > :first-child { grid-column: 1 / -1; text-align: center; } #salah .phone { width: min(clamp(180px, 31vw, 260px), var(--phone)); }
 }
 @media (max-width: 799px) { .top nav { gap: 16px; flex-wrap: nowrap; } .front .top nav a:not(:last-child) { display: none; } }
 @media (max-width: 560px) {
-  .stores { gap: 10px; } .stores img { height: 46px; }
-  .hero .garden > * { width: 34vw; }
-  .hero.hero { padding-bottom: 24vw; }
-  .book { width: 74vw; }
-  .pair .verso { display: none; } .pair > .recto { width: 100%; --l: 14px; } .pair::after { display: none; }
-  .bare { background-image: url("shots/book-1-bare.webp"); } .pair .bare { background: url("shots/51-m1-bare.webp") 0 0 / 0 0 no-repeat, url("shots/51-m1-bare.webp") 0 0 / 100% 100% no-repeat; }
-  .prints { gap: 0; } .prints button { height: 44px; padding: 0 2px; border-width: 0 17px; font-size: 1.0625rem; } .prints [aria-pressed="true"] { border-image-width: 0 17px; }
-  .film.wide { width: min(100%, 300px); aspect-ratio: 720 / 1560; }
+  .stores { gap: 10px; } .stores img { height: clamp(42px, 11.8vw, 46px); }
+  footer .garden > *, .lost .garden > * { width: 66vw; } footer.leaf { padding-bottom: 46vw; }
+  .hero .garden > * { width: 22vw; } .hero .first { font-size: clamp(1rem, 4.5vw, 1.1875rem); }
+  .prints { gap: 0; } .prints button { height: 44px; padding: 0 2px; border-width: 0 17px; font-size: 1.0625rem; } .prints button::before { inset: 0 -17px; border-width: 0 17px; border-image-width: 0 17px; }
+  .film.wide { width: min(100%, 300px, var(--phone)); aspect-ratio: 720 / 1560; }
   .screen { border-width: 6px; --r: 18px; --v: 18px; } .screen img { --r: 12px; --v: 12px; }
   .phone { padding: 5px; } #again > span { inset: 5px; }
   .turner { gap: 14px; } .turner .cartouche { min-width: 0; padding: 0 clamp(2px, 3vw, 14px); } .day { width: 64px; height: 64px; }

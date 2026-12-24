@@ -28,7 +28,6 @@ PAGE = (22, 232, 1298, 2692)           # a page and its margins on a 1320 x 2868
 PICTURES = {
     "book": (f"{KIT}/shots/ipad/pad_spread.png", (236, 70, 2515, 2064), 1640),
     "book-m": (f"{KIT}/shots/ipad/pad_spread.png", (236, 70, 2515, 2064), 900),
-    "book-1": (f"{KIT}/shots/ipad/pad_spread.png", (1376, 70, 2515, 2064), 800),
     "madina": (f"{KIT}/store51/raw/yasin.png", PAGE, 900),
     "repeat": (f"{KIT}/shots/02_repeat.png", None, 720),
     "meaning": (f"{KIT}/shots/ipad/pad_meaning.png", None, 2000),
@@ -56,7 +55,7 @@ NEW |= {
     "51-day-m": ("page_madina.png", (0, 40, 1206, 2220), 900), "51-night-m": ("page_madina_n.png", (0, 40, 1206, 2220), 900),
     "51-duo": ("e2.png", None, 1900),
 }
-GLINT = ("book", "book-1", "51-m1", "51-m2", "51-c1", "51-c2", "51-i1", "51-i2", "51-mulk", "51-meaning", "51-salah", "51-dua", "51-dua-evening", "51-duo", "dua", "dua-evening", "duo-spread")
+GLINT = ("book", "51-m1", "51-m2", "51-c1", "51-c2", "51-i1", "51-i2", "51-mulk", "51-meaning", "51-salah", "51-dua", "51-dua-evening", "51-duo", "dua", "dua-evening", "duo-spread")
 
 
 def gold(im, w):
@@ -116,7 +115,7 @@ def mats():
 
 
 # Where the app's painting stands in the picture of an opening page: (painting, x, y, width) in the picture's pixels.
-PAINT = {"book": (("il_opening_2", 76, 92, 707), ("il_opening_1", 857, 93, 708)), "book-1": (("il_opening_1", 37, 90, 690),),
+PAINT = {"book": (("il_opening_2", 76, 92, 707), ("il_opening_1", 857, 93, 708)),
          "51-m1": (("il_opening_1", 38, 95, 724),), "51-m2": (("il_opening_2", 38, 95, 724),),
          "51-i1": (("il_mughal_opening", 24, 80, 753),), "51-i2": (("il_mughal_opening", 24, 80, 753),)}
 

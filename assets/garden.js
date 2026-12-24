@@ -84,7 +84,7 @@ window.Garden = (function () {
   var PAINT_F = HEAD + "in vec2 uv; out vec4 o; uniform sampler2D F, T; uniform float grown; void main(){ float t = texture(T, uv).r; if (t < .05) { o = vec4(0.); return; }\n" +
     "  t = clamp((t - .094) / .906, 0., 1.); o = vec4(texture(F, uv).rgb, 1.) * smoothstep(t - .05, t, grown * 1.05); }";
   var cv, gl, prog = {}, buf = {}, tex = {}, quality = 1, W, H, CH, dpr, docH, top = 0;
-  var tall = [], vine = null, glints = [], born = 0;
+  var tall = [], vine = null, glints = [], grew = {}, here = false;             // grew: how far each pair of plants is, 0 to 1
 
   function make(name, vs, fs) {
     var p = gl.createProgram();
@@ -160,7 +160,9 @@ window.Garden = (function () {
     out.sort(function (a, b) { return a.s - b.s; }); return out;
   }
   function plant(path, scale, tip) {
-    var v = { path: path, end: path.L, scale: scale, amp: 4 * scale, w: 1.02 * Math.sqrt(scale), tip: tip }; v.eye = v.end / Math.max(2, Math.round(v.end / (21 * scale))); v.items = dress(v, 3); return v;
+    var v = { path: path, end: path.L, scale: scale, amp: 4 * scale, w: 1.02 * Math.sqrt(scale), tip: tip };
+    // while the page changes its height (a question opens) the vine keeps its number of turns and is only pulled longer
+    v.n = Math.max(2, Math.round(v.end / (21 * scale))); if (vine && vine.scale === scale && Math.abs(v.n / vine.n - 1) < .35) v.n = vine.n; v.eye = v.end / v.n; v.items = dress(v, 3); return v;
   }
   // the same sway as in BEND, for the flowers
   function bend(s, t) { return 1.1 * Math.sin(s / 118 - t * .62) + .5 * Math.sin(s / 47 + t * .9); }
@@ -177,14 +179,14 @@ window.Garden = (function () {
       var hold = img.parentNode.tagName === "PICTURE" ? img.parentNode : img, w = hold.offsetWidth, h = w * img.getAttribute("height") / img.getAttribute("width"), set = small && hold !== img && hold.querySelector("source"), src = set ? set.getAttribute("srcset") : img.getAttribute("src");
       // where a page follows, the stems go on behind its round corners, and fade there
       var leaf = img.closest(".leaf, .lost"), r = rectOf(leaf), page = leaf.nextElementSibling, turn = page && page.classList.contains("page") ? parseFloat(getComputedStyle(page).getPropertyValue("--turn")) : 0, foot = r[3] + turn * 1.5;
-      tall.push({ src: src, x: k % 2 ? W - w : 0, y: foot - h, w: w, h: h, dir: k % 2 ? -1 : 1, seed: k * 1.7, clip: [r[1], foot, foot - turn * .8 - 1, turn ? 1 : 0], grow: !small && hold.dataset.grow });
+      tall.push({ src: src, x: k % 2 ? W - w : 0, y: foot - h, w: w, h: h, dir: k % 2 ? -1 : 1, seed: k * 1.7, clip: [r[1], foot, foot - turn * .8 - 1, turn ? 1 : 0], name: hold.dataset.grow && src.replace(/-[lr](-s)?\.webp.*/, ""), grow: hold.dataset.grow });
     });
-    var i = wide / 2, r = Math.min(W * .16, small ? 54 : 100); vine = root.dataset.vine === "off" ? null : plant(new Path(i, i, W - i, docH - i, r), z, vine ? vine.tip : 0);
+    var i = wide / 2, r = Math.min(W * .16, small ? 54 : 100); vine = root.dataset.vine === "off" ? null : plant(new Path(i, i, W - i, docH - i, r), z, !vine ? 0 : vine.tip >= vine.end ? 1e6 : vine.tip);
     glints.forEach(function (g) { fit(g); });
   }
   function fit(g) {
     var im = g.img, w = im.offsetWidth, h = im.offsetHeight; if (!w) { g.w = 0; return; }
-    var k = Math.min(dpr, 1.5, cv.width / w, cv.height / h); g.w = w; g.h = h; g.c.width = Math.round(w * k); g.c.height = Math.round(h * k);
+    var k = Math.min(dpr, 1.5, cv.width / w, cv.height / h), a = Math.round(w * k), b = Math.round(h * k); g.w = w; g.h = h; if (g.c.width !== a) g.c.width = a; if (g.c.height !== b) g.c.height = b;
     g.c.style.cssText = "left:" + im.offsetLeft + "px;top:" + im.offsetTop + "px;width:" + w + "px;height:" + h + "px"; var cs = getComputedStyle(im); ["borderRadius", "cornerShape", "clipPath"].forEach(function (n) { if (cs[n]) g.c.style[n] = cs[n]; });
   }
   // a picture whose gold is lit: put(img, map) makes the canvas over it, or gives it another map
@@ -214,7 +216,7 @@ window.Garden = (function () {
   // the still garden comes back: the browser took the canvas away, or a flower could not be fetched
   function stop() { root.classList.remove("gl", "live"); cv.remove(); glints.forEach(function (g) { g.c.remove(); if (g.paint) g.paint.done(); }); gl = null; }
   function grow() {
-    if (!root.classList.contains("gl")) born = -9;                       // it came late, and the still flowers are there: they do not grow again
+    if (!root.classList.contains("gl")) [].forEach.call(document.querySelectorAll(".garden [data-grow] img"), function (i) { grew[i.getAttribute("src").replace(/-[lr](-s)?\.webp.*/, "")] = 1; });      // it came late, and the still flowers are there: they do not grow again
     // the cloth: 14 by 20 little squares
     var v = [], X = 14, Y = 20; for (var y = 0; y < Y; y++) for (var x = 0; x < X; x++) [[0, 0], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]].forEach(function (c) { v.push((x + c[0]) / X, (y + c[1]) / Y, 0, 0, 0, 0); });
     points("cloth", new Float32Array(v)); buf.cloth.n = v.length / 6;
@@ -249,15 +251,21 @@ window.Garden = (function () {
     var u, v;
     if (S.ready) { u = use("ground"); bind(u, { S: S }); set1(u, { view: view, tile: W <= 720 ? 300 : 420, off: -sy * .1 }); points("quad", new Float32Array([0, lo, 0, 0, 0, 0, W, lo, 0, 0, 0, 0, 0, hi, 0, 0, 0, 0, W, hi, 0, 0, 0, 0]), true); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     // the tall flowers
-    if (!born && tall.length) { var f = tall.filter(function (q) { return q.grow; }); if (!f.length || f.every(function (q) { return load(q.src, { alpha: true }).ready && load(q.grow, { grey: true }).ready; })) born = t || .001; }
+    if (!here && (S.ready || S.bad)) { here = true; cv.className = "here"; }
+    // a pair grows in 3.2 seconds, both sides together, from when a third of it is on the screen
+    var growing = false; tall.forEach(function (q, k) {
+      if (!q.grow || k % 2 || grew[q.name] >= 1) return; var two = [q, tall[k + 1]];
+      if (grew[q.name] === undefined && (q.y + q.h * .67 > sy + H || !two.every(function (b) { return load(b.src, { alpha: true }).ready && load(b.grow, { grey: true }).ready; }))) return;
+      grew[q.name] = s.still ? 1 : Math.min(1, (grew[q.name] || 0) + s.dt / 3.2); growing = growing || grew[q.name] < 1;
+    });
     tall.forEach(function (q) {
-      if (q.y > hi + H || q.y + q.h < lo - H) return; var tx = load(q.src, { alpha: true }); if (!tx.ready || q.y > hi || q.y + q.h < lo) return; if (q.grow && !born) return;
-      u = use("tall"); var grown = q.grow && !s.still ? 1 - Math.pow(1 - clamp((t - born) / 3.2, 0, 1), 1.5) : 1; bind(u, { F: tx, T: q.grow && tex[q.grow] && tex[q.grow].ready ? tex[q.grow] : tx });
+      if (q.y > hi + H || q.y + q.h < lo - H) return; var tx = load(q.src, { alpha: true }); if (!tx.ready || q.y > hi || q.y + q.h < lo) return; if (q.grow && grew[q.name] === undefined) return;
+      u = use("tall"); var grown = q.grow ? 1 - Math.pow(1 - grew[q.name], 1.5) : 1; bind(u, { F: tx, T: q.grow && tex[q.grow] && tex[q.grow].ready ? tex[q.grow] : tx });
       set1(u, { view: view, P: P, time: t, rect: [q.x - q.dir * 6, q.y, q.w, q.h + 4], seed: q.seed, rise: 1 + clamp((q.y + q.h * .5 - sy - H / 2) / H, -1, 1) * .05, big: W <= 720 ? 3 : 6, grown: grown, clip: q.clip });
       points("cloth"); gl.drawArrays(gl.TRIANGLES, 0, buf.cloth.n);
     });
     // the vine, then what grows on it
-    if (!vine) return; v = vine; var p = v.path, want = p.b + clamp(sy + H * 1.15 - p.y0 - p.r, 0, 1e9); if (sy + H * 1.15 > p.y1 - p.r) want = p.L + 20;
+    if (!vine) return growing; v = vine; var p = v.path, want = p.b + clamp(sy + H * 1.15 - p.y0 - p.r, 0, 1e9); if (sy + H * 1.15 > p.y1 - p.r) want = p.L + 20;
     if (s.still) v.tip = 1e6; else if (want > v.tip) v.tip += Math.min((want - v.tip) * (1 - Math.exp(-s.dt * 2.6)) + 40 * s.dt, want - v.tip);
     if (G.ready) { u = use("vine"); bind(u, { G: G }); set1(u, { view: view, P: P, time: t, eye: v.eye, amp: v.amp, w: v.w, tip: v.tip, len: v.end });
       [0, 1].forEach(function (f) { var d = strip(p, v.amp + 9, lo, hi, v.end, f); if (d.length < 24) return; points("line", new Float32Array(d), true); gl.drawArrays(gl.TRIANGLE_STRIP, 0, d.length / 6); }); }
@@ -275,6 +283,7 @@ window.Garden = (function () {
       }
       if (d.length) { u = use("tiny"); bind(u, { F: F }); set1(u, { view: view }); points("tinies", new Float32Array(d), true); gl.drawArrays(gl.TRIANGLES, 0, d.length / 6); }
     }
+    return growing;
   }
 
   return { start: start, measure: measure, frame: frame, light: light, paint: paint, coarse: function (q) { quality = q === 1 ? 1 : quality * q; measure(); }, base: document.currentScript.src.replace(/garden\.js.*/, "art/") };

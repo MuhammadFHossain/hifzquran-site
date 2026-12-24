@@ -3,7 +3,7 @@
 (`AppStore/store51/art/bloom.py` in the store worktree: engraved petals on gold
 wire stems). It is only read from here, never changed.
 
-Each coloured leaf of the site has one pair of plants, left and right. The two
+The first screen and the end of the page have one pair of plants each, left and right. The two
 sides stand in balance, the same flowers in the same places turned over, but
 each side is painted on its own, so no flower is a copy.
 
@@ -29,7 +29,7 @@ OUT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 # petals, heart, sepals: colours that stand clear of each ground
 WARM = dict(lotus=("white", "red", "lapis"), rosette=("white", "red", "gold"), tulip=("red", "saffron", "green"), carnation=("red", "white", "turq"), bud=("pink", "red", "green"))
 
-# name: (width, height, colours, where the root stands, flowers back to front).
+# name: (width, height, colours, where the root stands, flowers back to front). With no root, each stands on its own stem.
 # A flower is (x from the outer edge, y, kind, radius, lean towards the middle).
 PLANTS = {
     "hero": (1100, 2440, WARM, 210, [
@@ -37,11 +37,15 @@ PLANTS = {
         (300, 1130, "tulip", 92, .22), (150, 1300, "rosette", 112, -.04), (420, 1420, "bud", 82, .42), (320, 1560, "lotus", 126, .30),
         (110, 1690, "tulip", 98, -.10), (520, 1790, "carnation", 112, .62), (240, 1880, "carnation", 112, .05), (700, 2130, "bud", 84, 1.0), (440, 2010, "rosette", 124, .38),
         (580, 2220, "lotus", 122, .70), (150, 2110, "lotus", 122, -.10), (330, 2300, "rosette", 116, .2)]),
-    "get": (1000, 1180, WARM, 210, [
-        (170, 170, "carnation", 108, .1), (340, 360, "bud", 80, .45), (110, 470, "lotus", 118, -.08), (370, 640, "tulip", 96, .45),
-        (170, 740, "rosette", 124, .0), (560, 860, "carnation", 104, .8), (380, 960, "lotus", 118, .4), (730, 1070, "bud", 80, 1.1), (150, 1050, "tulip", 104, -.05)]),
+    # the end of the page: each half is tall at its side and low in the middle, and the two halves overlap there
+    "end": (1900, 1120, WARM, None, [
+        (95, 120, "tulip", 78, .05), (250, 235, "bud", 66, .14), (585, 430, "carnation", 78, .12), (800, 545, "bud", 58, .12), (1035, 660, "tulip", 62, .08), (1280, 745, "carnation", 64, .06), (1520, 795, "bud", 52, .04),
+        (205, 415, "carnation", 92, .02), (400, 375, "lotus", 90, .12), (690, 590, "tulip", 70, .10), (920, 700, "rosette", 74, .06), (1165, 770, "lotus", 72, .05), (1410, 830, "tulip", 56, .03), (1630, 865, "rosette", 54, .0),
+        (95, 590, "lotus", 100, -.06), (330, 610, "rosette", 92, .08), (520, 640, "bud", 62, .12), (790, 795, "lotus", 82, .06), (1050, 865, "carnation", 70, .05), (1295, 915, "rosette", 62, .02), (1530, 955, "lotus", 58, .0),
+        (190, 790, "rosette", 96, -.02), (440, 810, "tulip", 76, .10), (640, 890, "rosette", 80, .05), (915, 955, "tulip", 62, .04), (1180, 995, "bud", 50, .03), (1415, 1015, "carnation", 54, .0), (1650, 1020, "bud", 44, .0),
+        (85, 960, "carnation", 88, -.10), (310, 985, "lotus", 90, .05), (530, 1030, "carnation", 74, .06), (780, 1050, "rosette", 68, .03)]),
 }
-GROWS = {"hero"}
+GROWS = {"hero": 4, "end": 4}             # how much smaller the time map is
 
 
 class Grown(Layer):
@@ -75,9 +79,9 @@ def paint(job):
         rnd = random.Random(seed + n * 37)
         x, y, r = x + rnd.uniform(-10, 10), y + rnd.uniform(-14, 14), r * rnd.uniform(.95, 1.05)
         a, far = lean * .62, H + 40 - y
-        rx = root0 + (x - root0) * .20 + rnd.uniform(-26, 26); sway = rnd.uniform(40, 90) * (1 if lean < 0 else -1) * min(1, far / 900)
+        rx = (x * .97 if root0 is None else root0 + (x - root0) * .20) + rnd.uniform(-26, 26); sway = rnd.uniform(40, 90) * (1 if lean < 0 else -1) * min(1, far / 900)
         st = bez((m(rx), H + 40), (m(rx + sway), H + 40 - far * .42), (m(x - math.sin(a) * far * .38 + sway * .6), y + math.cos(a) * far * .40), (m(x), y), 120)
-        t0 = .06 * n; run = .25 + far / 1500; t1 = t0 + run
+        t0 = .06 * n if root0 else .5 * x / W + rnd.uniform(0, .25); run = .25 + far / 1500; t1 = t0 + run
         w = 9 + r * .05; L.clock = ("stem", st, t0, t1); L.stem(st, w, w * .6)
         k = max(1, int(far / 215))
         for q in range(k):
@@ -90,7 +94,7 @@ def paint(job):
     im.save(p + ".webp", quality=84, method=6, alpha_quality=90); im.resize((W // 2, H // 2), Image.LANCZOS).save(p + "-s.webp", quality=74, method=6, alpha_quality=90)
     if name in GROWS:
         t = np.where(L.t > 0, .02 + .98 * L.t / L.t.max(), 0)
-        Image.fromarray((t * 255).astype(np.uint8), "L").resize((W // 2, H // 2), Image.BILINEAR).save(p + "-time.png", optimize=True)
+        Image.fromarray((t * 255).astype(np.uint8), "L").resize((W // GROWS[name], H // GROWS[name]), Image.BILINEAR).save(p + "-time.png", optimize=True)
     return f"{name}-{side}: {os.path.getsize(p + '.webp') // 1024} KB, {os.path.getsize(p + '-s.webp') // 1024} KB small"
 
 

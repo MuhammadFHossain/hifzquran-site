@@ -2,19 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- The share card: the top of the site, small. To make it again, serve
-     this folder (python3 -m http.server 8765), then
-     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars
-       --window-size=1200,630 --screenshot=/tmp/og.png "http://localhost:8765/og-render.html"
-        --virtual-time-budget=6000
-    and save /tmp/og.png as assets/img/og.jpg at quality 88. -->
+<!-- The share card: the top of the site, small. To make it again, serve this folder,
+     open this page in a window of 1200 by 630, wait until the flowers are there, and save a
+     picture of it as assets/img/og.jpg at quality 88. -->
 <style>
   @font-face { font-family: Alice; src: url("assets/fonts/Alice.woff") format("woff"); }
   * { margin: 0; box-sizing: border-box; }
   body { position: relative; isolation: isolate; width: 1200px; height: 630px; overflow: hidden; color: #FBF5E6; font: 27px/1.45 Alice; --gut: 40px; }
   .leaf { height: 630px; background: url("assets/art/ground.webp") 0 0 / 512px, #1F3479; background-blend-mode: soft-light; }
   #garden { position: absolute; left: 0; top: 0; width: 100%; }
-  .garden > img { width: 150px; visibility: hidden; }
+  .garden > img { width: 118px; visibility: hidden; }
   .words { position: absolute; z-index: 1; left: 112px; top: 104px; width: 480px; }
   .wm { display: flex; align-items: center; gap: 14px; font-size: 28px; }
   h1 { font-size: 88px; font-weight: 400; line-height: 1.04; text-wrap: balance; letter-spacing: -.02em; margin: 26px 0 20px; }
@@ -22,7 +19,7 @@
 </style>
 </head>
 <body>
-  <div class="leaf"><div class="garden"><img src="assets/art/get-l.webp" width="1000" height="1234" alt=""><img src="assets/art/get-r.webp" width="1000" height="1234" alt=""></div></div>
+  <div class="leaf"><div class="garden"><img src="assets/art/hero-l.webp" width="1100" height="2440" alt=""><img src="assets/art/hero-r.webp" width="1100" height="2440" alt=""></div></div>
   <img class="book" src="assets/shots/book.webp" alt="">
   <div class="words">
     <div class="wm"><img src="assets/img/mark.webp" width="52" height="52" alt="">Quran Pages</div>

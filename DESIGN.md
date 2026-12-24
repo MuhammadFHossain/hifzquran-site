@@ -49,7 +49,14 @@ Three gaps, and no others between things on the front page:
 
 They are measured from the letters, not from the line box (`text-box: trim-both cap alphabetic`), so they look as they are
 written. A gap that needs a number of its own means the layout is wrong. Everything is centred. Two columns start at 561px.
-Look at 590px first: the owner reads the site in a window that wide, in the dark.
+Look at 590px first: the owner reads the site in a window that wide, in the dark, and at 850 by 870 in the light.
+
+**Everything is measured against the height of the window too, not only its width.**
+
+- **The first screen fits in the window**, from the name at the top to the three print names. The words keep their size and
+  the book takes the height that is left (`.stage` is a size container). In a wide window the words stand beside the book.
+- **No picture is taller than the window** with its heading over it: `--see` is that height, `--phone` the width of a phone in it.
+- Check 850×870, 590×1000, 1280×720, 1440×900, 768×1024, 390×700. On a phone of 320×568 the book ends a little under the edge.
 
 ## Shapes
 
@@ -69,6 +76,8 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
   plant: it starts in the middle of the top, goes down both sides, and closes in the middle of the foot.
 - **Tall flowers** stand in two places, at the first screen and at the foot. The two sides are in balance and each is painted
   by itself, so none is a copy.
+- **The page ends with a garden**, never with a line of small print at the edge. The flowers stand along the whole foot, high
+  at the sides and low in the middle, and grow in 3.2 seconds when a third of them is on the screen. The words are above them.
 - **The scrolling stems** in the ground (`assets/art/scroll.webp`) can hardly be seen. None are behind words.
 
 ## Movement
@@ -80,7 +89,8 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
 3. **Nothing is tied to the scroll** except the vine, which grows ahead of you, and a picture that moves by at most 20 pixels
    more or less than the page. A thing that changes as you scroll is hard to look at.
 4. **One movement for a section at most**, and it shows what the app does: the chosen print is painted; the ayah that plays is
-   marked; the thirty pieces are painted one after another; the folding phone opens. Day and night stand still, side by side.
+   marked; the thirty pieces are painted one after another; the folding phone opens, once, in its own time. Day and night stand still,
+   side by side.
 5. **Hover** does one small thing. A picture leans by about one degree, a button or badge gets a little lighter, a link gets
    its line. Nothing grows, lifts, glows or opens.
 6. **The gold shines near the mouse**, a little (`assets/mat/` says where the gold is). On a phone the shine goes slowly over
@@ -88,7 +98,12 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
 7. **Flowers** sway by a few pixels. They do not move away from the mouse.
 8. With Reduce Motion, or after "Stop animations" at the foot, everything is there, whole, and nothing moves. Without
    JavaScript or WebGL the finished paintings are there instead.
-9. It must be smooth: about 1ms of script a picture. A slow machine gets fewer points in the canvas, never fewer flowers.
+9. **Nothing that a click changes may change in one frame.** 0.25, 0.4 or 0.6 seconds, and the old goes before the new comes.
+   A question: the space opens, then the words are there; closing, the words go first. A print: its name, its frame, the page
+   and the ground. A word that becomes another word (`say` in `site.js`). A petal. A link to another page or to a far place
+   (`::view-transition`): the old page goes, the new one is there. "Stop animations" lets everything come to rest in 0.6
+   seconds. A new control is not finished until it has been looked at frame by frame.
+10. It must be smooth: about 1ms of script a picture. A slow machine gets fewer points in the canvas, never fewer flowers.
 
 In `/try/` only the app's own movements belong.
 
