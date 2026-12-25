@@ -58,12 +58,17 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
 
 **Everything is measured against the height of the window too, not only its width.**
 
-- **The first screen fits in the window**, from the name at the top to the three print names. The book is the largest thing on
-  it. The line at the top is small enough to stand on one line from 480px up, there is one line of words under it, and the
-  book takes all the height that is left (`.stage` is a size container). In a wide window the words stand beside the book.
-  The three names have three equal places, so that the middle one is under the fold.
+- **The first screen fits in the window**, from the name at the top to the three print names, and the Quran takes the room first
+  (the owner, 25 December: "keep it all above the fold but have the quran much larger, and on mobile too", "title size is massive").
+  `--book` in `.hero` works out how wide the book can be from the height of the window without `--rest`, which is everything else on
+  that screen. Whoever adds a thing there adds its height to `--rest`. The title is never over 42px, 30px on a phone, on one line.
+  Between any two things is the same gap, `--g`; under the book it is a little less, as the names have air of their own.
+- **Where the words stand**: from 720px in one row over the book and as wide as it, the title on the left and the stores on the right;
+  in a wide window beside the book; under 720px in the middle over it. A phone shows one page, as the app does there, so that its
+  letters are large: 249px of page at 402x714, where the open book gave 155.
+- The three names have three equal places, so that the middle one is under the fold.
 - **No picture is taller than the window** with its heading over it: `--see` is that height, `--phone` the width of a phone in it.
-- Check 850×870, 590×1000, 1280×720, 1440×900, 768×1024, 390×700. On a phone of 320×568 the book ends a little under the edge.
+- Check 888×842, 590×900, 720×900, 1024×768, 1280×720, 1440×900, 402×714, 360×640, 375×553, 844×390, and with something above the page (`--bar`).
 
 ## Shapes
 
@@ -77,7 +82,7 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
   gold line round it (`art/rule.svg`) and a flower of its own at its foot, painted for it: other flowers, another stem, another way to
   lean (`tools/paint_garden.py sprigs`). The first is as wide as the row, with a flower at each side. Then rows of two, and of three from
   1100 pixels, one height in a row. On a phone they lie in one row that is moved by hand, as in the App Store.
-- **On a phone** the first screen is full: the two print names stand at its foot and no heading is cut there (375 x 553 to 440 x 796).
+- **On a phone** the first screen is full: the two print names stand at its foot and no heading is cut there (320 x 568 to 440 x 796).
   A heading is always above its picture. What a finger presses fades to 0.6 while it is held; there is no grey box of the browser.
 - **A phone** is the real screen in a thin dark rim. No glow, no shadow under it that has a colour.
 - **A button** is the app's cartouche: a gold line that comes to a point at each end (`.cartouche`). Never a pill, never a
@@ -102,7 +107,10 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
 `garden.js` paints and `site.js` moves.
 
 1. **Words never move**, and Quran words are never covered.
-2. **Nothing enters on scroll.** No fading in, no sliding up. What is on the page is there when you get to it.
+2. **Nothing enters on scroll.** No fading in, no sliding up. What is on the page is there when you get to it. Two things begin when
+   they are on the screen, both at the end, together: the garden grows, and the ayah is written out (the owner, 25 December: "write out
+   this end"). A pen goes along every letter, word after word from the right, the dots and vowels last, in 3.2 seconds. The map of its
+   way is made from the letters themselves (`pen_order`), the finished ayah is the picture and not the drawing, and it is written once.
 3. **Nothing is tied to the scroll** except the vine, which grows ahead of you, and a picture that moves by at most 20 pixels
    more or less than the page. A thing that changes as you scroll is hard to look at.
 4. **One movement for a section at most**, and it shows what the app does: the chosen print is painted; the ayah that plays is
@@ -118,7 +126,8 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
 9. **Nothing that a click changes may change in one frame.** 0.25, 0.4 or 0.6 seconds, and the old goes before the new comes.
    And it must be beautiful, not only slow: no blank sheet, no two texts over each other. A print: a page turns over like
    a real page, with the new pages on its back and under it, while the ground changes colour. To go on (Madina, Classic, Indopak) the
-   left page turns to the right, to go back the right page turns to the left. The first time a print is chosen it is painted while its
+   left page turns to the right, to go back the right page turns to the left. On a phone the one page turns about its right edge and
+   goes on out of the window. The first time a print is chosen it is painted while its
    page turns: Classic is poured and combed as in the app, Indopak grows stem by stem, and the words are there from the start. The frame of
    the chosen name opens from its middle. A question: the space opens, then the words are there; closing, the words go first.
    A word that becomes another word (`say` in `site.js`). A link to another page or to a far place (`::view-transition`): the

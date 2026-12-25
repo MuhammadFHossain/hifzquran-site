@@ -60,7 +60,8 @@ terms.html        Terms of Use, beside Apple's standard EULA and Google Play's t
 support.html      Support (Apple needs its address)
 404.html          not found
 og-render.html    the share card, assets/img/og.jpg (how to make it is inside)
-assets/art        the ayah at the foot in the letters of its page (ayah, and ayah-2 in two lines for phones),
+assets/art        the ayah at the foot in the letters of its page (ayah, and ayah-2 in two lines for phones;
+                  -time says when the pen comes to each point of them),
                   flowers painted for the site (-s is the small copy for phones, -time says when
                   each stroke of the first flowers grows), the stems in the ground, and three
                   things from the app's own art: its gold leaf (leaf), its tiny flowers (tiny)
@@ -80,7 +81,7 @@ tools/
   check_site.py     words, movement, the ayah, and that index.html is what src says
   paint_garden.py   paints the flowers, with the app's own painter from the store kit
   export_assets.py  cuts the screens and films from the store kit; `paint` makes the -bare and -time copies, `new` the pour of Classic,
-                    `ayah` the ayah at the foot from the app's page font
+                    `ayah` the ayah at the foot from the app's page font, and the way of the pen that writes it
   site_film.py      films the store's 5.1 film again with its titles in Alice
   subset_fonts.py   cuts Alice down to the letters used
   shoot_site.py     photographs the site with Chrome

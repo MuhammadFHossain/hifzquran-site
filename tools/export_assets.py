@@ -26,6 +26,7 @@ PAGE = (22, 232, 1298, 2692)           # a page and its margins on a 1320 x 2868
 # name: (screen, cut or None, width in pixels)
 PICTURES = {
     "book": (f"{KIT}/shots/ipad/pad_spread.png", (236, 70, 2515, 2064), 1640),
+    "book-1": (f"{KIT}/shots/ipad/pad_spread.png", (1376, 70, 2515, 2064), 820),      # its right page, for a phone
     "book-m": (f"{KIT}/shots/ipad/pad_spread.png", (236, 70, 2515, 2064), 900),
     "madina": (f"{KIT}/store51/raw/yasin.png", PAGE, 900),
     "repeat": (f"{KIT}/shots/02_repeat.png", None, 720),
@@ -59,7 +60,7 @@ NEW |= {
     "51-day-m": ("page_madina.png", (0, 40, 1206, 2220), 900), "51-night-m": ("page_madina_n.png", (0, 40, 1206, 2220), 900),
     "51-duo": ("e2.png", None, 1900),
 }
-GLINT = ("book", "51-m1", "51-m2", "51-c1", "51-c2", "51-i1", "51-i2", "51-mulk", "51-meaning", "51-salah", "51-dua", "51-dua-evening", "51-duo", "dua", "dua-evening", "duo-spread")
+GLINT = ("book", "book-1", "51-m1", "51-m2", "51-c1", "51-c2", "51-i1", "51-i2", "51-mulk", "51-meaning", "51-salah", "51-dua", "51-dua-evening", "51-duo", "dua", "dua-evening", "duo-spread")
 
 
 def gold(im, w):
@@ -177,6 +178,61 @@ def ayah():
         x0, y0, x1, y1 = (round(v) for v in box.bounds); codes = " ".join(f"{ord(g):x}" for g in words)
         open(f"{OUT}/../art/{name}.svg", "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0} {y0} {x1 - x0} {y1 - y0}" width="{(x1 - x0) // 25}" height="{(y1 - y0) // 25}"><!-- 54:17, page 529: {codes} --><path fill="#FBF5E6" d="{pen.getCommands()}"/><path fill="#E9C979" d="{gold.getCommands()}"/></svg>\n')
         print(kb(f"{OUT}/../art/{name}.svg"), (x1 - x0) // 25, (y1 - y0) // 25)
+        pen_order(name, lines, wide, (x0, y0, x1, y1), glyphs, cmap, f["hmtx"], layers, words[-1])
+
+
+def pen_order(name, lines, wide, box, glyphs, cmap, hmtx, layers, last):
+    """When a pen comes to each point of the ayah, for assets/site.js to write it out: black first, white last. Word after word from the
+    right, the next begun before the one before it is done. In a word the joined letters first, each from its top right along the stroke
+    (the way through the ink from there), then the dots and vowels. Last the gold mark, from its top down both sides."""
+    from fontTools.pens.recordingPen import DecomposingRecordingPen
+    from scipy import ndimage as ndi
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import dijkstra
+    x0, y0, x1, y1 = box; S = (x1 - x0) / (1360 if len(lines) == 1 else 1040); W, H = round((x1 - x0) / S), round((y1 - y0) / S); when = np.full((H, W), np.nan); clock = 0.
+
+    def ink(g, x, y, only=None):
+        """The filled shape of a glyph: every outline once, turned one way or the other, so that a hole is a hole."""
+        turns = np.zeros((H, W), np.int16)
+        for layer in layers[cmap[ord(g)]][only or 0:]:
+            pen = DecomposingRecordingPen(glyphs); glyphs[layer.name].draw(pen); at, rings = None, []
+            for op, pts in pen.value:
+                if op == "moveTo": rings.append([pts[0]]); at = pts[0]
+                elif op == "lineTo": rings[-1].append(pts[0]); at = pts[0]
+                elif op == "qCurveTo":
+                    ons = [p for k, p in enumerate(pts[:-1]) for p in ((p,) if k == len(pts) - 2 else (p, ((p[0] + pts[k + 1][0]) / 2, (p[1] + pts[k + 1][1]) / 2)))] + [pts[-1]]
+                    for c, e in zip(ons[::2], ons[1::2]):
+                        rings[-1] += [((1 - t) ** 2 * at[0] + 2 * t * (1 - t) * c[0] + t * t * e[0], (1 - t) ** 2 * at[1] + 2 * t * (1 - t) * c[1] + t * t * e[1]) for t in np.linspace(.125, 1, 8)]; at = e
+                elif op == "curveTo":
+                    a, b, e = pts; rings[-1] += [tuple((1 - t) ** 3 * at[i] + 3 * t * (1 - t) ** 2 * a[i] + 3 * t * t * (1 - t) * b[i] + t ** 3 * e[i] for i in (0, 1)) for t in np.linspace(.125, 1, 8)]; at = e
+            for r in rings:
+                q = [((px + x - x0) / S, (y - py - y0) / S) for px, py in r]
+                if len(q) < 3: continue
+                area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(q, q[1:] + q[:1])); m = Image.new("L", (W, H)); ImageDraw.Draw(m).polygon(q, fill=1); turns += np.asarray(m).astype(np.int16) * (1 if area > 0 else -1)
+        return turns != 0
+
+    def along(part):
+        """How far each point of one piece is from where the pen is set down, the way through the ink."""
+        ys, xs = np.nonzero(part); num = np.full(part.shape, -1); num[ys, xs] = np.arange(len(ys)); right = xs > xs.max() - max(3, (xs.max() - xs.min()) * .3); first = np.flatnonzero(right)[np.argmin(ys[right] - xs[right] * .2)]; I, J, D = [], [], []
+        for dy, dx in ((0, 1), (1, 0), (1, 1), (1, -1), (1, 2), (2, 1), (1, -2), (2, -1)):
+            a = num[:part.shape[0] - dy, max(0, -dx):part.shape[1] - max(0, dx)]; b = num[dy:, max(0, dx):part.shape[1] - max(0, -dx)]; ok = (a >= 0) & (b >= 0); I.append(a[ok]); J.append(b[ok]); D.append(np.full(ok.sum(), np.hypot(dy, dx)))
+        d = dijkstra(coo_matrix((np.concatenate(D), (np.concatenate(I), np.concatenate(J))), shape=(len(ys),) * 2).tocsr(), directed=False, indices=first); d[~np.isfinite(d)] = d[np.isfinite(d)].max(); return ys, xs, d
+
+    em = 2048 / S
+    for k, l in enumerate(lines):
+        x = (max(wide) + wide[k]) / 2
+        for g in l:
+            x -= hmtx[cmap[ord(g)]][0]
+            if g == last:
+                m = ink(g, x, k * 3900, -1); ys, xs = np.nonzero(m); cy, cx = (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2; when[ys, xs] = clock + np.abs(np.arctan2(xs - cx, cy - ys)) / np.pi * em * 2.2; continue
+            parts, n = ndi.label(ink(g, x, k * 3900), np.ones((3, 3))); of = [along(parts == i + 1) for i in range(n)]; of = [p for p in of if len(p[0]) > 6]
+            letter = lambda p: p[2].max() > em * .62 or np.ptp(p[0]) > em * .6; big, small = [p for p in of if letter(p)], [p for p in of if not letter(p)]; t = clock      # an alif is short but tall
+            for p in sorted(big, key=lambda p: -p[1].max()): when[p[0], p[1]] = t + p[2]; t += p[2].max() * .8
+            body = t
+            for p in sorted(small, key=lambda p: -p[1].mean()): when[p[0], p[1]] = t + p[2] * 1.2; t += p[2].max() * .75 + em * .06
+            clock += (body - clock) * .7 + (t - body) * .25; print(f"{ord(g):x}: {len(big)} strokes, {len(small)} marks")
+    near = ndi.distance_transform_edt(np.isnan(when), return_distances=False, return_indices=True); when = when[tuple(near)]
+    Image.fromarray((when / when.max() * 255).round().astype(np.uint8)).convert("RGB").save(f"{OUT}/../art/{name}-time.webp", quality=88, method=6); print(kb(f"{OUT}/../art/{name}-time.webp"), (W, H))
 
 
 def kb(p): return f"{os.path.relpath(p, OUT)} {os.path.getsize(p) // 1024} KB"
@@ -195,6 +251,7 @@ if __name__ == "__main__":
         if name in ISLAND: ImageDraw.Draw(im).rounded_rectangle((471, 42, 849, 153), 56, fill=(0, 0, 0))
         im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS) if w else im
         im.save(f"{OUT}/{name}.webp", quality=72, method=6); print(kb(f"{OUT}/{name}.webp"), im.size)
+        if name == "book-1": t = Image.open(f"{OUT}/book-time.webp"); t.crop((t.width // 2, 0, t.width, t.height)).save(f"{OUT}/book-1-time.webp", quality=60, method=6)
     if "card" in want: card()
     if "ayah" in want: ayah()
     if "films" in want:

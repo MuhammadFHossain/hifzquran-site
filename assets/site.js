@@ -4,7 +4,7 @@
    the mouse. The gold in it shines a little nearer the mouse, or with the tilt of a phone.
    Then a few parts have one movement that shows what the app does: the opening pages are
    painted, the ayah that plays is marked, the pieces of the Ramadan picture are painted, the
-   folding phone opens. Words never move, and nothing enters on scroll. Whatever a click changes takes
+   folding phone opens, and the ayah at the foot is written out. Words never move, and nothing else enters on scroll. Whatever a click changes takes
    0.25, 0.4 or 0.6 seconds, and the old goes before the new comes.
 
    With Reduce Motion, or after "Stop animations" at the foot of the page, everything is
@@ -80,7 +80,7 @@
   var bare = $(".bare"), PAINT = 2.2;
   function onPhone() { return window.matchMedia("(max-width: 560px)").matches; }
   function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
-  function draw(list) { return Promise.all(list.map(function (i) { return new Promise(function (ok) { Garden.paint(i, i.currentSrc || i.src, "assets/shots/" + i.dataset.paint + "-time.webp", PAINT, ok); }); })); }
+  function draw(list) { return Promise.all(list.map(function (i) { return new Promise(function (ok) { Garden.paint(i, i.currentSrc || i.src, "assets/shots/" + (onPhone() && i.dataset.paintS || i.dataset.paint) + "-time.webp", PAINT, ok); }); })); }
   function pages() { return all("img[data-paint]").filter(function (i) { return i.offsetWidth; }); }
   // the first time: as soon as the garden can paint
   function first() { if (!bare || bare.hidden || bare.classList.contains("gone")) return; if (still() || !painted) { bare.hidden = true; return; } var b = bare; draw(pages()).then(function () { b.hidden = true; }); }
@@ -89,14 +89,16 @@
   // Another print: a page turns over, and the new pages are on its back and under it. As in every mushaf the left page turns to
   // the right to go on. For a name further back the right page turns to the left again.
   // The page is drawn on a canvas as narrow slices of one curve. Its edge goes first and its fold last, so it bends like paper.
+  // A phone shows one page. It turns the same way, about its right edge, and goes on out of the window; back, it comes from there.
   (function () {
     var el = $("#book[data-prints]"); if (!el) return; var prints = el.dataset.prints.split(" "), names = all(".prints button"), left = $(".verso", el), right = $(".recto", el), shown = prints[0], want = shown, busy = false;
+    function sides() { return left.offsetWidth ? [1, 2] : [1]; }      // the pages that are seen
     function src(p, k, more) { return "assets/shots/51-" + p + k + (more || "") + ".webp"; }
-    function put(i, p, k) { i.dataset.paint = i.dataset.mat = "51-" + p + k; i.src = src(p, k); return i.decode().catch(function () {}); }
+    function put(i, p, k) { i.dataset.paint = i.dataset.mat = "51-" + p + k; i.src = src(p, k); return i.offsetWidth && i.decode().catch(function () {}); }
     // each page is fetched once and kept, so that a press never waits for the internet a second time
     var kept = {}; function have(u) { return kept[u] = kept[u] || new Promise(function (ok) { var i = new Image(); i.onload = function () { i.decode().then(function () { ok(i); }, function () { ok(i); }); }; i.onerror = function () { delete kept[u]; ok(null); }; i.src = u; }); }
     var reels = {}; function reel(k) { var v = reels[k]; if (!v) { v = reels[k] = document.createElement("video"); v.muted = v.playsInline = true; v.preload = "auto"; v.src = "assets/shots/51-c" + k + "-pour.mp4"; } return v; }
-    function ahead() { prints.forEach(function (p) { [1, 2].forEach(function (k) { have(src(p, k)); if (done[p] || still()) return; have(src(p, k, "-bare")); if (p === "c") reel(k); else have(src(p, k, "-time")); }); }); }
+    function ahead() { prints.forEach(function (p) { sides().forEach(function (k) { have(src(p, k)); if (done[p] || still()) return; have(src(p, k, "-bare")); if (p === "c") reel(k); else have(src(p, k, "-time")); }); }); }
     function mark() { names.forEach(function (b, k) { b.setAttribute("aria-pressed", String(prints[k] === want)); }); }
     function gold(p) { if (painted) [[right, 1], [left, 2]].forEach(function (q) { Garden.light(q[0], p && "assets/mat/51-" + p + q[1] + ".webp"); }); }
     // The first time a print is chosen it is painted while its page turns, as in the app: Indopak stem by stem, Classic poured round
@@ -104,38 +106,38 @@
     // where the words are from the start, and on it what is painted by now. Gives nothing when they are not here in time
     var done = {}, AROUND = window.Path2D && new Path2D("M94 108H986Q1048 108 1048 170V1831Q1048 1893 986 1893H94Q32 1893 32 1831V170Q32 108 94 108ZM196 448H884L914 478V1382L884 1412H196L166 1382V478ZM305 278L375 227H715L785 278L715 329H375Z"); done[prints[0]] = true;
     function fresh(p) {
-      var pour = p === "c"; if (done[p] || !painted) return Promise.resolve();
-      return Promise.race([Promise.all([have(src(p, 1, "-bare")), have(src(p, 2, "-bare"))].concat([1, 2].map(function (k) { if (!pour) return have(src(p, k, "-time")); var v = reel(k); v.currentTime = 0; v.playbackRate = 1.3; return v.play().then(function () { return v; }); }))), wait(700)]).catch(function () {}).then(function (got) {
+      var pour = p === "c", of = sides(); if (done[p] || !painted) return Promise.resolve();
+      return Promise.race([Promise.all(of.map(function (k) { return have(src(p, k, "-bare")); }).concat(of.map(function (k) { if (!pour) return have(src(p, k, "-time")); var v = reel(k); v.currentTime = 0; v.playbackRate = 1.3; return v.play().then(function () { return v; }); }))), wait(700)]).catch(function () {}).then(function (got) {
         if (!got || !got.every(Boolean) || want !== p) return;
-        var box = document.createElement("span"), left = 2; box.className = "bare fresh"; box.setAttribute("aria-hidden", "true"); if (bare) bare.remove(); bare = box; el.append(box);
-        var two = [1, 2].map(function (k) {
-          var c = document.createElement("canvas"), y = c.getContext("2d"), d = Math.min(window.devicePixelRatio || 1, 2), over = got[k + 1]; c.className = k === 1 ? "recto" : "verso"; c.width = Math.round(el.offsetWidth / 2 * d); c.height = Math.round(el.offsetHeight * d); box.append(c);
+        var box = document.createElement("span"), wait = of.length; box.className = "bare fresh"; box.setAttribute("aria-hidden", "true"); if (bare) bare.remove(); bare = box; el.append(box);
+        var two = of.map(function (k) {
+          var c = document.createElement("canvas"), y = c.getContext("2d"), d = Math.min(window.devicePixelRatio || 1, 2), over = got[k - 1 + of.length]; c.className = k === 1 ? "recto" : "verso"; c.width = Math.round(right.offsetWidth * d); c.height = Math.round(el.offsetHeight * d); box.append(c);
           y.imageSmoothingQuality = "high"; y.scale(c.width / 1080, c.height / 2000); y.drawImage(got[k - 1], 0, 0, 1080, 2000);
-          if (pour) { y.clip(AROUND, "evenodd"); over.onended = function () { left--; }; } else { Garden.paint(c, src(p, k), src(p, k, "-time"), PAINT, function () { left--; }); over = c.nextElementSibling; }
+          if (pour) { y.clip(AROUND, "evenodd"); over.onended = function () { wait--; }; } else { Garden.paint(c, src(p, k), src(p, k, "-time"), PAINT, function () { wait--; }); over = c.nextElementSibling; }
           c.more = function () { if (pour) y.drawImage(over, 32, 108, 1016, 1785); else y.drawImage(over, 0, 0, 1080, 2000); }; return c;
         }), t0 = performance.now();
-        requestAnimationFrame(function step(now) { if (box.hidden) return; two.forEach(function (c) { c.more(); }); if (left > 0 && now - t0 < 5000) return requestAnimationFrame(step); done[p] = true; if (bare === box) uncover(); });
+        requestAnimationFrame(function step(now) { if (box.hidden) return; two.forEach(function (c) { c.more(); }); if (wait > 0 && now - t0 < 5000) return requestAnimationFrame(step); done[p] = true; if (bare === box) uncover(); });
         return two;
       });
     }
     function shownNow() { return new Promise(function (ok) { requestAnimationFrame(function () { requestAnimationFrame(ok); }); }); }
     function sheet(onLeft, onRight, back) {
-      var d = Math.min(window.devicePixelRatio || 1, 2), w = el.offsetWidth / 2, h = el.offsetHeight, m = Math.round(h * .08), N = 56, FAR = w * 10, c = document.createElement("canvas"), x = c.getContext("2d");
+      var d = Math.min(window.devicePixelRatio || 1, 2), w = right.offsetWidth, one = !left.offsetWidth, out1 = one ? window.innerWidth - el.getBoundingClientRect().right + 8 : 0, h = el.offsetHeight, m = Math.round(h * .08), N = 56, FAR = w * 10, c = document.createElement("canvas"), x = c.getContext("2d");
       c.className = "leafing"; c.setAttribute("aria-hidden", "true"); c.width = (2 * w + 2 * m) * d; c.height = (h + 2 * m) * d; c.style.cssText = "left:" + -m + "px;top:" + -m + "px;width:" + (2 * w + 2 * m) + "px;height:" + (h + 2 * m) + "px";
       // each side at the size it is seen, with the round corners of its outer edge and the gold as it shines now
       function side(img, right, over) {
         var q = document.createElement("canvas"), y = q.getContext("2d"), r = 16, a = right ? 0 : w, b = right ? w : 0, s = right ? -1 : 1; q.width = Math.round(w * d); q.height = Math.round(h * d); y.scale(d, d); y.imageSmoothingQuality = "high";
-        y.beginPath(); y.moveTo(a, 0); y.lineTo(b + s * r, 0); y.quadraticCurveTo(b, 0, b, r); y.lineTo(b, h - r); y.quadraticCurveTo(b, h, b + s * r, h); y.lineTo(a, h); y.clip();
+        y.beginPath(); if (one && y.roundRect) y.roundRect(0, 0, w, h, r); else { y.moveTo(a, 0); y.lineTo(b + s * r, 0); y.quadraticCurveTo(b, 0, b, r); y.lineTo(b, h - r); y.quadraticCurveTo(b, h, b + s * r, h); y.lineTo(a, h); } y.clip();
         var f = y.createLinearGradient(a, 0, a + (b - a) * .12, 0); f.addColorStop(0, "rgba(60,40,10,.26)"); f.addColorStop(.1, "rgba(60,40,10,.16)"); f.addColorStop(1, "rgba(60,40,10,0)"); y.fillStyle = f;
-        q.again = function () { y.drawImage(img, 0, 0, w, h); if (over && over.width) y.drawImage(over, 0, 0, w, h); y.fillRect(0, 0, w, h); }; q.again(); return q;
+        q.again = function () { if (img) y.drawImage(img, 0, 0, w, h); else { y.fillStyle = "#F9F2E1"; y.fillRect(0, 0, w, h); y.fillStyle = f; } if (over && over.width) y.drawImage(over, 0, 0, w, h); if (!one) y.fillRect(0, 0, w, h); }; q.again(); return q;
       }
-      var old = (back ? right : left).nextElementSibling, shine = old && old.className === "glint" ? old : null, A = side(onLeft, false, !back && shine), B = side(onRight, true, back && shine), way = back ? -1 : 1, wet = (back ? onLeft : onRight).more && (back ? A : B);      // wet: its painting goes on while it turns
+      var old = (back || one ? right : left).nextElementSibling, shine = old && old.className === "glint" ? old : null, A = side(onLeft, false, !back && shine), B = side(onRight, true, back && !one && shine), way = back ? -1 : 1, wet = onLeft.more ? A : onRight && onRight.more ? B : null;      // wet: its painting goes on while it turns
       return { el: c, bend: function (t) {
-        if (wet) wet.again();
+        if (wet) wet.again(); if (one) { var away = clamp(((back ? 1 - t : t) - .4) / .6, 0, 1); c.style.transform = "translateX(" + (away * away * (3 - 2 * away) * out1).toFixed(1) + "px)"; }
         var step = w / N, X = 0, Z = 0, at = [[0, 0, 0]], k; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, 2 * w + 2 * m, h + 2 * m); x.translate(m + w, m + h * .45);
         for (k = 0; k < N; k++) { var u = clamp(t * 1.3 - .3 * Math.pow(1 - (k + .5) / N, 1.4), 0, 1), a = Math.PI * u * u * (3 - 2 * u); X -= way * Math.cos(a) * step; Z += Math.sin(a) * step; at.push([X, Math.max(0, Z), a]); }
         // the shadow on the page it is over
-        var out = at[N][0] * FAR / (FAR - at[N][1]), up = at[N][1] / w; if (up > .02) { var end = (out < 0 ? -1 : 1) * Math.min(w, Math.abs(out) + w * .5 * up), g = x.createLinearGradient(0, 0, end, 0); g.addColorStop(0, "rgba(42,28,8," + .34 * Math.min(1, up * 1.6) + ")"); g.addColorStop(1, "rgba(42,28,8,0)"); x.fillStyle = g; x.fillRect(Math.min(0, end), -h * .45, Math.abs(end), h); }
+        var out = at[N][0] * FAR / (FAR - at[N][1]), up = at[N][1] / w; if (up > .02 && !(one && out > 0)) { var end = (out < 0 ? -1 : 1) * Math.min(w, Math.abs(out) + w * .5 * up), g = x.createLinearGradient(0, 0, end, 0); g.addColorStop(0, "rgba(42,28,8," + .34 * Math.min(1, up * 1.6) + ")"); g.addColorStop(1, "rgba(42,28,8,0)"); x.fillStyle = g; x.fillRect(Math.min(0, end), -h * .45, Math.abs(end), h); }
         // every slice ends on a whole pixel, so that no seam shows
         for (k = 0; k < N; k++) {
           var f0 = FAR / (FAR - at[k][1]), f1 = FAR / (FAR - at[k + 1][1]), x0 = at[k][0] * f0, x1 = at[k + 1][0] * f1, f = (f0 + f1) / 2, r0 = Math.round((x0 + w + m) * d) / d - w - m, r1 = Math.round((x1 + w + m) * d) / d - w - m; if (r0 === r1) continue;
@@ -146,18 +148,18 @@
       } };
     }
     function next() {
-      if (busy || want === shown) return; busy = true; var from = shown, p = want, back = prints.indexOf(p) < prints.indexOf(from);
-      Promise.all([have(src(from, back ? 1 : 2)), have(src(p, 1)), have(src(p, 2)), uncover()]).then(function (got) {
+      if (busy || want === shown) return; busy = true; var from = shown, p = want, back = prints.indexOf(p) < prints.indexOf(from), one = !left.offsetWidth;
+      Promise.all([have(src(from, back || one ? 1 : 2)), have(src(p, 1)), have(src(p, one ? 1 : 2)), uncover()]).then(function (got) {
         if (!got[0] || !got[1] || !got[2]) { want = from; mark(); return; }      // no internet: the print stays
         shown = p; if (still()) return fade(p, got);
         return fresh(p).then(function (two) {
-          var leaf = back ? sheet(two ? two[1] : got[2], got[0], true) : sheet(got[0], two ? two[0] : got[1], false); leaf.bend(0); el.append(leaf.el);
-          function page(k) { if (two) two[k - 1].classList.add("on"); return k === 1 ? put(right, p, 1) : put(left, p, 2); }
-          return shownNow().then(function () { el.classList.toggle("back", back); el.classList.add("turning"); gold(null); return page(back ? 1 : 2); }).then(shownNow).then(function () {
+          var leaf = one ? sheet(!back ? got[0] : two ? two[0] : got[1], null, back) : back ? sheet(two ? two[1] : got[2], got[0], true) : sheet(got[0], two ? two[0] : got[1], false); leaf.bend(0); el.append(leaf.el);
+          function page(k) { if (two && two[k - 1]) two[k - 1].classList.add("on"); return k === 1 ? put(right, p, 1) : put(left, p, 2); }
+          return shownNow().then(function () { el.classList.toggle("back", back); el.classList.add("turning"); gold(null); return page(back !== one ? 1 : 2); }).then(shownNow).then(function () {
             document.body.dataset.print = p;
             // 0.6 seconds, and faster when the next print is already chosen
             return new Promise(function (ok) { var last = 0, t = 0; requestAnimationFrame(function step(now) { t = Math.min(1, t + (last ? now - last : 0) / (want === shown ? 600 : 260)); last = now; leaf.bend(t); if (t < 1) requestAnimationFrame(step); else ok(); }); });
-          }).then(function () { return page(back ? 2 : 1); }).then(shownNow).then(function () { leaf.el.remove(); gold(p); });
+          }).then(function () { return page(back !== one ? 2 : 1); }).then(shownNow).then(function () { leaf.el.remove(); gold(p); });
         });
       }).then(function () { el.classList.remove("turning"); busy = false; next(); });
     }
@@ -202,6 +204,29 @@
     var el = $("#fold"); if (!el) return; var img = $("img", el), at = 0, begun = false, half = ["l", "r"].map(function (s) { var d = document.createElement("div"), c = document.createElement("div"); d.className = "half " + s; c.style.backgroundImage = "url(" + img.getAttribute("src") + ")"; d.append(c); return d; });
     var io = window.IntersectionObserver && new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { io.disconnect(); el.append(half[0], half[1]); el.classList.add("on"); } }, { rootMargin: "900px" }); if (io) io.observe(el);
     hooks.push(function (t, y, rest, dt) { if (at === 1) return; begun = begun || rest || (function (r) { return r.top + r.height * .7 < H; })(el.getBoundingClientRect()); if (!begun) return; at = rest ? 1 : Math.min(1, at + dt / 1.4); el.style.setProperty("--fold", ((1 - at * at * (3 - 2 * at)) * 68).toFixed(2) + "deg"); });
+  })();
+
+  // ---- the ayah at the foot is written out once, when it is on the screen: the pen's way is in its map (tools/export_assets.py, pen_order).
+  // The picture itself is not touched. It is hidden until the last letter is there, or shown at once when anything is missing ----
+  (function () {
+    var el = $(".foot-ayah"), img = el && $("picture > img", el), SECONDS = 3.2, SOFT = 9; if (!el || still() || !window.IntersectionObserver) return; var c = document.createElement("canvas"), x, dots, bits, w, at = 0, ready = false, over = false;
+    el.classList.add("blank"); c.setAttribute("aria-hidden", "true");
+    function whole() { over = true; el.classList.remove("blank", "told"); c.remove(); }
+    function begin(map) {
+      var d = window.devicePixelRatio || 1, q, a, t; w = img.offsetWidth; c.width = Math.round(w * d); c.height = Math.round(img.offsetHeight * d); c.style.cssText = "left:" + img.offsetLeft + "px;top:" + img.offsetTop + "px;width:" + w + "px;height:" + img.offsetHeight + "px";
+      x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(map, 0, 0, c.width, c.height); t = x.getImageData(0, 0, c.width, c.height).data; x.clearRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); bits = x.getImageData(0, 0, c.width, c.height); a = bits.data; x.clearRect(0, 0, c.width, c.height);
+      dots = []; for (q = 3; q < a.length; q += 4) if (a[q]) { dots.push(q, a[q], t[q - 1]); a[q] = 0; } img.after(c); ready = true;
+    }
+    var io = new IntersectionObserver(function (es) {
+      if (!es[es.length - 1].isIntersecting) return; io.disconnect(); img.loading = "eager"; var map = new Image();
+      img.decode().then(function () { map.src = img.currentSrc.replace(".svg", "-time.webp"); return map.decode(); }).then(function () { if (!over) begin(map); }).catch(whole);
+    }, { rootMargin: "900px" }); io.observe(el);
+    hooks.push(function (t, y, rest, dt) {
+      if (over) return; if (rest) { whole(); return; } if (!ready) return; if (img.offsetWidth !== w) { whole(); return; }
+      if (!at) { var r = img.getBoundingClientRect(); if (r.bottom > H * .96 || r.bottom < 0) return; }
+      at += dt; var pen = at / SECONDS * (255 + SOFT), a = bits.data, k, on; for (k = 0; k < dots.length; k += 3) { on = (pen - dots[k + 2]) / SOFT; a[dots[k]] = on <= 0 ? 0 : on >= 1 ? dots[k + 1] : dots[k + 1] * on; } x.putImageData(bits, 0, 0);
+      if (at > SECONDS * .5) el.classList.add("told"); if (at >= SECONDS) whole();
+    });
   })();
 
   // ---- the film plays without sound while it is on the screen; its own buttons stop it ----
