@@ -27,8 +27,8 @@ its version, from `src/img`, into `assets/img`. None of it is on the page until 
    to stay. One picture is still to come from 113: the wide salah widget. If the app changes again, take the store's
    new screens with `python3 tools/export_assets.py <name> mats`. Those taken by hand are in `NEW` and `WIDGETS` and
    need `CAPTURES=<folder>`. If the reader's screen moves, `AYAT` in `site.js` says where ayat 1 to 5 of Al-Mulk stand on it.
-2. The phone film is final (25 December), unless Repeat changes. The iPad film is from before its garden: when the store's
-   iPad recordings of 113 are final, `tools/site_film.py ipad`, then `tools/export_assets.py films`.
+2. Both films are drawn from the store's final recordings (25 December). If those change: `tools/site_film.py iphone` or
+   `ipad`, then `tools/export_assets.py films`.
 3. Read every line against the app that ships, and the counts below. `support.html` is one page for both
    versions: change 31 reciters to 34 there. "Every line of the Indopak was checked against the printed book"
    has to be true that day.
