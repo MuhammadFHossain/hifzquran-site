@@ -327,9 +327,9 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
 @supports not (text-box: trim-both cap alphabetic) { .hero :is(h1, .first) { position: relative; top: -.23em; margin-bottom: -.47em; } .hero .first { top: -.35em; margin-bottom: -.7em; } }
 /* the words in one row over the book, as wide as the book */
 @media (min-width: 720px) and (max-aspect-ratio: 27/20) {
-  .hero { --rest: calc(var(--head) + 36px + var(--g) + 50px + 2 * var(--g) + var(--names)); }
-  .words { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 16px; width: max(var(--book), min(100%, 660px)); margin: 0 auto; text-align: left; } .hero .top { max-width: max(var(--book), min(100vw - 2 * var(--edge), 660px)); padding-inline: 0; }
-  .hero h1 { font-size: min(1.875rem, (100vw - 2 * var(--edge) - 312px) / 11.4); align-self: end; } .hero .first { grid-row: 2; align-self: start; margin-top: 17px; } .hero .first b { display: none; } .hero .stores { grid-area: 1 / 2 / 3; margin: 0; } .hero .stores img { height: 44px; }
+  .hero { --rest: calc(var(--head) + 36px + var(--g) + 50px + 2 * var(--g) + var(--names)); --row: max(var(--book), 590px); }
+  .words { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 16px; width: var(--row); margin: 0 auto; text-align: left; } .hero .top { max-width: var(--row); padding-inline: 0; }
+  .hero h1 { font-size: min(1.875rem, (var(--row) - 312px) / 11.4); align-self: end; } .hero .first { grid-row: 2; align-self: start; margin-top: 17px; } .hero .first b { display: none; } .hero .stores { grid-area: 1 / 2 / 3; margin: 0; } .hero .stores img { height: 44px; }
 }
 /* a wide window: the words stand beside the book */
 @media (min-width: 561px) and (min-aspect-ratio: 27/20) {
