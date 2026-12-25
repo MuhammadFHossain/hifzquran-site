@@ -35,8 +35,12 @@ One face, one weight, upright: **Alice** (`assets/fonts/Alice.woff`, OFL). No it
 small label over a heading. The sizes are in `styles.css`: the line at the top, a heading, a small heading, the first
 words, reading text, notes. Lines are at most 34em long, and headings and short lines are balanced.
 
-Quran words are the app's own picture of the page, whole, with nothing over them. The two exceptions are typed: the
-footer's ayah and the card of Al-Qadr under "One ayah at a time". `tools/check_site.py` checks both letter by letter.
+Quran words are always in the script of the printed page (the owner, 24 December: "make this the Quran script"). A page is the app's
+own picture, whole, with nothing over it. The ayah at the foot is drawn from the letters of its own page, 529 of the Madina print, and
+ends with the print's own mark. Only the card of Al-Qadr under "One ayah at a time" is typed, as it is on that screen of the app.
+`tools/check_site.py` checks both.
+
+The films on the page have their titles in Alice as well, upright and in one colour (`tools/site_film.py`).
 
 ## Space
 
@@ -87,6 +91,8 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
 - **Tall flowers** stand in two places, at the first screen and at the foot. At the first screen their stems come in from the side
   of the window, so none of them ends in the open. The two sides are in balance and each is painted
   by itself, so none is a copy.
+- **The end fits in one window**, as the first screen does: the heading, the two stores, the ayah and its meaning, the links and the whole
+  garden, from 360x640 up (`#get` in `styles.css`). No flower touches a word there.
 - **The page ends with a garden**, never with a line of small print at the edge. The flowers stand along the whole foot, high
   at the sides and low in the middle, and grow in 3.2 seconds when a third of them is on the screen. The words are above them.
 - **The scrolling stems** in the ground (`assets/art/scroll.webp`) can hardly be seen. None are behind words.
@@ -136,3 +142,16 @@ Then take out what the picture already shows.
 - "Free forever, no ads, no account."
 
 `tools/check_site.py` stops the commonest of these.
+
+## Nothing that looks made by a machine
+
+On 24 December 2026 the site was held against what people list as the signs of an "AI slop" website (supercharge.design's 60 signs,
+utsubo.com, Hacker News 49290499, originality.ai). What was found then and taken out: film titles in a large serif with the second line in
+gold italics, "The short version", "the same this, the same that, the same the other", "Still stuck?", and a tidy last line under Privacy and
+Terms. Look for these again after every change:
+
+- a title with one line or word in italics or in another colour; purple or blue gradients; words that glow; glass; small labels or badges over a heading
+- three equal boxes with an icon each; everything in a card; a thin line round a box with a soft shadow; arrows and sparkles; emoji of our own
+- things that fade in as you scroll, jump under the mouse, or answer a click with nothing
+- pictures that are not the app; numbers and reviews that nobody can check
+- sentences in threes, "not this but that", words that would fit any product, a last line that sums up

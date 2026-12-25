@@ -82,7 +82,13 @@ for path in pages:
         for m in re.finditer(SLOP, own, flags=re.I):
             fail(f"{name}: {m.group(0)!r}, say plainly what happens: ...{own[max(0, m.start() - 50):m.end() + 50]}...")
 
-# The Quran words that are typed: the footer's ayah, and the card of Al-Qadr.
+# The footer's ayah is drawn with the letters of its page: the words the page has for it, all of them and in order.
+want = " ".join(f"{ord(w['g']):x}" for l in app_json("mushaf_v4.json")[528]["l"] for w in l.get("w", []) if (w["s"], w["a"]) == (54, 17))
+for name in ("ayah.svg", "ayah-2.svg"):
+    if f"<!-- 54:17, page 529: {want} -->" not in open(f"{SITE}/assets/art/{name}", encoding="utf-8").read():
+        fail(f"{name}: not the words of 54:17 on page 529")
+
+# The Quran words: the footer's ayah, and the card of Al-Qadr, which is typed.
 ayahs = app_json("ayahs.json")
 saheeh = app_json("tr_en-saheeh.json")["verses"]
 place = {(d["s"], d["a"]): k for k, d in enumerate(ayahs)}
@@ -93,7 +99,7 @@ for path in sorted(glob.glob(f"{SITE}/*.html")) + [f"{SITE}/src/index.html"]:
     card = re.findall(r'<div class="ayah[^"]*" data-ayah="(\d+):(\d+)">(.*?)</div>', raw, flags=re.S)
     typed += [((int(a), int(b)), m) for a, b, m in card]
     for (surah, ayah), m in typed:
-        ar = re.search(r'<p class="ar"[^>]*>([^<]*)</p>', m).group(1)
+        ar = re.search(r'<p class="ar"[^>]*>([^<]*)</p>|<picture lang="ar".*? alt="([^"]*)"', m); ar = ar.group(1) or ar.group(2)
         en = re.search(r'<p class="en">([^<]*)</p>', m).group(1)
         if ar != ayahs[place[surah, ayah]]["u"].strip():
             fail(f"{name}: the Arabic of {surah}:{ayah} is not the app's")

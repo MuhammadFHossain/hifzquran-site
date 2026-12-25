@@ -26,8 +26,9 @@ the `51-` files in `assets/shots`. None of it is on the page until 5.1 is built.
    23 December 2026. Put the new ones in a folder under the names in `NEW` and `WIDGETS` in
    `tools/export_assets.py` (`home.png` is a whole Home Screen with the three widgets), then `CAPTURES=<folder> python3 tools/export_assets.py new`. If the reader's
    screen moves, `AYAT` in `site.js` says where ayat 1 to 5 of Al-Mulk stand on it.
-2. Take the 5.1 film again: `tools/export_assets.py films`. It shows the app as it looked before its
-   garden, and its Indopak part was still to be filmed.
+2. Take the 5.1 film again: `tools/site_film.py iphone`, then `ipad`, then `tools/export_assets.py films`. The phone film
+   is from the build of 24 December. The iPad film shows the app as it looked before its garden, and the store has
+   thrown its recordings away, so they are needed first. (Its titles were changed in the finished film, on 24 December.)
 3. Read every line against the app that ships, and the counts below. `support.html` is one page for both
    versions: change 31 reciters to 34 there. "Every line of the Indopak was checked against the printed book"
    has to be true that day.
@@ -59,7 +60,8 @@ terms.html        Terms of Use, beside Apple's standard EULA and Google Play's t
 support.html      Support (Apple needs its address)
 404.html          not found
 og-render.html    the share card, assets/img/og.jpg (how to make it is inside)
-assets/art        flowers painted for the site (-s is the small copy for phones, -time says when
+assets/art        the ayah at the foot in the letters of its page (ayah, and ayah-2 in two lines for phones),
+                  flowers painted for the site (-s is the small copy for phones, -time says when
                   each stroke of the first flowers grows), the stems in the ground, and three
                   things from the app's own art: its gold leaf (leaf), its tiny flowers (tiny)
                   and its flower of the day (day-on, day-off)
@@ -69,7 +71,7 @@ assets/shots      screens of the app, and the films. An opening page also has a 
                   and Classic has -pour, the film of its marbling
 assets/img        the icon, the share card and the two official store badges. Google's comes from
                   play.google.com/intl/en_us/badges, with its empty margin cut off
-assets/fonts      Alice (OFL) and the mushaf's own face for the typed ayat (KFGQPC)
+assets/fonts      Alice (OFL) and the mushaf's own typed face for the One ayah card (KFGQPC)
 adhans/           the eight adhans the app fetches when someone chooses one. Copied as they
                   are from the app's Site/adhans. The app refuses a file that is changed by
                   one byte, so never edit or re-encode one here
@@ -77,7 +79,9 @@ tools/
   build.py          writes index.html
   check_site.py     words, movement, the ayah, and that index.html is what src says
   paint_garden.py   paints the flowers, with the app's own painter from the store kit
-  export_assets.py  cuts the screens and films from the store kit; `paint` makes the -bare and -time copies, `new` the pour of Classic
+  export_assets.py  cuts the screens and films from the store kit; `paint` makes the -bare and -time copies, `new` the pour of Classic,
+                    `ayah` the ayah at the foot from the app's page font
+  site_film.py      films the store's 5.1 film again with its titles in Alice
   subset_fonts.py   cuts Alice down to the letters used
   shoot_site.py     photographs the site with Chrome
 ```
@@ -90,9 +94,9 @@ ads, no account"; the App Store text never does, by Apple's rules. Nothing may i
 listens: it has no microphone access. Location, alerts and alarms are asked for only when
 somebody turns them on.
 
-The Quran in type is the footer's ayah, Al-Qamar 54:17, and the card of Al-Qadr, 97:1 to 5, letter for
-letter from the app, with Saheeh International. `tools/check_site.py` compares them. Everywhere else the Quran is a picture
-of the app's own page, whole, with nothing over it.
+The ayah at the foot, Al-Qamar 54:17, is drawn from the app's own page font. The Quran in type is only the card of Al-Qadr, 97:1 to 5,
+letter for letter from the app. Both have Saheeh International. `tools/check_site.py` compares them. Everywhere else the Quran is a
+picture of the app's own page, whole, with nothing over it.
 
 ## Reviews
 

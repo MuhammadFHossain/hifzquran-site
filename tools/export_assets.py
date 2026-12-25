@@ -15,12 +15,11 @@ its 5.1 parts (see README, Two versions of the front page).
 A picture whose gold should catch the light also gets a small map of where the gold
 is (assets/mat/<name>.webp, white on black), found by its colour. The ink is never in it.
 """
-import os, subprocess, sys
+import json, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw
 
 KIT = os.path.expanduser("~/hifz-wt-store-41/AppStore")
-POSTS = os.path.expanduser("~/Desktop/Blue Tomato Studio/Hifz/Launch posts")
 OUT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "shots"))
 
 PAGE = (22, 232, 1298, 2692)           # a page and its margins on a 1320 x 2868 iPhone
@@ -46,7 +45,9 @@ PICTURES = {
 }
 ISLAND = ("51-mulk", "51-ramadan", "51-salah", "51-dua")      # a screenshot leaves the island out, a phone does not
 # name: (film, width, the second its still picture is taken from)
-FILMS = {"film": (f"{POSTS}/launch-film-4x5.mp4", 864, 12.6), "51-film": (f"{KIT}/video51/out/iphone.mp4", 720, 1.95), "51-film-wide": (f"{KIT}/video51/out/ipad.mp4", 1200, 1.6)}
+FILMED = "/tmp/site-films"             # where tools/site_film.py leaves them
+# "film" is the launch film of November, drawn once more with its titles in Alice. It leaves the site when 5.1 is live.
+FILMS = {"film": (f"{FILMED}/film.mkv", 864, 12.6), "51-film": (f"{FILMED}/iphone.mkv", 720, 1.95), "51-film-wide": (f"{FILMED}/ipad.mkv", 1200, 1.6)}
 
 # ---- 5.1 as it looks on 23 December: screens of the joined build go in CAPTURES under these names ----
 CAP = os.environ.get("CAPTURES", "")
@@ -155,6 +156,29 @@ def card():
     r[d < 30] = (255, 253, 246); Image.fromarray(np.dstack([r, ndi.gaussian_filter(keep.astype(np.float32), .6) * 255]).clip(0, 255).astype(np.uint8), "RGBA").save(f"{art}/rosette.webp", quality=90, method=6); print(kb(f"{art}/rosette.webp"))
 
 
+def ayah():
+    """Al-Qamar 54:17 as it stands on page 529 of the Madina print, in the letters of that page: the app's own page font, every layer in one
+    ink and the words side by side as cut, as the app's plain page has them (MushafGlyph.swift). After them the page's own ayah mark, its
+    lines and its number in gold. On one line, and on two for a phone."""
+    from fontTools.ttLib import TTFont
+    from fontTools.pens.svgPathPen import SVGPathPen
+    from fontTools.pens.transformPen import TransformPen
+    from fontTools.pens.boundsPen import BoundsPen
+    app = os.path.expanduser("~/hifz-wt-ramadan-1448/HifzQuran"); f = TTFont(f"{app}/Fonts/PagesV4/v4p529.ttf"); cmap, glyphs, layers = f.getBestCmap(), f.getGlyphSet(), f["COLR"].ColorLayers
+    words = [w["g"] for l in json.load(open(f"{app}/Resources/mushaf_v4.json"))[528]["l"] for w in l.get("w", []) if (w["s"], w["a"]) == (54, 17)]
+    for name, lines in (("ayah", [words]), ("ayah-2", [words[:3], words[3:]])):
+        pen, gold, box = SVGPathPen(glyphs, lambda v: f"{v:.0f}"), SVGPathPen(glyphs, lambda v: f"{v:.0f}"), BoundsPen(glyphs); wide = [sum(f["hmtx"][cmap[ord(g)]][0] for g in l) for l in lines]
+        for k, l in enumerate(lines):
+            x = (max(wide) + wide[k]) / 2                                                            # from the right, each line in the middle
+            for g in l:
+                x -= f["hmtx"][cmap[ord(g)]][0]
+                mark = g == words[-1]                                                                # of the mark only its last layer: the lines and the number
+                for layer in layers[cmap[ord(g)]][-1 if mark else 0:]: [glyphs[layer.name].draw(TransformPen(p, (1, 0, 0, -1, x, k * 3900))) for p in (gold if mark else pen, box)]
+        x0, y0, x1, y1 = (round(v) for v in box.bounds); codes = " ".join(f"{ord(g):x}" for g in words)
+        open(f"{OUT}/../art/{name}.svg", "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0} {y0} {x1 - x0} {y1 - y0}" width="{(x1 - x0) // 25}" height="{(y1 - y0) // 25}"><!-- 54:17, page 529: {codes} --><path fill="#FBF5E6" d="{pen.getCommands()}"/><path fill="#E9C979" d="{gold.getCommands()}"/></svg>\n')
+        print(kb(f"{OUT}/../art/{name}.svg"), (x1 - x0) // 25, (y1 - y0) // 25)
+
+
 def kb(p): return f"{os.path.relpath(p, OUT)} {os.path.getsize(p) // 1024} KB"
 
 if __name__ == "__main__":
@@ -172,8 +196,10 @@ if __name__ == "__main__":
         im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS) if w else im
         im.save(f"{OUT}/{name}.webp", quality=72, method=6); print(kb(f"{OUT}/{name}.webp"), im.size)
     if "card" in want: card()
+    if "ayah" in want: ayah()
     if "films" in want:
         for name, (src, w, at) in FILMS.items():
+            if not os.path.exists(src): print("not filmed:", src); continue
             size, light = f"scale={w}:-2:flags=lanczos,format=yuv420p", f"-an -c:v libx264 -preset slow -crf {30 if w > 900 else 27} -maxrate 1600k -bufsize 3200k -movflags +faststart"
             subprocess.run(["nice", "ffmpeg", "-v", "error", "-y", "-i", src, "-vf", size, *light.split(), f"{OUT}/{name}.mp4"], check=True)
             subprocess.run(["nice", "ffmpeg", "-v", "error", "-y", "-ss", str(at), "-i", src, "-frames:v", "1", "-vf", size, f"{OUT}/{name}.png"], check=True)
