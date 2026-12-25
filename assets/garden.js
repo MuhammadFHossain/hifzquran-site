@@ -251,11 +251,11 @@ window.Garden = (function () {
     if (S.ready) { u = use("ground"); bind(u, { S: S }); set1(u, { view: view, tile: W <= 720 ? 300 : 420, off: -sy * .1 }); points("quad", new Float32Array([0, lo, 0, 0, 0, 0, W, lo, 0, 0, 0, 0, 0, hi, 0, 0, 0, 0, W, hi, 0, 0, 0, 0]), true); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     // the tall flowers
     if (!here && (S.ready || S.bad)) { here = true; cv.className = "here"; }
-    // a pair grows in 3.2 seconds, both sides together, from when a third of it is on the screen
+    // a pair grows in 3.2 seconds, at the end of the page in 2 like the ayah there (site.js), both sides together, from when a third of it is on the screen
     var growing = false; tall.forEach(function (q, k) {
       if (!q.grow || k % 2 || grew[q.name] >= 1) return; var two = [q, tall[k + 1]];
       if (grew[q.name] === undefined && (q.y + q.h * .67 > sy + H || !two.every(function (b) { return load(b.src, { alpha: true }).ready && load(b.grow, { grey: true }).ready; }))) return;
-      grew[q.name] = s.still ? 1 : Math.min(1, (grew[q.name] || 0) + s.dt / 3.2); growing = growing || grew[q.name] < 1;
+      grew[q.name] = s.still ? 1 : Math.min(1, (grew[q.name] || 0) + s.dt / (/end$/.test(q.name) ? 2 : 3.2)); growing = growing || grew[q.name] < 1;
     });
     tall.forEach(function (q) {
       if (q.y > hi + H || q.y + q.h < lo - H) return; var tx = load(q.src, { alpha: true }); if (!tx.ready || q.y > hi || q.y + q.h < lo) return; if (q.grow && grew[q.name] === undefined) return;

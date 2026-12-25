@@ -209,7 +209,7 @@
   // ---- the ayah at the foot is written out once, when it is on the screen: the pen's way is in its map (tools/export_assets.py, pen_order).
   // The picture itself is not touched. It is hidden until the last letter is there, or shown at once when anything is missing ----
   (function () {
-    var el = $(".foot-ayah"), img = el && $("picture > img", el), SECONDS = 3.2, SOFT = 9; if (!el || still() || !window.IntersectionObserver) return; var c = document.createElement("canvas"), x, dots, bits, w, at = 0, ready = false, over = false;
+    var el = $(".foot-ayah"), img = el && $("picture > img", el), SECONDS = 2, SOFT = 9; if (!el || still() || !window.IntersectionObserver) return; var c = document.createElement("canvas"), x, dots, bits, w, at = 0, ready = false, over = false;
     el.classList.add("blank"); c.setAttribute("aria-hidden", "true");
     function whole() { over = true; el.classList.remove("blank", "told"); c.remove(); }
     function begin(map) {
@@ -225,7 +225,7 @@
       if (over) return; if (rest) { whole(); return; } if (!ready) return; if (img.offsetWidth !== w) { whole(); return; }
       if (!at) { var r = img.getBoundingClientRect(); if (r.bottom > H * .96 || r.bottom < 0) return; }
       at += dt; var pen = at / SECONDS * (255 + SOFT), a = bits.data, k, on; for (k = 0; k < dots.length; k += 3) { on = (pen - dots[k + 2]) / SOFT; a[dots[k]] = on <= 0 ? 0 : on >= 1 ? dots[k + 1] : dots[k + 1] * on; } x.putImageData(bits, 0, 0);
-      if (at > SECONDS * .5) el.classList.add("told"); if (at >= SECONDS) whole();
+      if (at > SECONDS / 3) el.classList.add("told"); if (at >= SECONDS) whole();
     });
   })();
 

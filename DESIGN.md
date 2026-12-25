@@ -99,7 +99,7 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
 - **The end fits in one window**, as the first screen does: the heading, the two stores, the ayah and its meaning, the links and the whole
   garden, from 360x640 up (`#get` in `styles.css`). No flower touches a word there.
 - **The page ends with a garden**, never with a line of small print at the edge. The flowers stand along the whole foot, high
-  at the sides and low in the middle, and grow in 3.2 seconds when a third of them is on the screen. The words are above them.
+  at the sides and low in the middle, and grow in 2 seconds (at the top 3.2) when a third of them is on the screen. The words are above them.
 - **The scrolling stems** in the ground (`assets/art/scroll.webp`) can hardly be seen. None are behind words.
 
 ## Movement
@@ -109,7 +109,7 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
 1. **Words never move**, and Quran words are never covered.
 2. **Nothing enters on scroll.** No fading in, no sliding up. What is on the page is there when you get to it. Two things begin when
    they are on the screen, both at the end, together: the garden grows, and the ayah is written out (the owner, 25 December: "write out
-   this end"). A pen goes along every letter, word after word from the right, the dots and vowels last, in 3.2 seconds. The map of its
+   this end"). A pen goes along every letter, word after word from the right, the dots and vowels last, in 2 seconds (3.2 was too slow for the owner). The map of its
    way is made from the letters themselves (`pen_order`), the finished ayah is the picture and not the drawing, and it is written once.
 3. **Nothing is tied to the scroll** except the vine, which grows ahead of you, and a picture that moves by at most 20 pixels
    more or less than the page. A thing that changes as you scroll is hard to look at.
