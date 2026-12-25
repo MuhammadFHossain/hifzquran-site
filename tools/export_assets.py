@@ -200,7 +200,7 @@ if __name__ == "__main__":
     if "films" in want:
         for name, (src, w, at) in FILMS.items():
             if not os.path.exists(src): print("not filmed:", src); continue
-            size, light = f"scale={w}:-2:flags=lanczos,format=yuv420p", f"-an -c:v libx264 -preset slow -crf {30 if w > 900 else 27} -maxrate 1600k -bufsize 3200k -movflags +faststart"
+            size, light = f"scale={w}:-2:flags=lanczos,format=yuv420p", f"-an -c:v libx264 -preset slow -crf 25 -maxrate 3200k -bufsize 6400k -movflags +faststart"
             subprocess.run(["nice", "ffmpeg", "-v", "error", "-y", "-i", src, "-vf", size, *light.split(), f"{OUT}/{name}.mp4"], check=True)
             subprocess.run(["nice", "ffmpeg", "-v", "error", "-y", "-ss", str(at), "-i", src, "-frames:v", "1", "-vf", size, f"{OUT}/{name}.png"], check=True)
             Image.open(f"{OUT}/{name}.png").save(f"{OUT}/{name}.webp", quality=80, method=6); os.remove(f"{OUT}/{name}.png")
