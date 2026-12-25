@@ -42,11 +42,11 @@ PICTURES = {
     "pen": (f"{KIT}/shots/ipad/pad_pen.png", None, 1100),
     # 5.1 as built on 25 December (iPhone 109): the store and video sessions' own screens. The iPad's two and the Dua are from 114
     "51-mulk": (f"{KIT}/video51/raw/en/iphone/mul0.png", None, 800), "51-ramadan": (f"{KIT}/store51/rawd/ram12.png", None, 800),
-    "51-salah": (f"{KIT}/store51/rawd/salah.png", None, 640), "51-dua": (f"{KIT}/store51/raw114/dua.png", None, 640),
+    "51-salah": (f"{KIT}/store51/rawd/salah.png", None, 640), "51-dua": (f"{KIT}/store51/raw114/dua.png", None, 640), "51-dua-evening": (f"{KIT}/store51/raw114/dua-evening.png", None, 640),
     "51-meaning": (f"{KIT}/store51/rawd/ipad/wmean.png", None, 2000), "51-pen": (f"{KIT}/store51/rawd/ipad/pen.png", None, 1100), "51-meaning-s": (f"{KIT}/store51/rawd/duoi/wmean.png", (274, 40, 1410, 1952), 800),
     "51-day-m": (f"{KIT}/video51/raw/plain/iphone/nurlight.png", None, 900), "51-night-m": (f"{KIT}/video51/raw/plain/iphone/nurnight.png", None, 900),
 }
-ISLAND = ("51-mulk", "51-ramadan", "51-salah", "51-dua")      # a screenshot leaves the island out, a phone does not
+ISLAND = ("51-mulk", "51-ramadan", "51-salah", "51-dua", "51-dua-evening")      # a screenshot leaves the island out, a phone does not
 # name: (film, width, the second its still picture is taken from)
 FILMED = "/tmp/site-films"             # where tools/site_film.py leaves them
 # "film" is the launch film of November, drawn once more with its titles in Alice. It leaves the site when 5.1 is live.
@@ -58,7 +58,6 @@ ART = os.path.expanduser("~/hifz-wt-flowers/HifzQuran/Resources/Illumination")  
 OPEN = {"m": ("madani", 255), "c": ("classic", 255), "i": ("indopak", 231)}         # the opening pages, and where the painting stands in them
 NEW = {f"51-{k}{n}": (f"new_{p}_light_{n}.png", (0, y, 1080, y + 2000), 800) for k, (p, y) in OPEN.items() for n in (1, 2)}
 NEW |= {
-    "51-dua-evening": ("g5.png", None, 640),
     "51-duo": ("e2.png", None, 1900),
 }
 GLINT = ("book", "book-1", "51-m1", "51-m2", "51-c1", "51-c2", "51-i1", "51-i2", "51-mulk", "51-meaning", "51-pen", "51-salah", "51-dua", "51-dua-evening", "51-duo", "dua", "dua-evening", "duo-spread")
