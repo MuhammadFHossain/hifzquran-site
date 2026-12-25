@@ -20,15 +20,15 @@ python3 tools/check_site.py       # must say "all clear"
 What 5.1 brings (the three painted prints to choose from, the new screens and widgets, the page that repeats, the
 Ramadan section, day and night side by side, the new film, the larger counts)
 stands in `src/index.html` between `<!--[5.1]-->` and `<!--[/5.1]-->`, and its pictures are
-the `51-` files in `assets/shots`. None of it is on the page until 5.1 is built. Before that day:
+the `51-` files in `assets/shots`. The new icon came with 5.1 too: `tools/build.py` puts the icon and the share card of
+its version, from `src/img`, into `assets/img`. None of it is on the page until 5.1 is built. Before that day:
 
-1. Cut the 5.1 screens again from the finished app. The ones here are working screens of
-   23 December 2026. Put the new ones in a folder under the names in `NEW` and `WIDGETS` in
-   `tools/export_assets.py` (`home.png` is a whole Home Screen with the three widgets), then `CAPTURES=<folder> python3 tools/export_assets.py new`. If the reader's
+1. The screens were held against the finished app on 25 December 2026 (iPhone 112, Android 42): right, or close enough
+   to stay. If the app changes again, take the store's new screens with `python3 tools/export_assets.py <name>`, then
+   `mats`. Those taken by hand are in `NEW` and `WIDGETS` and need `CAPTURES=<folder>`. If the reader's
    screen moves, `AYAT` in `site.js` says where ayat 1 to 5 of Al-Mulk stand on it.
-2. Take the 5.1 film again: `tools/site_film.py iphone`, then `ipad`, then `tools/export_assets.py films`. The phone film
-   is from the build of 24 December. The iPad film shows the app as it looked before its garden, and the store has
-   thrown its recordings away, so they are needed first. (Its titles were changed in the finished film, on 24 December.)
+2. If the store's film is made again, take ours again too: `tools/site_film.py iphone`, then `ipad`, then
+   `tools/export_assets.py films`. Ours are from the recordings of 25 December.
 3. Read every line against the app that ships, and the counts below. `support.html` is one page for both
    versions: change 31 reciters to 34 there. "Every line of the Indopak was checked against the printed book"
    has to be true that day.
@@ -54,6 +54,7 @@ Checked in the app's own files on 23 December 2026 (`~/Developer/HifzQuran`).
 
 ```
 src/index.html    the front page, both versions
+src/img           the icon and the share card of each version (now, 5.1). Never change them in assets/img
 index.html        made by tools/build.py
 privacy.html      Privacy Policy (both stores need its address)
 terms.html        Terms of Use, beside Apple's standard EULA and Google Play's terms
@@ -77,11 +78,12 @@ adhans/           the eight adhans the app fetches when someone chooses one. Cop
                   are from the app's Site/adhans. The app refuses a file that is changed by
                   one byte, so never edit or re-encode one here
 tools/
-  build.py          writes index.html
+  build.py          writes index.html, and puts the icon of that version in assets/img
   check_site.py     words, movement, the ayah, and that index.html is what src says
   paint_garden.py   paints the flowers, with the app's own painter from the store kit
   export_assets.py  cuts the screens and films from the store kit; `paint` makes the -bare and -time copies, `new` the pour of Classic,
-                    `ayah` the ayah at the foot from the app's page font, and the way of the pen that writes it
+                    `ayah` the ayah at the foot from the app's page font, and the way of the pen that writes it,
+                    `icon` the 5.1 icon with the app's own painter
   site_film.py      films the store's 5.1 film again with its titles in Alice
   subset_fonts.py   cuts Alice down to the letters used
   shoot_site.py     photographs the site with Chrome

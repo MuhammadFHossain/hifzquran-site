@@ -5,6 +5,7 @@
     python3 tools/export_assets.py films           # the films (slow, one at a time)
     python3 tools/export_assets.py paint           # the opening pages before they are painted, and the order of the painting
     python3 tools/export_assets.py widgets         # the widgets of the version before 5.1
+    python3 tools/export_assets.py icon            # the icon of 5.1, for src/img/5.1
     CAPTURES=/some/folder python3 tools/export_assets.py new    # everything of 5.1, from a folder of screens
 
 Every picture is a screen of the app, whole or cut along the edge of a printed
@@ -39,10 +40,11 @@ PICTURES = {
     "night-m": (f"{KIT}/shots/ipad/pad_night.png", (236, 74, 2592, 2044), 1200),
     "night-s": (f"{KIT}/shots/ipad/pad_night.png", (1420, 74, 2592, 2044), 800),
     "pen": (f"{KIT}/shots/ipad/pad_pen.png", None, 1100),
-    # 5.1 as built on 24 December (iPhone 105): the store session's own screens
+    # 5.1 as built on 25 December (iPhone 109): the store and video sessions' own screens
     "51-mulk": (f"{KIT}/video51/raw/en/iphone/mul0.png", None, 800), "51-ramadan": (f"{KIT}/store51/rawd/ram12.png", None, 800),
     "51-salah": (f"{KIT}/store51/rawd/salah.png", None, 640), "51-dua": (f"{KIT}/store51/rawd/dua.png", None, 640),
     "51-meaning": (f"{KIT}/store51/rawd/ipad/wmean.png", None, 2000), "51-meaning-s": (f"{KIT}/store51/rawd/duoi/wmean.png", (274, 40, 1410, 1952), 800),
+    "51-day-m": (f"{KIT}/video51/raw/plain/iphone/nurlight.png", None, 900), "51-night-m": (f"{KIT}/video51/raw/plain/iphone/nurnight.png", None, 900),
 }
 ISLAND = ("51-mulk", "51-ramadan", "51-salah", "51-dua")      # a screenshot leaves the island out, a phone does not
 # name: (film, width, the second its still picture is taken from)
@@ -57,7 +59,6 @@ OPEN = {"m": ("madani", 255), "c": ("classic", 255), "i": ("indopak", 231)}     
 NEW = {f"51-{k}{n}": (f"new_{p}_light_{n}.png", (0, y, 1080, y + 2000), 800) for k, (p, y) in OPEN.items() for n in (1, 2)}
 NEW |= {
     "51-dua-evening": ("g5.png", None, 640),
-    "51-day-m": ("page_madina.png", (0, 40, 1206, 2220), 900), "51-night-m": ("page_madina_n.png", (0, 40, 1206, 2220), 900),
     "51-duo": ("e2.png", None, 1900),
 }
 GLINT = ("book", "book-1", "51-m1", "51-m2", "51-c1", "51-c2", "51-i1", "51-i2", "51-mulk", "51-meaning", "51-salah", "51-dua", "51-dua-evening", "51-duo", "dua", "dua-evening", "duo-spread")
@@ -235,6 +236,19 @@ def pen_order(name, lines, wide, box, glyphs, cmap, hmtx, layers, last):
     Image.fromarray((when / when.max() * 255).round().astype(np.uint8)).convert("RGB").save(f"{OUT}/../art/{name}-time.webp", quality=88, method=6); print(kb(f"{OUT}/../art/{name}-time.webp"), (W, H))
 
 
+def icon():
+    """The icon of 5.1 in the site's sizes, by the app's own painter (Icon/cream_icon.py). In the header and in a browser's tab it is the
+    ring and the word alone: on the site's blue only the red dots of the blue vine would show. Needs cairo: run it with
+    DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib. After it, take the share picture again (og-render.html)."""
+    app = os.path.expanduser("~/hifz-wt-ramadan-1448/Icon"); sys.path.insert(0, app); sys.dont_write_bytecode = True
+    import cream_icon as c
+    to = f"{OUT}/../../src/img/5.1"; full = Image.open(f"{app}/out-illum/cream/icon-1024.png").convert("RGB")
+    full.resize((512, 512), Image.LANCZOS).save(f"{to}/app-icon.png", optimize=True); full.resize((180, 180), Image.LANCZOS).save(f"{to}/apple-touch-icon.png", optimize=True)
+    c.ring(86, .22); ring = c.paint_ring("#26409A", "#FFF9EB", "#26409A", c.hand()); x0, y0, x1, y1 = ring.getbbox(); s, x, y = (y1 - y0) // 2, (x0 + x1) // 2, (y0 + y1) // 2
+    ring = ring.crop((x - s, y - s, x + s, y + s)); ring.resize((128, 128), Image.LANCZOS).save(f"{to}/mark.webp", quality=92, method=6)
+    for n in (32, 64): ring.resize((n, n), Image.LANCZOS).save(f"{to}/favicon-{n}.png", optimize=True)
+
+
 def kb(p): return f"{os.path.relpath(p, OUT)} {os.path.getsize(p) // 1024} KB"
 
 if __name__ == "__main__":
@@ -253,6 +267,7 @@ if __name__ == "__main__":
         im.save(f"{OUT}/{name}.webp", quality=72, method=6); print(kb(f"{OUT}/{name}.webp"), im.size)
         if name == "book-1": t = Image.open(f"{OUT}/book-time.webp"); t.crop((t.width // 2, 0, t.width, t.height)).save(f"{OUT}/book-1-time.webp", quality=60, method=6)
     if "card" in want: card()
+    if "icon" in want: icon()
     if "ayah" in want: ayah()
     if "films" in want:
         for name, (src, w, at) in FILMS.items():

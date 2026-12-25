@@ -128,8 +128,8 @@ html { -webkit-tap-highlight-color: transparent; } a, summary { transition: opac
 .wrap > .screen { max-width: min(1040px, var(--see) * 4 / 3); margin: var(--s2) auto 0; }
 .phones, .sheets { display: grid; grid-template-columns: repeat(2, minmax(0, min(300px, var(--phone)))); justify-content: center; align-items: center; gap: clamp(16px, 4vw, 56px); margin-top: var(--s2); }
 .phones .phone { width: 100%; }
-.sheets { grid-template-columns: repeat(2, minmax(0, min(400px, var(--see) * .55))); }
-.sheets img { width: 100%; --r: 14px; --v: 14px; }
+.sheets { grid-template-columns: repeat(2, minmax(0, min(400px, var(--see) * .46))); }
+.sheets img { width: 100%; --r: 13.6%; --v: 6.3%; }
 .film { width: min(100%, 480px, var(--see) * .8); margin: var(--s2) auto 0; background: #EDE7D6; --r: 24px; --v: 24px; }
 .film.wide { width: min(100%, 960px, var(--see) * 4 / 3); aspect-ratio: 4 / 3; object-fit: cover; }
 

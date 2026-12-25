@@ -11,7 +11,7 @@ import os, re, shutil, subprocess, sys
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 STAGE = os.path.expanduser("~/hifz-wt-store-41/AppStore/video51/stage")
 OUT = "/tmp/site-films"
-SIZE = {"iphone": (146, 116), "ipad": (138, 122)}            # the store's title size, and ours: this letter is wider
+SIZE = {"iphone": (146, 116), "ipad": (138, 122)}            # the store's title size, and ours: this letter is wider (102 for its one long line)
 
 
 def change(name, *pairs):
@@ -31,7 +31,7 @@ def stage():
            (r"font-variation-settings:[^;]*;font-weight:560;line-height:1\.1;letter-spacing:-\.012em", "font-weight:400;line-height:1.14;letter-spacing:0"),
            (r"\.cap i\{[^}]*\}", ".cap i{font-style:normal}"), (r"\.saff i\{[^}]*\}", ""), (r"@font-face\{font-family:Am[^}]*\}\n", ""))
     change("stage.js", (r'document\.fonts\.load\("560 100px Fr"\).*?\]\)', 'document.fonts.load("400 100px Fr")])'))
-    change("films.js", *((rf"(caption: \{{[^}}]*w: \d+), size: {old} \}}", rf"\1, SIZE: {new} }}") for old, new in SIZE.values()), (r",? size: \d+", ""), ("SIZE:", "size:"))
+    change("films.js", *((rf"(caption: \{{[^}}]*w: \d+), size: {old} \}}", rf"\1, SIZE: {new} }}") for old, new in SIZE.values()), (r"(?<=, )size: 124", "SIZE: 102"), (r",? size: \d+", ""), ("SIZE:", "size:"))
 
 
 if __name__ == "__main__":
