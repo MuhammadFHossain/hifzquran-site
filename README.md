@@ -23,10 +23,10 @@ stands in `src/index.html` between `<!--[5.1]-->` and `<!--[/5.1]-->`, and its p
 the `51-` files in `assets/shots`. The new icon came with 5.1 too: `tools/build.py` puts the icon and the share card of
 its version, from `src/img`, into `assets/img`. None of it is on the page until 5.1 is built. Before that day:
 
-1. The screens were held against the finished app on 25 December 2026 (iPhone 112, Android 42): right, or close enough
-   to stay. New ones are asked for from 113: `pen` (still the iPad of November) and the wide salah widget. If the app changes again, take the store's new screens with `python3 tools/export_assets.py <name>`, then
-   `mats`. Those taken by hand are in `NEW` and `WIDGETS` and need `CAPTURES=<folder>`. If the reader's
-   screen moves, `AYAT` in `site.js` says where ayat 1 to 5 of Al-Mulk stand on it.
+1. The screens were held against the finished app on 25 December 2026 (iPhone 113, Android 42): right, or close enough
+   to stay. One picture is still to come from 113: the wide salah widget. If the app changes again, take the store's
+   new screens with `python3 tools/export_assets.py <name> mats`. Those taken by hand are in `NEW` and `WIDGETS` and
+   need `CAPTURES=<folder>`. If the reader's screen moves, `AYAT` in `site.js` says where ayat 1 to 5 of Al-Mulk stand on it.
 2. The phone film is final (25 December), unless Repeat changes. The iPad film is from before its garden: when the store's
    iPad recordings of 113 are final, `tools/site_film.py ipad`, then `tools/export_assets.py films`.
 3. Read every line against the app that ships, and the counts below. `support.html` is one page for both

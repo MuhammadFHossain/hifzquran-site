@@ -40,10 +40,10 @@ PICTURES = {
     "night-m": (f"{KIT}/shots/ipad/pad_night.png", (236, 74, 2592, 2044), 1200),
     "night-s": (f"{KIT}/shots/ipad/pad_night.png", (1420, 74, 2592, 2044), 800),
     "pen": (f"{KIT}/shots/ipad/pad_pen.png", None, 1100),
-    # 5.1 as built on 25 December (iPhone 109): the store and video sessions' own screens
+    # 5.1 as built on 25 December (iPhone 109): the store and video sessions' own screens. The iPad's two are from 113
     "51-mulk": (f"{KIT}/video51/raw/en/iphone/mul0.png", None, 800), "51-ramadan": (f"{KIT}/store51/rawd/ram12.png", None, 800),
     "51-salah": (f"{KIT}/store51/rawd/salah.png", None, 640), "51-dua": (f"{KIT}/store51/rawd/dua.png", None, 640),
-    "51-meaning": (f"{KIT}/store51/rawd/ipad/wmean.png", None, 2000), "51-meaning-s": (f"{KIT}/store51/rawd/duoi/wmean.png", (274, 40, 1410, 1952), 800),
+    "51-meaning": (f"{KIT}/store51/raw113/ipad/wmean.png", None, 2000), "51-pen": (f"{KIT}/store51/rawd/ipad/pen.png", None, 1100), "51-meaning-s": (f"{KIT}/store51/rawd/duoi/wmean.png", (274, 40, 1410, 1952), 800),
     "51-day-m": (f"{KIT}/video51/raw/plain/iphone/nurlight.png", None, 900), "51-night-m": (f"{KIT}/video51/raw/plain/iphone/nurnight.png", None, 900),
 }
 ISLAND = ("51-mulk", "51-ramadan", "51-salah", "51-dua")      # a screenshot leaves the island out, a phone does not
@@ -61,7 +61,8 @@ NEW |= {
     "51-dua-evening": ("g5.png", None, 640),
     "51-duo": ("e2.png", None, 1900),
 }
-GLINT = ("book", "book-1", "51-m1", "51-m2", "51-c1", "51-c2", "51-i1", "51-i2", "51-mulk", "51-meaning", "51-salah", "51-dua", "51-dua-evening", "51-duo", "dua", "dua-evening", "duo-spread")
+GLINT = ("book", "book-1", "51-m1", "51-m2", "51-c1", "51-c2", "51-i1", "51-i2", "51-mulk", "51-meaning", "51-pen", "51-salah", "51-dua", "51-dua-evening", "51-duo", "dua", "dua-evening", "duo-spread")
+INK = {"51-pen": (731, 300, 995, 380)}     # the marker over an ayah is ink, not gold: no light moves over it
 
 
 def gold(im, w):
@@ -116,7 +117,9 @@ def round_mask(size, r):
 def mats():
     mat = f"{OUT}/../mat"; os.makedirs(mat, exist_ok=True)
     for name in GLINT:
-        im = Image.open(f"{OUT}/{name}.webp"); gold(im, min(im.width, 640 if im.width < 1300 else 1100)).convert("RGB").save(f"{mat}/{name}.webp", quality=50, method=6); print(kb(f"{mat}/{name}.webp"))
+        im = Image.open(f"{OUT}/{name}.webp").convert("RGB")
+        if name in INK: ImageDraw.Draw(im).rectangle(INK[name], fill=(0, 0, 0))
+        gold(im, min(im.width, 640 if im.width < 1300 else 1100)).convert("RGB").save(f"{mat}/{name}.webp", quality=50, method=6); print(kb(f"{mat}/{name}.webp"))
 
 
 # Where the app's painting stands in the picture of an opening page: (painting, x, y, width) in the picture's pixels.
@@ -257,7 +260,6 @@ if __name__ == "__main__":
     if "new" in want: new()
     for k in WIDGETS:
         if (k or "widgets") in want: widgets(k)
-    if "mats" in want or "new" in want: mats()
     if "paint" in want or "new" in want: paint()
     for name in want:
         if name not in PICTURES: continue
@@ -266,6 +268,7 @@ if __name__ == "__main__":
         im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS) if w else im
         im.save(f"{OUT}/{name}.webp", quality=72, method=6); print(kb(f"{OUT}/{name}.webp"), im.size)
         if name == "book-1": t = Image.open(f"{OUT}/book-time.webp"); t.crop((t.width // 2, 0, t.width, t.height)).save(f"{OUT}/book-1-time.webp", quality=60, method=6)
+    if "mats" in want or "new" in want: mats()
     if "card" in want: card()
     if "icon" in want: icon()
     if "ayah" in want: ayah()
