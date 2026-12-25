@@ -37,7 +37,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 /* the ground: one colour under the whole site, with the grain of cloth in it. It is the garden of the print in the book.
    html has a colour of its own, or Safari paints the ground without its colour (a blend does not work on the root). */
-html { --ground: var(--blue); background: var(--ground); transition: background-color .7s ease; }
+html { --ground: var(--blue); background: var(--ground); transition: background-color .6s ease; }
 html:has(body[data-print="c"]) { --ground: var(--marble); } html:has(body[data-print="i"]) { --ground: var(--green); }
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 /* from page to page, and to a far place on the same page: the old words go out, then the new ones come. The ground and the vine are the same
@@ -48,7 +48,7 @@ body > header { view-transition-name: in-top; } main { view-transition-name: in-
 ::view-transition-old(out-top), ::view-transition-old(out-main), ::view-transition-old(out-foot) { animation: come .16s ease-in reverse both; }
 ::view-transition-new(in-top), ::view-transition-new(in-main), ::view-transition-new(in-foot) { animation: come .3s ease-out .14s both; }
 @keyframes come { from { opacity: 0; } }
-body { margin: 0; position: relative; isolation: isolate; color: var(--cream); background: var(--blue) url("art/ground.webp") 50% 0 / 512px; background-blend-mode: soft-light; transition: background-color .7s ease;
+body { margin: 0; position: relative; isolation: isolate; color: var(--cream); background: var(--blue) url("art/ground.webp") 50% 0 / 512px; background-blend-mode: soft-light; transition: background-color .6s ease;
   font: 1.0625rem/1.55 Alice, "Iowan Old Style", Palatino, Georgia, serif; font-synthesis: none; text-wrap: pretty; -webkit-text-size-adjust: 100%; overflow-wrap: break-word; }
 body[data-print] { background-color: var(--ground); }
 @media (min-width: 1100px) { body { font-size: 1.1875rem; } }
@@ -176,23 +176,23 @@ nav a:hover, nav button:hover { text-decoration-color: currentColor; }
 .book { --r: 14px; --v: 14px; --shape: 1.1429; width: min(100cqw, 780px, 100cqh * var(--shape)); }
 .book picture > img { width: 100%; }
 .pair { --shape: 1.0804; display: flex; background: #F9F2E1; }
-.pair > img { width: 50%; } .pair > .verso { --q: 0px; } .pair > .recto { --l: 0px; }
+.pair img { width: 50%; } .pair .verso { --q: 0px; } .pair .recto { --l: 0px; }
 .pair::after { content: ""; position: absolute; z-index: 3; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 44%, rgba(60, 40, 10, .20) 49.8%, rgba(60, 40, 10, .28) 50%, rgba(60, 40, 10, .16) 50.3%, transparent 55%); }      /* the fold */
-.pair > img { transition: opacity .3s; } .pair.out > img { opacity: 0; }
+.over { position: absolute; z-index: 2; inset: 0; display: flex; opacity: 0; transition: opacity .3s; } .over.on { opacity: 1; }      /* the new pages, with the animations stopped */
 .book .glint { transition: opacity .3s; } .turning .glint { opacity: 0; }
 /* another print: the page that turns is drawn here (site.js) */
 .leafing { position: absolute; z-index: 4; pointer-events: none; } .turning .verso + .glint { transition: none; }
 /* the same pages before they are painted: the ground and the words */
-.bare { display: none; position: absolute; inset: 0; background: url("shots/book-bare.webp") 0 0 / 100% 100%; }
+.bare { display: none; position: absolute; inset: 0; transition: opacity .16s; background: url("shots/book-bare.webp") 0 0 / 100% 100%; }
 .gl .bare:not([hidden]) { display: block; }
 .pair .bare { background: url("shots/51-m2-bare.webp") 0 0 / 50% 100% no-repeat, url("shots/51-m1-bare.webp") 100% 0 / 50% 100% no-repeat; }
 .book .glint { z-index: 1; }
 .prints { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; align-self: center; width: min(100%, 460px); margin-top: calc(var(--s1) * .8); }
-.prints button { height: 48px; padding: 0 14px; border: solid transparent; border-width: 0 24px; font-size: 1.125rem; position: relative; isolation: isolate; transition: opacity .25s; }
+.prints button { --tip: 24px; height: 48px; padding: 0 14px; border: solid transparent; border-width: 0 var(--tip); font-size: 1.125rem; position: relative; isolation: isolate; transition: opacity .25s; }
 .prints button:hover { opacity: .85; }
 /* the cartouche of the chosen print opens from its middle, with the name in blue on it: one of the two names can always be read */
-.prints button::before { content: attr(data-name); content: attr(data-name) / ""; position: absolute; z-index: 1; inset: 0 -24px; display: grid; place-content: center; border: solid transparent; border-width: 0 24px; border-image: url("art/cartouche.svg") 0 27 fill / 0 24px; color: #1F3479; clip-path: inset(0 50%); transition: clip-path .2s cubic-bezier(.5, 0, .9, .5); }
-.prints [aria-pressed="true"]::before { clip-path: inset(0); transition: clip-path .35s cubic-bezier(.2, 0, .1, 1); }
+.prints button::before { content: attr(data-name); content: attr(data-name) / ""; position: absolute; z-index: 1; inset: 0 calc(50% - var(--tip)); overflow: hidden; white-space: nowrap; display: grid; place-content: center; border: solid transparent; border-width: 0 var(--tip); border-image: url("art/cartouche.svg") 0 27 fill / 0 var(--tip); color: #1F3479; opacity: 0; transition: inset .2s ease-in, opacity .06s .14s; }
+.prints [aria-pressed="true"]::before { inset: 0 calc(-1 * var(--tip)); opacity: 1; transition: inset .35s cubic-bezier(.2, 0, .1, 1), opacity .06s; }
 html:not(.js) .prints, html:not(.js) .turner .cartouche, html:not(.js) .hush { display: none; }
 
 /* ---- the ayah that repeats ---- */
@@ -318,7 +318,7 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
   .stores { gap: 10px; } .stores img { height: clamp(42px, 11.8vw, 46px); }
   footer .garden > *, .lost .garden > * { width: 66vw; } footer.leaf { padding-bottom: 46vw; }
   .hero .first { font-size: clamp(1rem, 4.5vw, 1.1875rem); }
-  .prints button { height: 44px; padding: 0 2px; border-width: 0 17px; font-size: 1.0625rem; } .prints button::before { inset: 0 -17px; border-width: 0 17px; border-image-width: 0 17px; }
+  .prints button { --tip: 17px; height: 44px; padding: 0 2px; font-size: 1.0625rem; }
   .film.wide { width: min(100%, 300px, var(--phone)); aspect-ratio: 720 / 1560; }
   .screen { border-width: 6px; --r: 18px; --v: 18px; } .screen img { --r: 12px; --v: 12px; }
   .phone { padding: 5px; } #again > span { inset: 5px; }

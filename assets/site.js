@@ -76,23 +76,27 @@
   window.addEventListener("resize", later); window.addEventListener("load", later); calm.addEventListener("change", later);
 
   // ---- the opening pages, painted stem by stem as in the app. The words are there all along ----
-  var bare = $(".bare"), PAINT = 2.2, turn = 0;
+  var bare = $(".bare"), PAINT = 2.2;
   function onPhone() { return window.matchMedia("(max-width: 560px)").matches; }
   function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
   function draw(list) { return Promise.all(list.map(function (i) { return new Promise(function (ok) { Garden.paint(i, i.currentSrc || i.src, "assets/shots/" + i.dataset.paint + "-time.webp", PAINT, ok); }); })); }
   function pages() { return all("img[data-paint]").filter(function (i) { return i.offsetWidth; }); }
   // the first time: as soon as the garden can paint
-  function first() { if (!bare) return; if (still() || !painted) { bare.hidden = true; return; } var me = turn; draw(pages()).then(function () { if (me === turn) bare.hidden = true; }); }
+  function first() { if (!bare || bare.hidden || bare.classList.contains("gone")) return; if (still() || !painted) { bare.hidden = true; return; } draw(pages()).then(function () { bare.hidden = true; }); }
+  // somebody does not wait for it: the finished page is under the bare one, so the bare one goes
+  function uncover() { if (!bare || bare.hidden) return Promise.resolve(); bare.classList.add("gone"); return wait(calm.matches ? 0 : 160).then(function () { bare.hidden = true; }); }
   // Another print: the left page turns over to the right, as in every mushaf, and the new pages are on its back and under it.
   // The page is drawn on a canvas as narrow slices of one curve. Its edge goes first and its fold last, so it bends like paper.
   (function () {
     var el = $("#book[data-prints]"); if (!el) return; var prints = el.dataset.prints.split(" "), names = all(".prints button"), left = $(".verso", el), right = $(".recto", el), shown = prints[0], want = shown, busy = false;
     function src(p, k) { return "assets/shots/51-" + p + k + ".webp"; }
-    function put(i, p, k) { i.dataset.paint = "51-" + p + k; i.src = src(p, k); return i.decode().catch(function () {}); }
-    function have(u) { var i = new Image(); i.src = u; return i.decode().then(function () { return i; }, function () { return null; }); }
+    function put(i, p, k) { i.dataset.paint = i.dataset.mat = "51-" + p + k; i.src = src(p, k); return i.decode().catch(function () {}); }
+    // each page is fetched once and kept, so that a press never waits for the internet a second time
+    var kept = {}; function have(u) { return kept[u] = kept[u] || new Promise(function (ok) { var i = new Image(); i.onload = function () { i.decode().then(function () { ok(i); }, function () { ok(i); }); }; i.onerror = function () { delete kept[u]; ok(null); }; i.src = u; }); }
+    function ahead() { prints.forEach(function (p) { have(src(p, 1)); have(src(p, 2)); }); }
+    function mark() { names.forEach(function (b, k) { b.setAttribute("aria-pressed", String(prints[k] === want)); }); }
     function gold(p) { if (painted) [[right, 1], [left, 2]].forEach(function (q) { Garden.light(q[0], p && "assets/mat/51-" + p + q[1] + ".webp"); }); }
     function shownNow() { return new Promise(function (ok) { requestAnimationFrame(function () { requestAnimationFrame(ok); }); }); }
-    function painting() { return new Promise(function (ok) { (function look(n) { if (n && bare && bare.offsetWidth) setTimeout(look, 50, n - 1); else ok(); })(60); }); }
     function sheet(front, back) {
       var d = Math.min(window.devicePixelRatio || 1, 2), w = el.offsetWidth / 2, h = el.offsetHeight, m = Math.round(h * .08), N = 56, FAR = w * 10, c = document.createElement("canvas"), x = c.getContext("2d");
       c.className = "leafing"; c.setAttribute("aria-hidden", "true"); c.width = (2 * w + 2 * m) * d; c.height = (h + 2 * m) * d; c.style.cssText = "left:" + -m + "px;top:" + -m + "px;width:" + (2 * w + 2 * m) + "px;height:" + (h + 2 * m) + "px";
@@ -118,19 +122,26 @@
       } };
     }
     function next() {
-      if (busy || want === shown) return; busy = true; var from = shown, p = shown = want; turn++;
-      Promise.all([painting(), have(src(from, 2)), have(src(p, 1)), have(src(p, 2))]).then(function (got) {
-        if (still() || !got[1] || !got[2]) { el.classList.add("out", "turning"); document.body.dataset.print = p; return wait(calm.matches ? 0 : 300).then(function () { return Promise.all([put(right, p, 1), put(left, p, 2)]); }).then(function () { el.classList.remove("out"); }); }
-        var leaf = sheet(got[1], got[2]); leaf.bend(0); el.append(leaf.el);
+      if (busy || want === shown) return; busy = true; var from = shown, p = want;
+      Promise.all([have(src(from, 2)), have(src(p, 1)), have(src(p, 2)), uncover()]).then(function (got) {
+        if (!got[0] || !got[1] || !got[2]) { want = from; mark(); return; }      // no internet: the print stays
+        shown = p; if (still()) return fade(p, got);
+        var leaf = sheet(got[0], got[1]); leaf.bend(0); el.append(leaf.el);
         return shownNow().then(function () { el.classList.add("turning"); gold(null); return put(left, p, 2); }).then(shownNow).then(function () {
-          document.body.dataset.print = p; return new Promise(function (ok) { var t0 = 0; requestAnimationFrame(function step(now) { t0 = t0 || now; var t = Math.min(1, (now - t0) / 750); leaf.bend(t); if (t < 1) requestAnimationFrame(step); else ok(); }); });
-        }).then(function () { return put(right, p, 1); }).then(shownNow).then(function () { leaf.el.remove(); });
-      }).then(function () { gold(p); el.classList.remove("turning"); busy = false; next(); });
+          document.body.dataset.print = p;
+          // 0.6 seconds, and faster when the next print is already chosen
+          return new Promise(function (ok) { var last = 0, t = 0; requestAnimationFrame(function step(now) { t = Math.min(1, t + (last ? now - last : 0) / (want === shown ? 600 : 260)); last = now; leaf.bend(t); if (t < 1) requestAnimationFrame(step); else ok(); }); });
+        }).then(function () { return put(right, p, 1); }).then(shownNow).then(function () { leaf.el.remove(); gold(p); });
+      }).then(function () { el.classList.remove("turning"); busy = false; next(); });
     }
-    names.forEach(function (b, k) {
-      b.addEventListener("click", function () { want = prints[k]; names.forEach(function (c) { c.setAttribute("aria-pressed", String(c === b)); }); next(); });
-      ["pointerenter", "pointerdown", "focus"].forEach(function (n) { b.addEventListener(n, function () { have(src(prints[k], 1)); have(src(prints[k], 2)); }); });
-    });
+    // with the animations stopped the new pages come over the old ones
+    function fade(p, got) {
+      var over = document.createElement("span"); over.className = "over"; [got[2], got[1]].forEach(function (i, k) { i = i.cloneNode(); i.className = k ? "recto" : "verso"; over.append(i); }); el.append(over);
+      return shownNow().then(function () { document.body.dataset.print = p; el.classList.add("turning"); over.classList.add("on"); gold(null); return wait(calm.matches ? 0 : 300); }).then(function () { return Promise.all([put(right, p, 1), put(left, p, 2)]); }).then(shownNow).then(function () { over.remove(); gold(p); });
+    }
+    names.forEach(function (b, k) { b.addEventListener("click", function () { want = prints[k]; mark(); next(); }); ["pointerenter", "pointerdown", "focus"].forEach(function (n) { b.addEventListener(n, ahead); }); });
+    // the other prints are fetched once the page itself is there
+    if (!(navigator.connection && navigator.connection.saveData)) { if (document.readyState === "complete") ahead(); else window.addEventListener("load", ahead); }
   })();
 
   // ---- the ayah that repeats: each three times, then together, as the app plays them ----
