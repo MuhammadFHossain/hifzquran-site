@@ -16,6 +16,7 @@
   function all(s, e) { return [].slice.call((e || document).querySelectorAll(s)); }
   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
   function still() { return calm.matches || hush; }
+  document.addEventListener("touchstart", function () {}, { passive: true });      // without it an iPhone never draws :active
   // new words in the same place: the old ones go first
   function say(el, words) { clearTimeout(el.say); if (calm.matches) { el.textContent = words; return; } if (el.textContent === words) { el.classList.remove("gone"); return; } el.classList.add("gone"); el.say = setTimeout(function () { el.textContent = words; el.classList.remove("gone"); }, 160); }
   if (/Android/i.test(navigator.userAgent)) root.classList.add("android");

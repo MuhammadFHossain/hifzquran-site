@@ -73,6 +73,8 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
   gold line round it (`art/rule.svg`) and a flower of its own at its foot, painted for it: other flowers, another stem, another way to
   lean (`tools/paint_garden.py sprigs`). The first is as wide as the row, with a flower at each side. Then rows of two, and of three from
   1100 pixels, one height in a row. On a phone they lie in one row that is moved by hand, as in the App Store.
+- **On a phone** the first screen is full: the two print names stand at its foot and no heading is cut there (375 x 553 to 440 x 796).
+  A heading is always above its picture. What a finger presses fades to 0.6 while it is held; there is no grey box of the browser.
 - **A phone** is the real screen in a thin dark rim. No glow, no shadow under it that has a colour.
 - **A button** is the app's cartouche: a gold line that comes to a point at each end (`.cartouche`). Never a pill, never a
   rounded box. The two store badges are Apple's and Google's own drawings, never redrawn or recoloured.

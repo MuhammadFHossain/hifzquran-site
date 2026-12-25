@@ -66,7 +66,9 @@ img, video, picture { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px; transition: text-decoration-thickness .25s; }
 /* words that change in their place (say, in site.js) */
 .ref, .says, .hush { transition: opacity .28s; } .gone { opacity: 0; transition-duration: .16s; }
-a:hover { text-decoration-thickness: 2px; }
+/* a mouse is over a thing before it presses. A finger is not: there the thing answers while it is pressed, and no grey box of the browser */
+html { -webkit-tap-highlight-color: transparent; } a, summary { transition: opacity .25s; } :is(a, button, summary):active { opacity: .6; transition-duration: .08s; }
+@media (hover: hover) { a:hover { text-decoration-thickness: 2px; } :is(.stores a, .cartouche, .prints button):hover:not(:active) { opacity: .85; } nav :is(a, button):hover { text-decoration-color: currentColor; } }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 16px; top: 16px; z-index: 5; padding: 8px 16px; background: var(--paper); color: var(--ink); }
@@ -142,14 +144,12 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* ---- the stores, and the app's own button ---- */
 .stores { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 14px; margin-top: var(--s2); }
-.stores a { transition: opacity .25s; }
-.stores a:hover { opacity: .85; }
 .stores img { height: 52px; width: auto; }      /* the two official badges, the same height, as each store asks */
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 /* the app's cartouche: a gold line that comes to a point at each end */
 .cartouche { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 148px; height: 54px; padding: 0 40px; color: #1F3479; font-size: 1.25rem; line-height: 1; text-decoration: none; white-space: nowrap;
   border-style: solid; border-width: 0 27px; padding: 0 14px; border-image: url("art/cartouche.svg") 0 27 fill / 0 27px; }
-.cartouche { transition: opacity .25s; } .cartouche:hover { opacity: .85; }
+.cartouche { transition: opacity .25s; }
 .cartouche:disabled { opacity: .45; cursor: default; }
 .cartouche:focus-visible { outline-offset: 2px; }
 .wrap > .cartouche { margin-top: var(--s2); }
@@ -162,16 +162,17 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   display: flex; flex-direction: column; min-height: min(100svh - var(--bar, 0px), 300px + 3 * var(--s2) + min(780px, 100vw - 2 * var(--side)) / 1.08); padding: 0 0 var(--s2); }
 .hero .wrap { flex: 1; display: flex; flex-direction: column; width: 100%; }
 .show { flex: 1; container-type: inline-size; display: flex; flex-direction: column; justify-content: center; margin-top: var(--s2); }
-.stage { flex: 1 1 232px; max-height: calc(min(780px, 100cqw) / 1.08); container-type: size; display: grid; place-content: center; }
+.stage { flex: 1 1 clamp(180px, 38svh, 232px); max-height: calc(min(780px, 100cqw) / 1.08); container-type: size; display: grid; place-content: center; }
 .top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; max-width: calc(1240px + 2 * var(--side)); margin: 0 auto; padding: clamp(24px, min(4vw, 4svh), 52px) var(--side) 0; }
 .wordmark { display: inline-flex; align-items: center; gap: 12px; font-size: 1.375rem; text-decoration: none; white-space: nowrap; }
 .wordmark img { width: 40px; height: 40px; }
 nav { display: flex; flex-wrap: wrap; gap: 8px 32px; }
-nav a, nav button { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .3em; transition: text-decoration-color .25s; }
-nav a:hover, nav button:hover { text-decoration-color: currentColor; }
+.top nav a { padding: 10px 0; margin: -10px 0; }
+nav a, nav button { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .3em; transition: text-decoration-color .25s, opacity .25s; }
 .hero h1 { margin-top: var(--s2); font-size: min(clamp(min(2.75rem, 11.8vw), 5.6vw, 4.5rem), 11svh); }
+@media (max-width: 479px) { .hero h1 { font-size: min(2.75rem, 11.8vw, 7.2svh); } }
 @media (min-width: 480px) and (max-width: 759px) { .hero h1 { font-size: min(calc((100vw - 2 * var(--side)) / 11.3), 11svh); } }      /* one line */
-.hero h1 + .first { margin-top: calc(var(--s1) * 1.4); } .hero .first span { display: inline-block; } .hero .stores { margin-top: calc(var(--s1) * 1.2); }
+.hero h1 + .first { margin-top: calc(var(--s1) * 1.4); } .hero .first span { display: block; } @media (min-width: 800px) and (max-aspect-ratio: 5/4) { .hero .first span { display: inline; } } .hero .stores { margin-top: calc(var(--s1) * 1.2); }
 .hero .garden > * { width: min(27vw, 460px); } @media (max-width: 759px) { .hero .garden > * { width: 18vw; } }
 .book { --r: 14px; --v: 14px; --shape: 1.1429; width: min(100cqw, 780px, 100cqh * var(--shape)); }
 .book picture > img { width: 100%; }
@@ -191,7 +192,6 @@ nav a:hover, nav button:hover { text-decoration-color: currentColor; }
 .book .glint { z-index: 1; }
 .prints { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; align-self: center; width: min(100%, 460px); margin-top: calc(var(--s1) * .8); }
 .prints button { --tip: 24px; height: 48px; padding: 0 14px; border: solid transparent; border-width: 0 var(--tip); font-size: 1.125rem; position: relative; isolation: isolate; transition: opacity .25s; }
-.prints button:hover { opacity: .85; }
 /* the cartouche of the chosen print opens from its middle, with the name in blue on it: one of the two names can always be read */
 .prints button::before { content: attr(data-name); content: attr(data-name) / ""; position: absolute; z-index: 1; inset: 0 calc(50% - var(--tip)); overflow: hidden; white-space: nowrap; display: grid; place-content: center; border: solid transparent; border-width: 0 var(--tip); border-image: url("art/cartouche.svg") 0 27 fill / 0 var(--tip); color: #1F3479; opacity: 0; transition: inset .2s ease-in, opacity .06s .14s; }
 .prints [aria-pressed="true"]::before { inset: 0 calc(-1 * var(--tip)); opacity: 1; transition: inset .35s cubic-bezier(.2, 0, .1, 1), opacity .06s; }
@@ -207,7 +207,8 @@ html:not(.js) .prints, html:not(.js) .turner .cartouche, html:not(.js) .hush { d
 /* ---- one ayah: the app's card. Its painted border is cut out of the real screen (tools/export_assets.py card): a corner of 219 pixels,
    then four flowers that repeat ---- */
 .one { position: relative; width: min(100%, 660px); margin: calc(var(--s2) + 18px) auto 0; padding: 30px clamp(6px, 2.4vw, 24px) 14px; color: #22271F; --goldtext: #86621F;
-  border: 24px solid transparent; border-image: url("art/card.webp") 219 fill / 97px round; }
+  border: 24px solid transparent; border-image: url("art/card.webp") 219 fill / 97px round;
+  background: #FFFEFA padding-box; border-radius: 72px; }      /* paper behind the paper: on many Android phones the nine pieces of a border-image leave thin lines between them */
 .rosette { position: absolute; z-index: 1; left: 50%; top: -12px; width: 50px; height: 50px; margin: -25px; display: grid; place-content: center; background: url("art/rosette.webp") 50% / contain no-repeat; color: #1F3479; font-size: 1.25rem; line-height: 1; font-variant-numeric: lining-nums; }
 .ayat { display: grid; }
 .ayah { grid-area: 1 / 1; align-self: center; opacity: 0; visibility: hidden; transition: opacity .16s, visibility 0s .16s; }
@@ -229,7 +230,7 @@ html:not(.js) .prints, html:not(.js) .turner .cartouche, html:not(.js) .hush { d
 .nights { display: block; width: min(100%, 1040px, var(--see) * 1.196); margin: var(--s2) auto 0; }
 .nights img { position: relative; left: 1.6%; width: 100%; }      /* moved to the middle by eye: the hizb mark stands outside the page */
 .big { display: grid; gap: var(--s3); }
-.big figcaption { font-size: inherit; line-height: inherit; margin-top: var(--s2); }
+.big figcaption { font-size: inherit; line-height: inherit; margin-top: var(--s2); text-wrap: balance; }
 .big .screen { width: min(100%, 420px); margin: 0 auto; }
 /* the folding phone: two halves on one hinge */
 #fold { position: relative; }
@@ -321,6 +322,9 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
   .hero h1 { margin: 0; font-size: clamp(2.125rem, min(4.4vw, 11svh), 4.1rem); }
   .hero .garden > * { width: min(13vw, 28svh); }
 }
+@media (min-width: 760px) and (max-height: 460px) { .show { flex-grow: 1; } .hero .stores img { height: 44px; } }      /* a phone on its side */
+@media (max-width: 560px), (max-height: 460px) { .prints button { --tip: 17px; height: 44px; padding: 0 2px; font-size: 1.0625rem; } }
+@media (max-width: 799px) { .big figure { display: flex; flex-direction: column; } .big figcaption { order: -1; margin: 0 0 var(--s2); } }      /* one under the other: the words first, as everywhere */
 @media (min-width: 800px) {
   .big { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 0 clamp(40px, 7vw, 96px); }
   .big figure { display: grid; grid-template-rows: subgrid; grid-row: span 2; }
@@ -339,12 +343,12 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
 @media (max-width: 560px) {
   .stores { gap: 10px; } .stores img { height: clamp(42px, 11.8vw, 46px); }
   footer .garden > *, .lost .garden > * { width: 66vw; } footer.leaf { padding-bottom: 46vw; }
-  .hero .first { font-size: clamp(1rem, 4.5vw, 1.1875rem); }
-  .prints button { --tip: 17px; height: 44px; padding: 0 2px; font-size: 1.0625rem; }
+  .hero { --s1: clamp(14px, 2.5svh, 20px); --s2: clamp(20px, 12svh - 52px, 44px); min-height: min(100svh - var(--bar, 0px), 320px + 3 * var(--s2) + (100vw - 2 * var(--side)) / 1.08); }
+  .hero .first { font-size: clamp(1rem, 4.5vw, 1.1875rem); } .prints { padding: 0 8px; }
   .film.wide { width: min(100%, 300px, var(--phone)); aspect-ratio: 720 / 1560; }
   .screen { border-width: 6px; --r: 18px; --v: 18px; } .screen img { --r: 12px; --v: 12px; }
   .phone { padding: 5px; } #again > span { inset: 5px; }
-  .one { border-width: 15px; border-image-width: 60px; padding: 26px 8px 8px; } .rosette { top: -7.5px; width: 42px; height: 42px; margin: -21px; font-size: 1.0625rem; }
+  .one { border-width: 15px; border-image-width: 60px; padding: 26px 8px 8px; } .ayah .en { padding: 0 10px; } .rosette { top: -7.5px; width: 42px; height: 42px; margin: -21px; font-size: 1.0625rem; }
   .turner { flex-wrap: wrap; justify-content: center; } .turner .ref { order: -1; width: 100%; } .turner .cartouche { min-width: 116px; }
   .thirty { left: calc(5px + (100% - 10px) * .10455); top: calc(5px + (100% - 10px) * .46374); width: calc((100% - 10px) * .79091); height: calc((100% - 10px) * .30335); }
   .turned > .phone { order: 0; }
