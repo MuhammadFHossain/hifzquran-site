@@ -40,10 +40,10 @@ PICTURES = {
     "night-m": (f"{KIT}/shots/ipad/pad_night.png", (236, 74, 2592, 2044), 1200),
     "night-s": (f"{KIT}/shots/ipad/pad_night.png", (1420, 74, 2592, 2044), 800),
     "pen": (f"{KIT}/shots/ipad/pad_pen.png", None, 1100),
-    # 5.1 as built on 25 December (iPhone 109): the store and video sessions' own screens. The iPad's two are from 113
+    # 5.1 as built on 25 December (iPhone 109): the store and video sessions' own screens. The iPad's two and the Dua are from 114
     "51-mulk": (f"{KIT}/video51/raw/en/iphone/mul0.png", None, 800), "51-ramadan": (f"{KIT}/store51/rawd/ram12.png", None, 800),
-    "51-salah": (f"{KIT}/store51/rawd/salah.png", None, 640), "51-dua": (f"{KIT}/store51/rawd/dua.png", None, 640),
-    "51-meaning": (f"{KIT}/store51/raw113/ipad/wmean.png", None, 2000), "51-pen": (f"{KIT}/store51/rawd/ipad/pen.png", None, 1100), "51-meaning-s": (f"{KIT}/store51/rawd/duoi/wmean.png", (274, 40, 1410, 1952), 800),
+    "51-salah": (f"{KIT}/store51/rawd/salah.png", None, 640), "51-dua": (f"{KIT}/store51/raw114/dua.png", None, 640),
+    "51-meaning": (f"{KIT}/store51/rawd/ipad/wmean.png", None, 2000), "51-pen": (f"{KIT}/store51/rawd/ipad/pen.png", None, 1100), "51-meaning-s": (f"{KIT}/store51/rawd/duoi/wmean.png", (274, 40, 1410, 1952), 800),
     "51-day-m": (f"{KIT}/video51/raw/plain/iphone/nurlight.png", None, 900), "51-night-m": (f"{KIT}/video51/raw/plain/iphone/nurnight.png", None, 900),
 }
 ISLAND = ("51-mulk", "51-ramadan", "51-salah", "51-dua")      # a screenshot leaves the island out, a phone does not
