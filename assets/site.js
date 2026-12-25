@@ -85,7 +85,8 @@
   function first() { if (!bare || bare.hidden || bare.classList.contains("gone")) return; if (still() || !painted) { bare.hidden = true; return; } draw(pages()).then(function () { bare.hidden = true; }); }
   // somebody does not wait for it: the finished page is under the bare one, so the bare one goes
   function uncover() { if (!bare || bare.hidden) return Promise.resolve(); bare.classList.add("gone"); return wait(calm.matches ? 0 : 160).then(function () { bare.hidden = true; }); }
-  // Another print: the left page turns over to the right, as in every mushaf, and the new pages are on its back and under it.
+  // Another print: a page turns over, and the new pages are on its back and under it. As in every mushaf the left page turns to
+  // the right to go on. For a name further back the right page turns to the left again.
   // The page is drawn on a canvas as narrow slices of one curve. Its edge goes first and its fold last, so it bends like paper.
   (function () {
     var el = $("#book[data-prints]"); if (!el) return; var prints = el.dataset.prints.split(" "), names = all(".prints button"), left = $(".verso", el), right = $(".recto", el), shown = prints[0], want = shown, busy = false;
@@ -97,7 +98,7 @@
     function mark() { names.forEach(function (b, k) { b.setAttribute("aria-pressed", String(prints[k] === want)); }); }
     function gold(p) { if (painted) [[right, 1], [left, 2]].forEach(function (q) { Garden.light(q[0], p && "assets/mat/51-" + p + q[1] + ".webp"); }); }
     function shownNow() { return new Promise(function (ok) { requestAnimationFrame(function () { requestAnimationFrame(ok); }); }); }
-    function sheet(front, back) {
+    function sheet(onLeft, onRight, back) {
       var d = Math.min(window.devicePixelRatio || 1, 2), w = el.offsetWidth / 2, h = el.offsetHeight, m = Math.round(h * .08), N = 56, FAR = w * 10, c = document.createElement("canvas"), x = c.getContext("2d");
       c.className = "leafing"; c.setAttribute("aria-hidden", "true"); c.width = (2 * w + 2 * m) * d; c.height = (h + 2 * m) * d; c.style.cssText = "left:" + -m + "px;top:" + -m + "px;width:" + (2 * w + 2 * m) + "px;height:" + (h + 2 * m) + "px";
       // each side at the size it is seen, with the round corners of its outer edge and the gold as it shines now
@@ -106,32 +107,32 @@
         y.beginPath(); y.moveTo(a, 0); y.lineTo(b + s * r, 0); y.quadraticCurveTo(b, 0, b, r); y.lineTo(b, h - r); y.quadraticCurveTo(b, h, b + s * r, h); y.lineTo(a, h); y.clip(); y.drawImage(img, 0, 0, w, h); if (over && over.width) y.drawImage(over, 0, 0, w, h);
         var f = y.createLinearGradient(a, 0, a + (b - a) * .12, 0); f.addColorStop(0, "rgba(60,40,10,.26)"); f.addColorStop(.1, "rgba(60,40,10,.16)"); f.addColorStop(1, "rgba(60,40,10,0)"); y.fillStyle = f; y.fillRect(0, 0, w, h); return q;
       }
-      var A = side(front, false, left.nextElementSibling && left.nextElementSibling.className === "glint" ? left.nextElementSibling : null), B = side(back, true);
+      var old = (back ? right : left).nextElementSibling, shine = old && old.className === "glint" ? old : null, A = side(onLeft, false, !back && shine), B = side(onRight, true, back && shine), way = back ? -1 : 1;
       return { el: c, bend: function (t) {
         var step = w / N, X = 0, Z = 0, at = [[0, 0, 0]], k; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, 2 * w + 2 * m, h + 2 * m); x.translate(m + w, m + h * .45);
-        for (k = 0; k < N; k++) { var u = clamp(t * 1.3 - .3 * Math.pow(1 - (k + .5) / N, 1.4), 0, 1), a = Math.PI * u * u * (3 - 2 * u); X -= Math.cos(a) * step; Z += Math.sin(a) * step; at.push([X, Math.max(0, Z), a]); }
+        for (k = 0; k < N; k++) { var u = clamp(t * 1.3 - .3 * Math.pow(1 - (k + .5) / N, 1.4), 0, 1), a = Math.PI * u * u * (3 - 2 * u); X -= way * Math.cos(a) * step; Z += Math.sin(a) * step; at.push([X, Math.max(0, Z), a]); }
         // the shadow on the page it is over
-        var out = at[N][0] * FAR / (FAR - at[N][1]), up = at[N][1] / w; if (up > .02) { var way = out < 0 ? -1 : 1, end = way * Math.min(w, Math.abs(out) + w * .5 * up), g = x.createLinearGradient(0, 0, end, 0); g.addColorStop(0, "rgba(42,28,8," + .34 * Math.min(1, up * 1.6) + ")"); g.addColorStop(1, "rgba(42,28,8,0)"); x.fillStyle = g; x.fillRect(Math.min(0, end), -h * .45, Math.abs(end), h); }
+        var out = at[N][0] * FAR / (FAR - at[N][1]), up = at[N][1] / w; if (up > .02) { var end = (out < 0 ? -1 : 1) * Math.min(w, Math.abs(out) + w * .5 * up), g = x.createLinearGradient(0, 0, end, 0); g.addColorStop(0, "rgba(42,28,8," + .34 * Math.min(1, up * 1.6) + ")"); g.addColorStop(1, "rgba(42,28,8,0)"); x.fillStyle = g; x.fillRect(Math.min(0, end), -h * .45, Math.abs(end), h); }
         // every slice ends on a whole pixel, so that no seam shows
         for (k = 0; k < N; k++) {
           var f0 = FAR / (FAR - at[k][1]), f1 = FAR / (FAR - at[k + 1][1]), x0 = at[k][0] * f0, x1 = at[k + 1][0] * f1, f = (f0 + f1) / 2, r0 = Math.round((x0 + w + m) * d) / d - w - m, r1 = Math.round((x1 + w + m) * d) / d - w - m; if (r0 === r1) continue;
-          var seen = x1 < x0, S = seen ? A : B, sw = S.width / N, a = clamp(k + (r0 - x0) / (x1 - x0), 0, N), b = clamp(k + (r1 - x0) / (x1 - x0), 0, N), at0 = [Math.min(r0, r1), -h * .45 * f, Math.abs(r1 - r0), h * f], dim = Math.sin(at[k + 1][2]) * (seen ? .34 : .2); if (b <= a) continue;
-          x.drawImage(S, seen ? S.width - b * sw : a * sw, 0, (b - a) * sw, S.height, at0[0], at0[1], at0[2], at0[3]);
+          var L = x1 < x0, S = L ? A : B, sw = S.width / N, a = clamp(k + (r0 - x0) / (x1 - x0), 0, N), b = clamp(k + (r1 - x0) / (x1 - x0), 0, N), at0 = [Math.min(r0, r1), -h * .45 * f, Math.abs(r1 - r0), h * f], dim = Math.sin(at[k + 1][2]) * (L !== back ? .34 : .2); if (b <= a) continue;
+          x.drawImage(S, L ? S.width - b * sw : a * sw, 0, (b - a) * sw, S.height, at0[0], at0[1], at0[2], at0[3]);
           if (dim > .01) { x.globalCompositeOperation = "source-atop"; x.fillStyle = "rgba(42,28,8," + dim.toFixed(3) + ")"; x.fillRect(at0[0], at0[1], at0[2], at0[3]); x.globalCompositeOperation = "source-over"; }
         }
       } };
     }
     function next() {
-      if (busy || want === shown) return; busy = true; var from = shown, p = want;
-      Promise.all([have(src(from, 2)), have(src(p, 1)), have(src(p, 2)), uncover()]).then(function (got) {
+      if (busy || want === shown) return; busy = true; var from = shown, p = want, back = prints.indexOf(p) < prints.indexOf(from);
+      Promise.all([have(src(from, back ? 1 : 2)), have(src(p, 1)), have(src(p, 2)), uncover()]).then(function (got) {
         if (!got[0] || !got[1] || !got[2]) { want = from; mark(); return; }      // no internet: the print stays
         shown = p; if (still()) return fade(p, got);
-        var leaf = sheet(got[0], got[1]); leaf.bend(0); el.append(leaf.el);
-        return shownNow().then(function () { el.classList.add("turning"); gold(null); return put(left, p, 2); }).then(shownNow).then(function () {
+        var leaf = back ? sheet(got[2], got[0], true) : sheet(got[0], got[1], false); leaf.bend(0); el.append(leaf.el);
+        return shownNow().then(function () { el.classList.toggle("back", back); el.classList.add("turning"); gold(null); return back ? put(right, p, 1) : put(left, p, 2); }).then(shownNow).then(function () {
           document.body.dataset.print = p;
           // 0.6 seconds, and faster when the next print is already chosen
           return new Promise(function (ok) { var last = 0, t = 0; requestAnimationFrame(function step(now) { t = Math.min(1, t + (last ? now - last : 0) / (want === shown ? 600 : 260)); last = now; leaf.bend(t); if (t < 1) requestAnimationFrame(step); else ok(); }); });
-        }).then(function () { return put(right, p, 1); }).then(shownNow).then(function () { leaf.el.remove(); gold(p); });
+        }).then(function () { return back ? put(left, p, 2) : put(right, p, 1); }).then(shownNow).then(function () { leaf.el.remove(); gold(p); });
       }).then(function () { el.classList.remove("turning"); busy = false; next(); });
     }
     // with the animations stopped the new pages come over the old ones

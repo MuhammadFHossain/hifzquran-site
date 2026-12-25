@@ -181,7 +181,7 @@ nav a:hover, nav button:hover { text-decoration-color: currentColor; }
 .over { position: absolute; z-index: 2; inset: 0; display: flex; opacity: 0; transition: opacity .3s; } .over.on { opacity: 1; }      /* the new pages, with the animations stopped */
 .book .glint { transition: opacity .3s; } .turning .glint { opacity: 0; }
 /* another print: the page that turns is drawn here (site.js) */
-.leafing { position: absolute; z-index: 4; pointer-events: none; } .turning .verso + .glint { transition: none; }
+.leafing { position: absolute; z-index: 4; pointer-events: none; } .turning:not(.back) .verso + .glint, .turning.back .recto + .glint { transition: none; }
 /* the same pages before they are painted: the ground and the words */
 .bare { display: none; position: absolute; inset: 0; transition: opacity .16s; background: url("shots/book-bare.webp") 0 0 / 100% 100%; }
 .gl .bare:not([hidden]) { display: block; }
