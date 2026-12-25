@@ -9,7 +9,7 @@ each side is painted on its own, so no flower is a copy.
 
     DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib python3 tools/paint_garden.py [name ...]
 
-Writes assets/art/<name>-l.webp and -r.webp, and a half-size -s copy of each
+Writes the small plants of the review cards (sprigs), and assets/art/<name>-l.webp and -r.webp, and a half-size -s copy of each
 for phones. The two that grow (GROWS) also get -time.png: when each pixel
 appears, a stem from its root, a leaf when the stem reaches it, a flower from
 its middle. assets/garden.js grows them by it.
@@ -45,6 +45,25 @@ PLANTS = {
         (95, 590, "lotus", 100, -.06), (330, 610, "rosette", 92, .08), (520, 640, "bud", 62, .12), (790, 795, "lotus", 82, .06), (1050, 865, "carnation", 70, .05), (1295, 915, "rosette", 62, .02), (1530, 955, "lotus", 58, .0),
         (190, 790, "rosette", 96, -.02), (440, 810, "tulip", 76, .10), (640, 890, "rosette", 80, .05), (915, 955, "tulip", 62, .04), (1180, 995, "bud", 50, .03), (1415, 1015, "carnation", 54, .0), (1650, 1020, "bud", 44, .0),
         (85, 960, "carnation", 88, -.10), (310, 985, "lotus", 90, .05), (530, 1030, "carnation", 74, .06), (780, 1050, "rosette", 68, .03)]),
+}
+# one small plant for each card of the reviews, on paper, each drawn its own way: where its root is, how far up its first leaves are, and
+# its flowers (x, y, kind, radius, lean, colours), the first one on the main stem. a and b stand left and right on the wide card
+P, R, S, T, B, Y = ("pink", "red", "lapis"), ("red", "white", "turq"), ("red", "saffron", "green"), ("turq", "white", "green"), ("lapis", "white", "red"), ("saffron", "red", "green")
+SPRIG = {
+    "a": (330, .10, [(210, 196, "lotus", 94, -.12, P), (400, 250, "bud", 56, .24, S), (108, 372, "rosette", 52, -.4, ("white", "red", "gold"))]),
+    "b": (190, .10, [(310, 196, "lotus", 94, .12, ("white", "red", "turq")), (120, 250, "bud", 56, -.24, Y), (412, 372, "rosette", 52, .4, ("pink", "red", "gold"))]),
+    "1": (300, .12, [(236, 180, "carnation", 98, -.10, R), (400, 300, "bud", 60, .30, P)]),
+    "2": (360, .20, [(330, 206, "tulip", 78, -.04, S), (176, 240, "tulip", 66, -.42, Y), (440, 366, "bud", 46, .34, S)]),
+    "3": (270, .08, [(300, 200, "rosette", 100, .06, ("pink", "red", "gold")), (128, 330, "bud", 58, -.44, B)]),
+    "4": (330, .16, [(170, 230, "lotus", 92, -.34, ("lapis", "white", "red")), (350, 130, "bud", 62, .04, S), (442, 300, "bud", 50, .36, S)]),
+    "5": (350, .10, [(390, 190, "carnation", 88, .16, ("pink", "red", "green")), (220, 200, "carnation", 72, -.26, R), (120, 370, "bud", 46, -.5, P)]),
+    "6": (310, .14, [(220, 150, "rosette", 84, -.14, ("lapis", "white", "gold")), (386, 240, "rosette", 66, .26, ("white", "lapis", "gold")), (140, 330, "rosette", 48, -.4, ("lapis", "white", "gold"))]),
+    "7": (300, .22, [(262, 236, "tulip", 90, -.08, Y), (420, 350, "bud", 48, .38, R)]),
+    "8": (350, .12, [(250, 210, "lotus", 104, -.16, Y), (424, 170, "bud", 56, .18, P)]),
+    "9": (280, .10, [(380, 200, "rosette", 88, .24, ("red", "saffron", "gold")), (200, 160, "bud", 66, -.16, T), (116, 320, "bud", 46, -.44, T)]),
+    "10": (320, .18, [(200, 190, "tulip", 82, -.26, T), (366, 176, "tulip", 64, .10, ("white", "red", "green"))]),
+    "11": (300, .10, [(210, 210, "carnation", 92, -.20, B), (376, 160, "carnation", 74, .16, ("white", "red", "green")), (444, 340, "bud", 44, .4, B)]),
+    "12": (330, .14, [(300, 160, "bud", 92, -.04, S), (160, 280, "bud", 62, -.36, P), (430, 290, "bud", 58, .30, Y)]),
 }
 GROWS = {"hero": 4, "end": 4}             # how much smaller the time map is
 
@@ -99,6 +118,26 @@ def paint(job):
     return f"{name}-{side}: {os.path.getsize(p + '.webp') // 1024} KB, {os.path.getsize(p + '-s.webp') // 1024} KB small"
 
 
+def sprig(name):
+    root, low, flowers = SPRIG[name]; W, H = 520, 640; L = Layer(W, H, 0); rnd = random.Random(900 + 13 * int(name, 36)); main = None
+    for n, (x, y, kind, r, lean, cols) in enumerate(flowers):
+        if n == 0:
+            st = main = bez((root, H + 30), (root + (root - x) * .35, 500), (x - math.sin(lean) * 180, y + 200), (x, y), 120); w = 12
+        else:                                                   # a side stem leaves the main one lower than its flower
+            i = next(q for q in range(119) if main[q][1] < min(H - 70, y + rnd.uniform(150, 210))); a, b = main[i], main[i + 3]
+            st = bez(a, (a[0] + (b[0] - a[0]) * 14, a[1] + (b[1] - a[1]) * 14), (x - math.sin(lean) * 90, y + 96), (x, y), 80); w = 7
+        L.stem(st, w, w * .6)
+        for q in range(3 + (rnd.random() < .5) if n == 0 else 1):
+            f = low + (.62 - low) * (q + rnd.uniform(0, .5)) / 3 if n == 0 else rnd.uniform(.40, .55); i = int(f * (len(st) - 5)); px, py = st[i]
+            h = math.atan2(st[i + 3][0] - px, -(st[i + 3][1] - py)); sg = (1 if (q + int(name, 36)) % 2 else -1) if n == 0 else (1 if x < root else -1)
+            leaf(L, px, py, (190 - 120 * f if n == 0 else 78) * rnd.uniform(.88, 1.12), h + sg * rnd.uniform(.66, 1.0), rnd, rnd.choice(["green", "deep"]), curl=sg * rnd.uniform(.16, .40))
+    for x, y, kind, r, lean, cols in flowers[::-1]: KINDS[kind](L, x, y, r, lean, rnd, cols)
+    a = np.clip(L.a, 0, 1); rgb = np.where(a[..., None] > 1e-4, L.rgb / np.maximum(a, 1e-4)[..., None], 0); p = f"{OUT}/sprig-{name}.webp"
+    Image.fromarray((np.clip(np.dstack([rgb, a]), 0, 1) * 255).astype(np.uint8), "RGBA").resize((364, 448), Image.LANCZOS).save(p, quality=80, method=6, alpha_quality=88)
+    cut = [k for k, e in (("top", a[0]), ("left", a[:, 0]), ("right", a[:, -1])) if e.max() > .02]
+    return f"sprig-{name}: {os.path.getsize(p) // 1024} KB" + (f"  CUT at {cut}" if cut else "")
+
+
 def stuff():
     """ground.webp, the unevenness of dyed cloth. It repeats, and is laid on the colour with soft-light."""
     from scipy import ndimage as ndi
@@ -123,9 +162,9 @@ def scroll():
 
 if __name__ == "__main__":
     os.nice(10)
-    names = sys.argv[1:] or [*PLANTS, "stuff", "scroll"]
+    names = sys.argv[1:] or [*PLANTS, "stuff", "scroll", "sprigs"]
     if "stuff" in names: print(stuff())
     if "scroll" in names: print(scroll())
     with ProcessPoolExecutor(3) as ex:
-        jobs = [ex.submit(paint, (n, s)) for n in names if n not in ("stuff", "scroll") for s in "lr"]
+        jobs = [ex.submit(paint, (n, s)) for n in names if n in PLANTS for s in "lr"] + [ex.submit(sprig, n) for n in SPRIG if "sprigs" in names]
         for j in jobs: print(j.result(), flush=True)

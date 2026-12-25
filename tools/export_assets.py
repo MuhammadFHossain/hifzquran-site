@@ -74,6 +74,12 @@ def new():
     for name, (src, cut, w) in NEW.items():
         im = Image.open(f"{CAP}/{src}").convert("RGB"); im = im.crop(cut) if cut else im
         im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(f"{OUT}/{name}.webp", quality=74, method=6); print(kb(f"{OUT}/{name}.webp"))
+        if name in ("51-c1", "51-c2"):                                                              # the same page before its marbling is poured
+            tmp = f"{CAP}/pour.png"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{ART}/il_marble_pour_{name[-1]}.mp4", "-frames:v", "1", tmp], check=True)
+            x0, y0, x1, y1 = POUR; bare = Image.open(tmp).convert("RGB").resize((x1 - x0, y1 - y0), Image.LANCZOS); keep = im.copy(); im.paste(bare, (x0, y0), round_mask(bare.size, 62))
+            hole = Image.new("L", im.size, 0); [ImageDraw.Draw(hole).polygon(h, fill=255) for h in HOLES]; im.paste(keep, (0, 0), hole)
+            im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(f"{OUT}/{name}-bare.webp", quality=70, method=6); print(kb(f"{OUT}/{name}-bare.webp"))
+            subprocess.run(["nice", "ffmpeg", "-v", "error", "-y", "-i", f"{ART}/il_marble_pour_{name[-1]}.mp4", "-vf", "scale=480:-2:flags=lanczos,format=yuv420p", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "30", "-movflags", "+faststart", f"{OUT}/{name}-pour.mp4"], check=True); print(kb(f"{OUT}/{name}-pour.mp4"))
     s = Image.new("RGB", (6 * 180, 5 * 180))                                                        # the picture of thirty pieces before it is painted: six across, five down
     for k in range(30): s.paste(Image.open(f"{ART}/il_rtile_{k + 1:02d}_sketch.jpg").convert("RGB").resize((180, 180), Image.LANCZOS), (k % 6 * 180, k // 6 * 180))
     s.save(f"{OUT}/51-thirty-sketch.webp", quality=72, method=6); print(kb(f"{OUT}/51-thirty-sketch.webp"))
@@ -94,6 +100,16 @@ def widgets(which):
         to = 1048 if w > 900 else 492; im.resize((to, round(h * to / w)), Image.LANCZOS).save(f"{OUT}/{name}.webp", quality=88, method=6); print(kb(f"{OUT}/{name}.webp"))
 
 
+# The painted panel of the Classic page in its picture, and the two places in it that hold words: they come
+# from the page itself and are never covered. The same shapes are AROUND in site.js.
+POUR = (32, 108, 1048, 1893)
+HOLES = (((196, 448), (884, 448), (914, 478), (914, 1382), (884, 1412), (196, 1412), (166, 1382), (166, 478)), ((305, 278), (375, 227), (715, 227), (785, 278), (715, 329), (375, 329)))
+
+
+def round_mask(size, r):
+    m = Image.new("L", size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), r, fill=255); return m
+
+
 def mats():
     mat = f"{OUT}/../mat"; os.makedirs(mat, exist_ok=True)
     for name in GLINT:
@@ -102,7 +118,8 @@ def mats():
 
 # Where the app's painting stands in the picture of an opening page: (painting, x, y, width) in the picture's pixels.
 PAINT = {"book": (("il_opening_2", 76, 92, 707), ("il_opening_1", 857, 93, 708)),
-         "51-m1": (("il_opening_1", 38, 95, 724),), "51-m2": (("il_opening_2", 38, 95, 724),)}
+         "51-m1": (("il_opening_1", 38, 95, 724),), "51-m2": (("il_opening_2", 38, 95, 724),),
+         "51-i1": (("il_mughal_opening", 24, 80, 753),), "51-i2": (("il_mughal_opening", 24, 80, 753),)}
 
 
 def paint():

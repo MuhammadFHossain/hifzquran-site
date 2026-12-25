@@ -65,7 +65,8 @@ assets/art        flowers painted for the site (-s is the small copy for phones,
                   and its flower of the day (day-on, day-off)
 assets/mat        where the gold is in a picture, so that the light finds it
 assets/shots      screens of the app, and the films. An opening page also has a -bare copy (the ground and the
-                  words) and a -time copy (when each stroke is painted; black under the words)
+                  words) and a -time copy (when each stroke is painted; black under the words),
+                  and Classic has -pour, the film of its marbling
 assets/img        the icon, the share card and the two official store badges. Google's comes from
                   play.google.com/intl/en_us/badges, with its empty margin cut off
 assets/fonts      Alice (OFL) and the mushaf's own face for the typed ayat (KFGQPC)
@@ -76,7 +77,7 @@ tools/
   build.py          writes index.html
   check_site.py     words, movement, the ayah, and that index.html is what src says
   paint_garden.py   paints the flowers, with the app's own painter from the store kit
-  export_assets.py  cuts the screens and films from the store kit; `paint` makes the -bare and -time copies
+  export_assets.py  cuts the screens and films from the store kit; `paint` makes the -bare and -time copies, `new` the pour of Classic
   subset_fonts.py   cuts Alice down to the letters used
   shoot_site.py     photographs the site with Chrome
 ```
@@ -99,13 +100,15 @@ The reviews section on the home page quotes App Store and Google Play reviews
 word for word, with the name the store shows, the storefront and the month.
 Only real ones; nothing is ever invented or paraphrased into a quote. A review
 in another language keeps its own words and gets an English version under it,
-marked as such. Newest first. The owner asked for every written review, the
-4-star ones too (27 October and 12 November 2026). On 23 December there were
-thirteen we knew of with kind or useful words, and all thirteen are on `reviews.html` (three of them
-on the front page too, because the owner saw "a wall of text"): Kazi Mohammad Zakaria (Google Play,
+marked as such. The owner asked for every written review, the
+4-star ones too (27 October and 12 November 2026), and on 24 December "put them all and nice cards".
+On 23 December there were thirteen we knew of with kind or useful words, and all thirteen are on the front
+page, each on its card. They stand in the order of their length, so that cards beside each other are alike,
+in rows of two and of three: with a new one, look at both. A new card needs a flower too (SPRIG in
+`tools/paint_garden.py`). They are: Kazi Mohammad Zakaria (Google Play,
 30 November, 5 stars), hammadkhan97 (Malaysia,
 22 November, 5 stars), owaisraza12 (Pakistan, 15 November,
-4 stars, asks for Kanz ul Iman, which 4.8 added; our line under it says so), Abdul571 (Germany,
+4 stars, asks for Kanz ul Iman, which 4.8 added; our answer under it says so), Abdul571 (Germany,
 15 November), Wabunnn (Japan, 15 November, written in Indonesian), Samir Ahmed
 (Google Play, 11 November), Al Quran Memorizer💖 (United States, 11 November),
 Steamcore (United States, 10 November), Abu Dihyah (Malaysia, 31 October),

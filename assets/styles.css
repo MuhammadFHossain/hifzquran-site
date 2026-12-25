@@ -88,13 +88,13 @@ a:hover { text-decoration-thickness: 2px; }
 /* ---- round corners: Apple's continuous curve, never a quarter of a circle. --r and --v are the radius across and down.
    Where the browser has corner-shape it is a superellipse of 2.6 at 1.24 times the radius, which lies on Apple's curve
    to within 0.2% of the radius; Safari gets the curve itself as a path. ---- */
-.page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div { border-radius: var(--r) / var(--v); }
+.page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div, .review { border-radius: var(--r) / var(--v); }
 @supports (corner-shape: superellipse(1.38)) {
-  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div { corner-shape: superellipse(1.38); }
-  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div { border-radius: calc(var(--l, var(--r)) * 1.24) calc(var(--q, var(--r)) * 1.24) calc(var(--q, var(--r)) * 1.24) calc(var(--l, var(--r)) * 1.24) / calc(var(--v) * 1.24); }
+  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div, .review { corner-shape: superellipse(1.38); }
+  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div, .review { border-radius: calc(var(--l, var(--r)) * 1.24) calc(var(--q, var(--r)) * 1.24) calc(var(--q, var(--r)) * 1.24) calc(var(--l, var(--r)) * 1.24) / calc(var(--v) * 1.24); }
 }
 @supports (not (corner-shape: superellipse(1.38))) and (clip-path: shape(from 0 0, line to 1px 1px)) {
-  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div { border-radius: 0; clip-path: shape(from calc(100% - var(--q, var(--r)) * 1.52866) 0,
+  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div, .review { border-radius: 0; clip-path: shape(from calc(100% - var(--q, var(--r)) * 1.52866) 0,
     curve to calc(100% - var(--q, var(--r)) * 0.63149) calc(var(--v) * 0.07491) with calc(100% - var(--q, var(--r)) * 1.08849) 0 / calc(100% - var(--q, var(--r)) * 0.86841) 0,
     curve to calc(100% - var(--q, var(--r)) * 0.07491) calc(var(--v) * 0.63149) with calc(100% - var(--q, var(--r)) * 0.37282) calc(var(--v) * 0.16906) / calc(100% - var(--q, var(--r)) * 0.16906) calc(var(--v) * 0.37282),
     curve to 100% calc(var(--v) * 1.52866) with 100% calc(var(--v) * 0.86841) / 100% calc(var(--v) * 1.08849),
@@ -186,6 +186,8 @@ nav a:hover, nav button:hover { text-decoration-color: currentColor; }
 .bare { display: none; position: absolute; inset: 0; transition: opacity .16s; background: url("shots/book-bare.webp") 0 0 / 100% 100%; }
 .gl .bare:not([hidden]) { display: block; }
 .pair .bare { background: url("shots/51-m2-bare.webp") 0 0 / 50% 100% no-repeat, url("shots/51-m1-bare.webp") 100% 0 / 50% 100% no-repeat; }
+/* a print chosen for the first time: its pages while they are painted, each shown from when its place is free */
+.pair .fresh { z-index: 2; overflow: hidden; background: none; } .fresh canvas { position: absolute; top: 0; width: 50%; height: 100%; visibility: hidden; } .fresh .recto { left: 50%; } .fresh .verso { left: 0; } .fresh .on { visibility: visible; } .fresh .glint { display: none; }
 .book .glint { z-index: 1; }
 .prints { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; align-self: center; width: min(100%, 460px); margin-top: calc(var(--s1) * .8); }
 .prints button { --tip: 24px; height: 48px; padding: 0 14px; border: solid transparent; border-width: 0 var(--tip); font-size: 1.125rem; position: relative; isolation: isolate; transition: opacity .25s; }
@@ -238,16 +240,36 @@ html:not(.js) .prints, html:not(.js) .turner .cartouche, html:not(.js) .hush { d
 .half div { height: 100%; background-size: 200% 100%; --r: 12%; --v: 8.4%; }
 .half.r div { background-position: 100% 0; }
 
-/* ---- reviews: three in large letters, a flower between them. The others have a page of their own ---- */
-.three { max-width: 660px; margin: var(--s2) auto 0; } h1 + .first + .three blockquote { font-size: 1.3125rem; }
-.three blockquote { font-size: clamp(1.4375rem, 2.6vw, 1.875rem); line-height: 1.4; text-wrap: balance; }
-.review figcaption { margin-top: 12px; color: var(--goldtext); }
-.three .review + .review { margin-top: calc(var(--s1) * 1.4); background: linear-gradient(90deg, transparent, #E9C979) calc(50% - 68px) 13px / 88px 1px no-repeat, linear-gradient(270deg, transparent, #E9C979) calc(50% + 68px) 13px / 88px 1px no-repeat; }
-.three .review + .review::before { content: ""; display: block; width: 27px; height: 27px; margin: 0 auto calc(var(--s1) * 1.4); background: url("art/tiny.webp") var(--flower, -193.5px) var(--row, -120px) / 450px auto; }
 .more { display: block; width: fit-content; margin: var(--s2) auto 0; padding: 8px 0; text-underline-offset: .3em; }
-.review .r-title { margin-bottom: 4px; }
-.review .r-english, .review .reply { margin-top: 16px; } .r-label { color: var(--goldtext); }
+/* ---- reviews: all of them, word for word, each on a card of paper with a flower that is painted for it (tools/paint_garden.py sprigs).
+   Cards beside each other are of one height, and the order puts reviews of one length together ---- */
+.cards { display: grid; gap: 14px; margin-top: var(--s2); }
+.review { position: relative; display: flex; flex-direction: column; padding: 28px 28px 0; text-align: left; background: #FFFAEE; color: #22271F; --goldtext: #86621F; --r: 30px; --v: 30px; }
+.review::before { content: ""; position: absolute; inset: 7px; border: solid transparent; border-width: 32px; border-image: url("art/rule.svg") 32; pointer-events: none; }
+.review blockquote { font-size: 1.1875rem; line-height: 1.45; }
+.review .r-title { margin-bottom: 2px; text-wrap: balance; color: #1F3479; font-size: 1.3125rem; } .r-more .r-title { font-size: inherit; }
+.review .r-more { margin-top: 12px; line-height: 1.45; } .r-label { color: var(--goldtext); }
+.review blockquote[dir] { text-align: right; }
 .review [lang="ar"] { font-family: "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", serif; }
+.review figcaption { display: flex; flex-direction: column; justify-content: flex-end; min-height: 116px; margin-top: auto; padding: 12px 88px 26px 0; color: #1F3479; line-height: 1.35; } .review figcaption span { color: var(--goldtext); text-wrap: balance; }
+.review > img { position: absolute; right: 24px; bottom: 11px; width: 88px; height: auto; transform-origin: 60% 100%; animation: sway 5.5s ease-in-out infinite alternate; }
+.review:nth-child(3n) > img { animation-duration: 7s; animation-delay: -3s; } .review:nth-child(3n + 1) > img { animation-duration: 6.2s; animation-delay: -1.4s; } html:has(.hush[aria-pressed="true"]) .review > img { animation-play-state: paused; } @media (prefers-reduced-motion: reduce) { .review > img { animation: none !important; } }
+@keyframes sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+.review.wide { align-items: center; justify-content: center; padding: 40px 150px; text-align: center; }
+.wide blockquote { font-size: clamp(1.5rem, 3.2vw, 2.125rem); line-height: 1.3; text-wrap: balance; } .wide figcaption { min-height: 0; padding: 14px 0 0; }
+.review.wide > img { width: 128px; right: 26px; } .review.wide > img:first-child { right: auto; left: 26px; animation-direction: alternate-reverse; }
+@media (min-width: 561px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wide { grid-column: 1 / -1; } }
+@media (min-width: 561px) and (max-width: 760px) {
+  .cards { gap: 12px; } .review { padding: 24px 22px 0; --r: 26px; --v: 26px; } .review:not(.wide) blockquote, .review .r-more { font-size: 1.0625rem; } .review .r-title { font-size: 1.1875rem; } .review .r-more .r-title { font-size: inherit; }
+  .review:not(.wide) figcaption { min-height: 104px; padding: 10px 62px 24px 0; } .review > img { width: 72px; right: 14px; }
+  .review.wide { padding: 34px 122px; } .review.wide > img { width: 100px; }
+}
+/* on a phone the cards lie in one row and are moved by hand, as in the App Store. The next one shows at the side */
+@media (max-width: 560px) {
+  .cards { grid: auto / auto-flow 82%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * var(--side)); padding-inline: var(--side); scroll-padding-inline: var(--side); }
+  .cards::-webkit-scrollbar { display: none; } .review { scroll-snap-align: start; padding: 26px 24px 0; } .review.wide { padding: 26px 24px 132px; } .review > img, .review.wide > img { width: min(88px, 33%); } .review:not(.wide) figcaption { padding-right: min(88px, 34%); } .review.wide > img { right: calc(50% - min(100px, 41%)); } .review.wide > img:first-child { left: calc(50% - min(100px, 41%)); }
+}
+@media (min-width: 1100px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } .review { padding: 32px 32px 0; } }
 summary::-webkit-details-marker { display: none; }
 /* ---- questions: the whole row opens. site.js gives the height: the space opens, then the words are there; closing, the words go first ---- */
 .js details { overflow: hidden; overflow: clip; transition: height .4s cubic-bezier(.3, 0, .1, 1); } .js details.shut { transition-delay: .08s; }

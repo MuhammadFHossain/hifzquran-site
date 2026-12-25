@@ -21,7 +21,7 @@ garden of the print that lies open at the top. Another print changes the ground 
 | green, the Indopak garden | `#1F5140` | `#163D30` |
 
 **No boxes.** A flat box with round corners round a section was ugly on 24 December, dark on dark, and it cut the flowers off.
-Everything on the front page and on the reviews page lies on the ground. Only the long reading pages (support, privacy, terms)
+Everything on the front page lies on the ground. Only the long reading pages (support, privacy, terms)
 are on paper, `#FFFAEE`, and only by day.
 
 Cream `#FBF5E6`, ink `#22271F`, soft ink `#5A5B4E`. Gold for words: `#86621F` on paper, `#E9C979` on the ground. Painted
@@ -69,11 +69,14 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
   (`clip-path: shape()`), and an old browser gets the plain round corner. The vine turns on the same curve.
 - **The One ayah card** is the app's own card: its painted border and its rosette are cut out of the real screen
   (`tools/export_assets.py card`) and laid round the card as a `border-image`, its two buttons are inside it.
-- **Reviews** are one column in the middle, in large letters, with a painted flower between two. No columns side by side.
+- **Reviews** are cards of paper, all thirteen on the front page (the owner, 24 December: "put them all and nice cards"). Each has one
+  gold line round it (`art/rule.svg`) and a flower of its own at its foot, painted for it: other flowers, another stem, another way to
+  lean (`tools/paint_garden.py sprigs`). The first is as wide as the row, with a flower at each side. Then rows of two, and of three from
+  1100 pixels, one height in a row. On a phone they lie in one row that is moved by hand, as in the App Store.
 - **A phone** is the real screen in a thin dark rim. No glow, no shadow under it that has a colour.
 - **A button** is the app's cartouche: a gold line that comes to a point at each end (`.cartouche`). Never a pill, never a
   rounded box. The two store badges are Apple's and Google's own drawings, never redrawn or recoloured.
-- **Lists** are ruled lines, and the whole row can be clicked. No cards, no boxes, no tick marks, no numbers.
+- **Lists** (the questions) are ruled lines, and the whole row can be clicked. No cards, no boxes, no tick marks, no numbers.
 
 ## Flowers
 
@@ -105,8 +108,10 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
 8. With Reduce Motion, or after "Stop animations" at the foot, everything is there, whole, and nothing moves. Without
    JavaScript or WebGL the finished paintings are there instead.
 9. **Nothing that a click changes may change in one frame.** 0.25, 0.4 or 0.6 seconds, and the old goes before the new comes.
-   And it must be beautiful, not only slow: no blank sheet, no two texts over each other. A print: the left page turns over to
-   the right like a real page, with the new pages on its back and under it, while the ground changes colour, and the frame of
+   And it must be beautiful, not only slow: no blank sheet, no two texts over each other. A print: a page turns over like
+   a real page, with the new pages on its back and under it, while the ground changes colour. To go on (Madina, Classic, Indopak) the
+   left page turns to the right, to go back the right page turns to the left. The first time a print is chosen it is painted while its
+   page turns: Classic is poured and combed as in the app, Indopak grows stem by stem, and the words are there from the start. The frame of
    the chosen name opens from its middle. A question: the space opens, then the words are there; closing, the words go first.
    A word that becomes another word (`say` in `site.js`). A link to another page or to a far place (`::view-transition`): the
    old words go, then the new ones come, and the ground and the vine stay. "Stop animations" lets everything come to rest in
@@ -120,7 +125,7 @@ In `/try/` only the app's own movements belong.
 Write for a grandmother who reads English as her second language. Say what the app does, in everyday words, and stop.
 Then take out what the picture already shows.
 
-- A heading, and one short sentence at most. Three reviews are on the front page, all of them are on `reviews.html`. The foot has the ayah, the
+- A heading, and one short sentence at most. The foot has the ayah, the
   links and the company's name; thanks are on the Support page and trademarks are in the Terms.
 - Things do not act like people or weather. Paper does not turn dark, gold does not catch the light, a phone does not
   go quiet, the app does not ask, know, wait or remember.

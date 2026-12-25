@@ -82,21 +82,41 @@
   function draw(list) { return Promise.all(list.map(function (i) { return new Promise(function (ok) { Garden.paint(i, i.currentSrc || i.src, "assets/shots/" + i.dataset.paint + "-time.webp", PAINT, ok); }); })); }
   function pages() { return all("img[data-paint]").filter(function (i) { return i.offsetWidth; }); }
   // the first time: as soon as the garden can paint
-  function first() { if (!bare || bare.hidden || bare.classList.contains("gone")) return; if (still() || !painted) { bare.hidden = true; return; } draw(pages()).then(function () { bare.hidden = true; }); }
+  function first() { if (!bare || bare.hidden || bare.classList.contains("gone")) return; if (still() || !painted) { bare.hidden = true; return; } var b = bare; draw(pages()).then(function () { b.hidden = true; }); }
   // somebody does not wait for it: the finished page is under the bare one, so the bare one goes
-  function uncover() { if (!bare || bare.hidden) return Promise.resolve(); bare.classList.add("gone"); return wait(calm.matches ? 0 : 160).then(function () { bare.hidden = true; }); }
+  function uncover() { var b = bare; if (!b || b.hidden) return Promise.resolve(); b.classList.add("gone"); return wait(calm.matches ? 0 : 160).then(function () { b.hidden = true; }); }
   // Another print: a page turns over, and the new pages are on its back and under it. As in every mushaf the left page turns to
   // the right to go on. For a name further back the right page turns to the left again.
   // The page is drawn on a canvas as narrow slices of one curve. Its edge goes first and its fold last, so it bends like paper.
   (function () {
     var el = $("#book[data-prints]"); if (!el) return; var prints = el.dataset.prints.split(" "), names = all(".prints button"), left = $(".verso", el), right = $(".recto", el), shown = prints[0], want = shown, busy = false;
-    function src(p, k) { return "assets/shots/51-" + p + k + ".webp"; }
+    function src(p, k, more) { return "assets/shots/51-" + p + k + (more || "") + ".webp"; }
     function put(i, p, k) { i.dataset.paint = i.dataset.mat = "51-" + p + k; i.src = src(p, k); return i.decode().catch(function () {}); }
     // each page is fetched once and kept, so that a press never waits for the internet a second time
     var kept = {}; function have(u) { return kept[u] = kept[u] || new Promise(function (ok) { var i = new Image(); i.onload = function () { i.decode().then(function () { ok(i); }, function () { ok(i); }); }; i.onerror = function () { delete kept[u]; ok(null); }; i.src = u; }); }
-    function ahead() { prints.forEach(function (p) { have(src(p, 1)); have(src(p, 2)); }); }
+    var reels = {}; function reel(k) { var v = reels[k]; if (!v) { v = reels[k] = document.createElement("video"); v.muted = v.playsInline = true; v.preload = "auto"; v.src = "assets/shots/51-c" + k + "-pour.mp4"; } return v; }
+    function ahead() { prints.forEach(function (p) { [1, 2].forEach(function (k) { have(src(p, k)); if (done[p] || still()) return; have(src(p, k, "-bare")); if (p === "c") reel(k); else have(src(p, k, "-time")); }); }); }
     function mark() { names.forEach(function (b, k) { b.setAttribute("aria-pressed", String(prints[k] === want)); }); }
     function gold(p) { if (painted) [[right, 1], [left, 2]].forEach(function (q) { Garden.light(q[0], p && "assets/mat/51-" + p + q[1] + ".webp"); }); }
+    // The first time a print is chosen it is painted while its page turns, as in the app: Indopak stem by stem, Classic poured round
+    // its words (AROUND leaves them out, and is made with tools/export_assets.py). Gives page 1 and page 2 as canvases: the bare page,
+    // where the words are from the start, and on it what is painted by now. Gives nothing when they are not here in time
+    var done = {}, AROUND = window.Path2D && new Path2D("M94 108H986Q1048 108 1048 170V1831Q1048 1893 986 1893H94Q32 1893 32 1831V170Q32 108 94 108ZM196 448H884L914 478V1382L884 1412H196L166 1382V478ZM305 278L375 227H715L785 278L715 329H375Z"); done[prints[0]] = true;
+    function fresh(p) {
+      var pour = p === "c"; if (done[p] || !painted) return Promise.resolve();
+      return Promise.race([Promise.all([have(src(p, 1, "-bare")), have(src(p, 2, "-bare"))].concat([1, 2].map(function (k) { if (!pour) return have(src(p, k, "-time")); var v = reel(k); v.currentTime = 0; v.playbackRate = 1.3; return v.play().then(function () { return v; }); }))), wait(700)]).catch(function () {}).then(function (got) {
+        if (!got || !got.every(Boolean) || want !== p) return;
+        var box = document.createElement("span"), left = 2; box.className = "bare fresh"; box.setAttribute("aria-hidden", "true"); if (bare) bare.remove(); bare = box; el.append(box);
+        var two = [1, 2].map(function (k) {
+          var c = document.createElement("canvas"), y = c.getContext("2d"), d = Math.min(window.devicePixelRatio || 1, 2), over = got[k + 1]; c.className = k === 1 ? "recto" : "verso"; c.width = Math.round(el.offsetWidth / 2 * d); c.height = Math.round(el.offsetHeight * d); box.append(c);
+          y.imageSmoothingQuality = "high"; y.scale(c.width / 1080, c.height / 2000); y.drawImage(got[k - 1], 0, 0, 1080, 2000);
+          if (pour) { y.clip(AROUND, "evenodd"); over.onended = function () { left--; }; } else { Garden.paint(c, src(p, k), src(p, k, "-time"), PAINT, function () { left--; }); over = c.nextElementSibling; }
+          c.more = function () { if (pour) y.drawImage(over, 32, 108, 1016, 1785); else y.drawImage(over, 0, 0, 1080, 2000); }; return c;
+        }), t0 = performance.now();
+        requestAnimationFrame(function step(now) { if (box.hidden) return; two.forEach(function (c) { c.more(); }); if (left > 0 && now - t0 < 5000) return requestAnimationFrame(step); done[p] = true; if (bare === box) uncover(); });
+        return two;
+      });
+    }
     function shownNow() { return new Promise(function (ok) { requestAnimationFrame(function () { requestAnimationFrame(ok); }); }); }
     function sheet(onLeft, onRight, back) {
       var d = Math.min(window.devicePixelRatio || 1, 2), w = el.offsetWidth / 2, h = el.offsetHeight, m = Math.round(h * .08), N = 56, FAR = w * 10, c = document.createElement("canvas"), x = c.getContext("2d");
@@ -104,11 +124,13 @@
       // each side at the size it is seen, with the round corners of its outer edge and the gold as it shines now
       function side(img, right, over) {
         var q = document.createElement("canvas"), y = q.getContext("2d"), r = 16, a = right ? 0 : w, b = right ? w : 0, s = right ? -1 : 1; q.width = Math.round(w * d); q.height = Math.round(h * d); y.scale(d, d); y.imageSmoothingQuality = "high";
-        y.beginPath(); y.moveTo(a, 0); y.lineTo(b + s * r, 0); y.quadraticCurveTo(b, 0, b, r); y.lineTo(b, h - r); y.quadraticCurveTo(b, h, b + s * r, h); y.lineTo(a, h); y.clip(); y.drawImage(img, 0, 0, w, h); if (over && over.width) y.drawImage(over, 0, 0, w, h);
-        var f = y.createLinearGradient(a, 0, a + (b - a) * .12, 0); f.addColorStop(0, "rgba(60,40,10,.26)"); f.addColorStop(.1, "rgba(60,40,10,.16)"); f.addColorStop(1, "rgba(60,40,10,0)"); y.fillStyle = f; y.fillRect(0, 0, w, h); return q;
+        y.beginPath(); y.moveTo(a, 0); y.lineTo(b + s * r, 0); y.quadraticCurveTo(b, 0, b, r); y.lineTo(b, h - r); y.quadraticCurveTo(b, h, b + s * r, h); y.lineTo(a, h); y.clip();
+        var f = y.createLinearGradient(a, 0, a + (b - a) * .12, 0); f.addColorStop(0, "rgba(60,40,10,.26)"); f.addColorStop(.1, "rgba(60,40,10,.16)"); f.addColorStop(1, "rgba(60,40,10,0)"); y.fillStyle = f;
+        q.again = function () { y.drawImage(img, 0, 0, w, h); if (over && over.width) y.drawImage(over, 0, 0, w, h); y.fillRect(0, 0, w, h); }; q.again(); return q;
       }
-      var old = (back ? right : left).nextElementSibling, shine = old && old.className === "glint" ? old : null, A = side(onLeft, false, !back && shine), B = side(onRight, true, back && shine), way = back ? -1 : 1;
+      var old = (back ? right : left).nextElementSibling, shine = old && old.className === "glint" ? old : null, A = side(onLeft, false, !back && shine), B = side(onRight, true, back && shine), way = back ? -1 : 1, wet = (back ? onLeft : onRight).more && (back ? A : B);      // wet: its painting goes on while it turns
       return { el: c, bend: function (t) {
+        if (wet) wet.again();
         var step = w / N, X = 0, Z = 0, at = [[0, 0, 0]], k; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, 2 * w + 2 * m, h + 2 * m); x.translate(m + w, m + h * .45);
         for (k = 0; k < N; k++) { var u = clamp(t * 1.3 - .3 * Math.pow(1 - (k + .5) / N, 1.4), 0, 1), a = Math.PI * u * u * (3 - 2 * u); X -= way * Math.cos(a) * step; Z += Math.sin(a) * step; at.push([X, Math.max(0, Z), a]); }
         // the shadow on the page it is over
@@ -127,12 +149,15 @@
       Promise.all([have(src(from, back ? 1 : 2)), have(src(p, 1)), have(src(p, 2)), uncover()]).then(function (got) {
         if (!got[0] || !got[1] || !got[2]) { want = from; mark(); return; }      // no internet: the print stays
         shown = p; if (still()) return fade(p, got);
-        var leaf = back ? sheet(got[2], got[0], true) : sheet(got[0], got[1], false); leaf.bend(0); el.append(leaf.el);
-        return shownNow().then(function () { el.classList.toggle("back", back); el.classList.add("turning"); gold(null); return back ? put(right, p, 1) : put(left, p, 2); }).then(shownNow).then(function () {
-          document.body.dataset.print = p;
-          // 0.6 seconds, and faster when the next print is already chosen
-          return new Promise(function (ok) { var last = 0, t = 0; requestAnimationFrame(function step(now) { t = Math.min(1, t + (last ? now - last : 0) / (want === shown ? 600 : 260)); last = now; leaf.bend(t); if (t < 1) requestAnimationFrame(step); else ok(); }); });
-        }).then(function () { return back ? put(left, p, 2) : put(right, p, 1); }).then(shownNow).then(function () { leaf.el.remove(); gold(p); });
+        return fresh(p).then(function (two) {
+          var leaf = back ? sheet(two ? two[1] : got[2], got[0], true) : sheet(got[0], two ? two[0] : got[1], false); leaf.bend(0); el.append(leaf.el);
+          function page(k) { if (two) two[k - 1].classList.add("on"); return k === 1 ? put(right, p, 1) : put(left, p, 2); }
+          return shownNow().then(function () { el.classList.toggle("back", back); el.classList.add("turning"); gold(null); return page(back ? 1 : 2); }).then(shownNow).then(function () {
+            document.body.dataset.print = p;
+            // 0.6 seconds, and faster when the next print is already chosen
+            return new Promise(function (ok) { var last = 0, t = 0; requestAnimationFrame(function step(now) { t = Math.min(1, t + (last ? now - last : 0) / (want === shown ? 600 : 260)); last = now; leaf.bend(t); if (t < 1) requestAnimationFrame(step); else ok(); }); });
+          }).then(function () { return page(back ? 2 : 1); }).then(shownNow).then(function () { leaf.el.remove(); gold(p); });
+        });
       }).then(function () { el.classList.remove("turning"); busy = false; next(); });
     }
     // with the animations stopped the new pages come over the old ones
