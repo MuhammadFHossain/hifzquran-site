@@ -72,7 +72,7 @@ for path in pages:
     if name in ("og-render.html",):
         continue
     if name.endswith(".html"):
-        raw = re.sub(r'<figure class="review[^"]*">.*?</figure>', " ", raw, flags=re.S)
+        raw = re.sub(r'<figure class="review[^"]*"[^>]*>.*?</figure>', " ", raw, flags=re.S)
     text = visible(raw) if name.endswith(".html") else raw
     for m in re.finditer(WORDS, text, flags=re.I):
         ctx = text[max(0, m.start() - 50):m.end() + 50]

@@ -101,8 +101,8 @@ Only real ones; nothing is ever invented or paraphrased into a quote. A review
 in another language keeps its own words and gets an English version under it,
 marked as such. Newest first. The owner asked for every written review, the
 4-star ones too (27 October and 12 November 2026). On 23 December there were
-thirteen we knew of with kind or useful words, and all thirteen are on the page (three short ones first, because
-the owner saw "a wall of text", the others under "Read 10 more"): Kazi Mohammad Zakaria (Google Play,
+thirteen we knew of with kind or useful words, and all thirteen are on `reviews.html` (three of them
+on the front page too, because the owner saw "a wall of text"): Kazi Mohammad Zakaria (Google Play,
 30 November, 5 stars), hammadkhan97 (Malaysia,
 22 November, 5 stars), owaisraza12 (Pakistan, 15 November,
 4 stars, asks for Kanz ul Iman, which 4.8 added; our line under it says so), Abdul571 (Germany,

@@ -39,7 +39,12 @@ PICTURES = {
     "night-m": (f"{KIT}/shots/ipad/pad_night.png", (236, 74, 2592, 2044), 1200),
     "night-s": (f"{KIT}/shots/ipad/pad_night.png", (1420, 74, 2592, 2044), 800),
     "pen": (f"{KIT}/shots/ipad/pad_pen.png", None, 1100),
+    # 5.1 as built on 24 December (iPhone 105): the store session's own screens
+    "51-mulk": (f"{KIT}/video51/raw/en/iphone/mul0.png", None, 800), "51-ramadan": (f"{KIT}/store51/rawd/ram12.png", None, 800),
+    "51-salah": (f"{KIT}/store51/rawd/salah.png", None, 640), "51-dua": (f"{KIT}/store51/rawd/dua.png", None, 640),
+    "51-meaning": (f"{KIT}/store51/rawd/ipad/wmean.png", None, 2000), "51-meaning-s": (f"{KIT}/store51/rawd/duoi/wmean.png", (274, 40, 1410, 1952), 800),
 }
+ISLAND = ("51-mulk", "51-ramadan", "51-salah", "51-dua")      # a screenshot leaves the island out, a phone does not
 # name: (film, width, the second its still picture is taken from)
 FILMS = {"film": (f"{POSTS}/launch-film-4x5.mp4", 864, 12.6), "51-film": (f"{KIT}/video51/out/iphone.mp4", 720, 1.95), "51-film-wide": (f"{KIT}/video51/out/ipad.mp4", 1200, 1.6)}
 
@@ -49,9 +54,7 @@ ART = os.path.expanduser("~/hifz-wt-flowers/HifzQuran/Resources/Illumination")  
 OPEN = {"m": ("madani", 255), "c": ("classic", 255), "i": ("indopak", 231)}         # the opening pages, and where the painting stands in them
 NEW = {f"51-{k}{n}": (f"new_{p}_light_{n}.png", (0, y, 1080, y + 2000), 800) for k, (p, y) in OPEN.items() for n in (1, 2)}
 NEW |= {
-    "51-mulk": ("x5.png", None, 800),
-    "51-meaning": ("ipad_meaning.png", None, 2000), "51-meaning-s": ("ipad_meaning.png", (1840, 24, 2640, 1064), 800),
-    "51-salah": ("f_salah.png", None, 640), "51-dua": ("f_dua.png", None, 640), "51-dua-evening": ("g5.png", None, 640),
+    "51-dua-evening": ("g5.png", None, 640),
     "51-day-m": ("page_madina.png", (0, 40, 1206, 2220), 900), "51-night-m": ("page_madina_n.png", (0, 40, 1206, 2220), 900),
     "51-duo": ("e2.png", None, 1900),
 }
@@ -71,16 +74,9 @@ def new():
     for name, (src, cut, w) in NEW.items():
         im = Image.open(f"{CAP}/{src}").convert("RGB"); im = im.crop(cut) if cut else im
         im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(f"{OUT}/{name}.webp", quality=74, method=6); print(kb(f"{OUT}/{name}.webp"))
-        if name in ("51-c1", "51-c2"):                                                              # the same page before its marbling is poured
-            tmp = f"{CAP}/pour.png"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{ART}/il_marble_pour_{name[-1]}.mp4", "-frames:v", "1", tmp], check=True)
-            x0, y0, x1, y1 = POUR; bare = Image.open(tmp).convert("RGB").resize((x1 - x0, y1 - y0), Image.LANCZOS); keep = im.copy(); im.paste(bare, (x0, y0), round_mask(bare.size, 62))
-            hole = Image.new("L", im.size, 0); [ImageDraw.Draw(hole).polygon(h, fill=255) for h in HOLES]; im.paste(keep, (0, 0), hole)
-            im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(f"{OUT}/{name}-bare.webp", quality=70, method=6); print(kb(f"{OUT}/{name}-bare.webp"))
-            subprocess.run(["nice", "ffmpeg", "-v", "error", "-y", "-i", f"{ART}/il_marble_pour_{name[-1]}.mp4", "-vf", "scale=480:-2:flags=lanczos,format=yuv420p", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "30", "-movflags", "+faststart", f"{OUT}/{name}-pour.mp4"], check=True); print(kb(f"{OUT}/{name}-pour.mp4"))
-    for part in ("", "_sketch"):                                                                    # the picture of thirty pieces: six across, five down
-        s = Image.new("RGB", (6 * 180, 5 * 180))
-        for k in range(30): s.paste(Image.open(f"{ART}/il_rtile_{k + 1:02d}{part}.jpg").convert("RGB").resize((180, 180), Image.LANCZOS), (k % 6 * 180, k // 6 * 180))
-        s.save(f"{OUT}/51-thirty{part.replace('_', '-')}.webp", quality=72, method=6); print(kb(f"{OUT}/51-thirty{part.replace('_', '-')}.webp"))
+    s = Image.new("RGB", (6 * 180, 5 * 180))                                                        # the picture of thirty pieces before it is painted: six across, five down
+    for k in range(30): s.paste(Image.open(f"{ART}/il_rtile_{k + 1:02d}_sketch.jpg").convert("RGB").resize((180, 180), Image.LANCZOS), (k % 6 * 180, k // 6 * 180))
+    s.save(f"{OUT}/51-thirty-sketch.webp", quality=72, method=6); print(kb(f"{OUT}/51-thirty-sketch.webp"))
 
 
 # The widgets, cut out of a whole Home Screen (three times the phone's points): (screen, corner, {name: box})
@@ -98,16 +94,6 @@ def widgets(which):
         to = 1048 if w > 900 else 492; im.resize((to, round(h * to / w)), Image.LANCZOS).save(f"{OUT}/{name}.webp", quality=88, method=6); print(kb(f"{OUT}/{name}.webp"))
 
 
-# The painted panel of the Classic page in its picture, and the two places in it that hold words: they come
-# from the page itself and are never covered. The same shapes are the clip-path of .pour in styles.css.
-POUR = (32, 108, 1048, 1893)
-HOLES = (((196, 448), (884, 448), (914, 478), (914, 1382), (884, 1412), (196, 1412), (166, 1382), (166, 478)), ((305, 278), (375, 227), (715, 227), (785, 278), (715, 329), (375, 329)))
-
-
-def round_mask(size, r):
-    m = Image.new("L", size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), r, fill=255); return m
-
-
 def mats():
     mat = f"{OUT}/../mat"; os.makedirs(mat, exist_ok=True)
     for name in GLINT:
@@ -116,8 +102,7 @@ def mats():
 
 # Where the app's painting stands in the picture of an opening page: (painting, x, y, width) in the picture's pixels.
 PAINT = {"book": (("il_opening_2", 76, 92, 707), ("il_opening_1", 857, 93, 708)),
-         "51-m1": (("il_opening_1", 38, 95, 724),), "51-m2": (("il_opening_2", 38, 95, 724),),
-         "51-i1": (("il_mughal_opening", 24, 80, 753),), "51-i2": (("il_mughal_opening", 24, 80, 753),)}
+         "51-m1": (("il_opening_1", 38, 95, 724),), "51-m2": (("il_opening_2", 38, 95, 724),)}
 
 
 def paint():
@@ -137,6 +122,22 @@ def paint():
             i = Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)); i.resize((w, round(i.height * w / i.width)), Image.LANCZOS).save(f"{OUT}/{name}-{part}.webp", quality=q, method=6); print(kb(f"{OUT}/{name}-{part}.webp"))
 
 
+def card():
+    """The One ayah card's border and the rosette on it, cut out of the real screen. card.webp is drawn as a border-image: a corner of
+    SLICE pixels, then four flowers that repeat."""
+    art, c, t = f"{OUT}/../art", 219, 449; im = Image.open(f"{KIT}/store51/rawd/one152.png").convert("RGB"); a = np.asarray(im.crop((48, 552, 1272, 1452))).astype(np.float32)
+    low, side = a[::-1][:c], a[c:c + t]; b = np.zeros((2 * c + t, 2 * c + t, 3), np.float32); b[:] = a[450, 612]
+    b[:c, :c], b[:c, -c:] = a[:c, :c], a[:c, -c:]; b[-c:, :c], b[-c:, -c:] = a[-c:, :c], a[-c:, -c:]
+    b[-c:, c:-c] = a[-c:, c:c + t]; b[:c, c:-c] = low[:, c:c + t]; b[c:-c, :c] = side[:, :c]; b[c:-c, -c:] = side[:, -c:]
+    blue, paper = np.array([31, 52, 121.]), a[2, 2]; far = ((paper - b) * (paper - blue)).sum(2) / ((paper - blue) ** 2).sum()       # 0 on the paper round the card, 1 on its blue
+    from scipy import ndimage as ndi
+    lab, _ = ndi.label(far < .9); out = np.isin(lab, [lab[0, 0], lab[0, -1], lab[-1, 0], lab[-1, -1]]); alpha = np.where(out, np.clip(far, 0, 1), 1); b[out] = blue
+    mid, _ = ndi.label(np.abs(b - b[443, 443]).max(2) < 40); b[ndi.binary_fill_holes(mid == mid[443, 443])] = b[443, 443]               # no words of the screen
+    Image.fromarray(np.dstack([b, alpha * 255]).clip(0, 255).astype(np.uint8), "RGBA").save(f"{art}/card.webp", quality=88, method=6); print(kb(f"{art}/card.webp"), b.shape)
+    r = np.asarray(im.crop((609, 528, 711, 630))).astype(np.float32); y, x = np.mgrid[0:102, 0:102] - 50.5; d = np.hypot(x, y); dark = r.max(2) < 75; keep = ndi.binary_fill_holes(dark & (d < 51) & (d > 40) | (d <= 41)); keep = ndi.binary_opening(keep, iterations=1)
+    r[d < 30] = (255, 253, 246); Image.fromarray(np.dstack([r, ndi.gaussian_filter(keep.astype(np.float32), .6) * 255]).clip(0, 255).astype(np.uint8), "RGBA").save(f"{art}/rosette.webp", quality=90, method=6); print(kb(f"{art}/rosette.webp"))
+
+
 def kb(p): return f"{os.path.relpath(p, OUT)} {os.path.getsize(p) // 1024} KB"
 
 if __name__ == "__main__":
@@ -150,8 +151,10 @@ if __name__ == "__main__":
     for name in want:
         if name not in PICTURES: continue
         src, cut, w = PICTURES[name]; im = Image.open(src).convert("RGB"); im = im.crop(cut) if cut else im
+        if name in ISLAND: ImageDraw.Draw(im).rounded_rectangle((471, 42, 849, 153), 56, fill=(0, 0, 0))
         im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS) if w else im
         im.save(f"{OUT}/{name}.webp", quality=72, method=6); print(kb(f"{OUT}/{name}.webp"), im.size)
+    if "card" in want: card()
     if "films" in want:
         for name, (src, w, at) in FILMS.items():
             size, light = f"scale={w}:-2:flags=lanczos,format=yuv420p", f"-an -c:v libx264 -preset slow -crf {30 if w > 900 else 27} -maxrate 1600k -bufsize 3200k -movflags +faststart"

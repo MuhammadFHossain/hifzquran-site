@@ -12,7 +12,7 @@
    measures what the eye sees. */
 :root {
   color-scheme: light;
-  --blue: #1F3479; --marble: #0E3B43; --green: #1F5140; --saffron: #C98A1B; --deep: #161D3A;
+  --blue: #1F3479; --marble: #0E3B43; --green: #1F5140;
   --paper: #FFFAEE; --ink: #22271F; --soft: #5A5B4E; --goldtext: #86621F; --rule: #D9C79C; --cream: #FBF5E6;
   --gut: 14px; --side: max(30px, env(safe-area-inset-left), env(safe-area-inset-right)); --turn: 34px;
   --s1: clamp(22px, 2.3vw, 32px); --s2: clamp(36px, 4.6vw, 60px); --s3: clamp(64px, 8.4vw, 116px);
@@ -20,14 +20,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
     color-scheme: dark;
-    --blue: #172858; --marble: #0A2C33; --green: #163D30; --saffron: #C08316;
-    --paper: #0F1530; --paper-c: #061D22; --paper-i: #0C241B; --ink: #FBF5E6; --soft: #C9C5BD; --goldtext: #E9C979; --rule: #4A4A5E;
+    --blue: #172858; --marble: #0A2C33; --green: #163D30;
+    --paper: #0F1530; --sheet: transparent; --ink: #FBF5E6; --soft: #C9C5BD; --goldtext: #E9C979; --rule: #4A4A5E;
   }
 }
 :root.dark {
   color-scheme: dark;
-  --blue: #172858; --marble: #0A2C33; --green: #163D30; --saffron: #C08316;
-  --paper: #0F1530; --paper-c: #061D22; --paper-i: #0C241B; --ink: #FBF5E6; --soft: #C9C5BD; --goldtext: #E9C979; --rule: #4A4A5E;
+  --blue: #172858; --marble: #0A2C33; --green: #163D30;
+  --paper: #0F1530; --sheet: transparent; --ink: #FBF5E6; --soft: #C9C5BD; --goldtext: #E9C979; --rule: #4A4A5E;
 }
 @media (min-width: 561px) { :root { --gut: 26px; --turn: 44px; --side: max(56px, env(safe-area-inset-left), env(safe-area-inset-right)); } }
 @media (min-width: 1100px) { :root { --gut: 44px; --turn: 56px; --side: 96px; } }
@@ -37,23 +37,26 @@
 *, *::before, *::after { box-sizing: border-box; }
 /* the ground: one colour under the whole site, with the grain of cloth in it. It is the garden of the print in the book.
    html has a colour of its own, or Safari paints the ground without its colour (a blend does not work on the root). */
-html { --ground: var(--blue); background: var(--ground); transition: background-color 1.2s ease; }
+html { --ground: var(--blue); background: var(--ground); transition: background-color .7s ease; }
 html:has(body[data-print="c"]) { --ground: var(--marble); } html:has(body[data-print="i"]) { --ground: var(--green); }
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
-/* from page to page, and to a far place on the same page: the old one goes, then the new one is there */
-::view-transition { background: var(--ground); }
-::view-transition-old(root) { animation: go .18s ease-in both; } ::view-transition-new(root) { animation: come .4s .1s ease-out both; }
-@keyframes go { to { opacity: 0; } } @keyframes come { from { opacity: 0; } }
-body { margin: 0; position: relative; isolation: isolate; color: var(--cream); background: var(--blue) url("art/ground.webp") 50% 0 / 512px; background-blend-mode: soft-light; transition: background-color 1.2s ease;
+/* from page to page, and to a far place on the same page: the old words go out, then the new ones come. The ground and the vine are the same
+   in both, so they stay. site.js gives the words that go their names. */
+body > header { view-transition-name: in-top; } main { view-transition-name: in-main; } footer { view-transition-name: in-foot; }
+.going body > header { view-transition-name: out-top; } .going main { view-transition-name: out-main; } .going footer { view-transition-name: out-foot; }
+::view-transition-group(*) { animation: none; } ::view-transition-old(root) { animation: none; } ::view-transition-new(root) { animation: come .4s ease-out both; mix-blend-mode: normal; }
+::view-transition-old(out-top), ::view-transition-old(out-main), ::view-transition-old(out-foot) { animation: come .16s ease-in reverse both; }
+::view-transition-new(in-top), ::view-transition-new(in-main), ::view-transition-new(in-foot) { animation: come .3s ease-out .14s both; }
+@keyframes come { from { opacity: 0; } }
+body { margin: 0; position: relative; isolation: isolate; color: var(--cream); background: var(--blue) url("art/ground.webp") 50% 0 / 512px; background-blend-mode: soft-light; transition: background-color .7s ease;
   font: 1.0625rem/1.55 Alice, "Iowan Old Style", Palatino, Georgia, serif; font-synthesis: none; text-wrap: pretty; -webkit-text-size-adjust: 100%; overflow-wrap: break-word; }
-body[data-print="c"] { background-color: var(--ground); --paper: var(--paper-c, #FFFAEE); }
-body[data-print="i"] { background-color: var(--ground); --paper: var(--paper-i, #FFFAEE); }
+body[data-print] { background-color: var(--ground); }
 @media (min-width: 1100px) { body { font-size: 1.1875rem; } }
 h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
 h1, h2, h3, b, strong, em, i { font-weight: 400; font-style: normal; }
 h1, h2, h3, .first { text-wrap: balance; }
 h1, h2, .first, .note, .ref, .lines li, .big p { text-box: trim-both cap alphabetic; }
-h1 { font-size: clamp(min(2.75rem, 11.8vw), 7.2vw, 6.25rem); line-height: 1.04; letter-spacing: -.02em; }
+h1 { font-size: clamp(min(2.75rem, 11.8vw), 5.6vw, 4.75rem); line-height: 1.04; letter-spacing: -.02em; }
 h2 { font-size: clamp(2rem, 4.5vw, 3.75rem); line-height: 1.12; letter-spacing: -.015em; }
 h3 { font-size: 1.5rem; line-height: 1.2; }
 .first { font-size: clamp(1.1875rem, 1.75vw, 1.5rem); line-height: 1.4; }
@@ -71,15 +74,11 @@ a:hover { text-decoration-thickness: 2px; }
 /* ---- the garden, the leaves and the pages ---- */
 #garden { position: absolute; z-index: 0; left: 0; top: 0; width: 100%; pointer-events: none; will-change: transform; opacity: 0; transition: opacity .6s; }
 #garden.here { opacity: 1; }
-.leaf { position: relative; padding: var(--s3) 0; overflow: hidden; overflow: clip; }
-.leaf + .leaf, footer.leaf { padding-top: 0; }
+.leaf { position: relative; padding: var(--s3) 0; --goldtext: #E9C979; } .leaf:is(.hero, .lost, footer) { overflow: hidden; overflow: clip; }
+.leaf + .leaf { padding-top: 0; scroll-margin-top: var(--s2); } .hero + .leaf { padding-top: var(--s2); }
 .live .leaf { position: static; }                          /* the canvas lies over the ground, under the words */
-.page { position: relative; z-index: 1; margin: 0 var(--gut); padding: var(--s3) 0; background: var(--paper); transition: background-color 1.2s ease; color: var(--ink); --r: var(--turn); --v: var(--turn); }
-.page + .page { margin-top: var(--gut); }
-.page.dark { --paper: var(--deep); color: var(--cream); }
-.page.saffron { --paper: var(--saffron); color: #22271F; }
+.page { position: relative; z-index: 1; margin: 0 var(--gut); padding: var(--s3) 0; background: var(--sheet, var(--paper)); color: var(--ink); --r: var(--turn); --v: var(--turn); }
 .wrap { position: relative; z-index: 1; max-width: calc(1120px + 2 * var(--side)); margin: 0 auto; padding: 0 var(--side); text-align: center; }
-.page .wrap { max-width: calc(1120px + 2 * var(--side) - 2 * var(--gut)); padding: 0 calc(var(--side) - var(--gut)); }
 .garden > * { position: absolute; bottom: 0; display: block; }
 .garden > :first-child { left: 0; }
 .garden > :last-child { right: 0; }
@@ -89,13 +88,13 @@ a:hover { text-decoration-thickness: 2px; }
 /* ---- round corners: Apple's continuous curve, never a quarter of a circle. --r and --v are the radius across and down.
    Where the browser has corner-shape it is a superellipse of 2.6 at 1.24 times the radius, which lies on Apple's curve
    to within 0.2% of the radius; Safari gets the curve itself as a path. ---- */
-.page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .one, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div { border-radius: var(--r) / var(--v); }
+.page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div { border-radius: var(--r) / var(--v); }
 @supports (corner-shape: superellipse(1.38)) {
-  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .one, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div { corner-shape: superellipse(1.38); }
-  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .one, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div { border-radius: calc(var(--l, var(--r)) * 1.24) calc(var(--q, var(--r)) * 1.24) calc(var(--q, var(--r)) * 1.24) calc(var(--l, var(--r)) * 1.24) / calc(var(--v) * 1.24); }
+  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div { corner-shape: superellipse(1.38); }
+  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div { border-radius: calc(var(--l, var(--r)) * 1.24) calc(var(--q, var(--r)) * 1.24) calc(var(--q, var(--r)) * 1.24) calc(var(--l, var(--r)) * 1.24) / calc(var(--v) * 1.24); }
 }
 @supports (not (corner-shape: superellipse(1.38))) and (clip-path: shape(from 0 0, line to 1px 1px)) {
-  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .one, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div { border-radius: 0; clip-path: shape(from calc(100% - var(--q, var(--r)) * 1.52866) 0,
+  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div { border-radius: 0; clip-path: shape(from calc(100% - var(--q, var(--r)) * 1.52866) 0,
     curve to calc(100% - var(--q, var(--r)) * 0.63149) calc(var(--v) * 0.07491) with calc(100% - var(--q, var(--r)) * 1.08849) 0 / calc(100% - var(--q, var(--r)) * 0.86841) 0,
     curve to calc(100% - var(--q, var(--r)) * 0.07491) calc(var(--v) * 0.63149) with calc(100% - var(--q, var(--r)) * 0.37282) calc(var(--v) * 0.16906) / calc(100% - var(--q, var(--r)) * 0.16906) calc(var(--v) * 0.37282),
     curve to 100% calc(var(--v) * 1.52866) with 100% calc(var(--v) * 0.86841) / 100% calc(var(--v) * 1.08849),
@@ -124,7 +123,7 @@ a:hover { text-decoration-thickness: 2px; }
 .screen img { width: 100%; --r: 14px; --v: 14px; }
 .duo { padding: 9px; background: #17181C; --r: 6.6%; --v: 9.2%; }
 .duo > img { width: 100%; --r: 6%; --v: 8.4%; }
-.page .wrap > .screen { max-width: min(1040px, var(--see) * 4 / 3); margin: var(--s2) auto 0; }
+.wrap > .screen { max-width: min(1040px, var(--see) * 4 / 3); margin: var(--s2) auto 0; }
 .phones, .sheets { display: grid; grid-template-columns: repeat(2, minmax(0, min(300px, var(--phone)))); justify-content: center; align-items: center; gap: clamp(16px, 4vw, 56px); margin-top: var(--s2); }
 .phones .phone { width: 100%; }
 .sheets { grid-template-columns: repeat(2, minmax(0, min(400px, var(--see) * .55))); }
@@ -134,6 +133,7 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* ---- words beside one phone ---- */
 .duet { display: grid; justify-items: center; gap: var(--s2); }
+.turned > .phone { order: -1; }
 .lines { list-style: none; margin-top: var(--s2); }
 .lines li { font-size: clamp(1.125rem, 1.5vw, 1.3125rem); line-height: 1.4; text-wrap: balance; }
 .lines li + li { margin-top: var(--s1); }
@@ -156,10 +156,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .android .ios-only { display: none; }
 
 /* ---- the first screen ---- */
-/* It is one window high at most: the words stand at their size, and the book takes the height that is left. In a wide window the
+/* It is one window high at most. The book is what people came to see: the words are few and take little room, and it has all the rest. In a wide window the
    words stand beside the book. --bar is the height of anything above the page (the preview has a line there). */
 .hero { --s1: clamp(14px, min(2.3vw, 2.5svh), 32px); --s2: clamp(20px, min(4.6vw, 4.4svh), 60px); 
-  display: flex; flex-direction: column; min-height: min(100svh - var(--bar, 0px), 330px + 4 * var(--s2) + min(780px, 100vw - 2 * var(--side)) / 1.08); padding: 0 0 var(--s2); }
+  display: flex; flex-direction: column; min-height: min(100svh - var(--bar, 0px), 300px + 3 * var(--s2) + min(780px, 100vw - 2 * var(--side)) / 1.08); padding: 0 0 var(--s2); }
 .hero .wrap { flex: 1; display: flex; flex-direction: column; width: 100%; }
 .show { flex: 1; container-type: inline-size; display: flex; flex-direction: column; justify-content: center; margin-top: var(--s2); }
 .stage { flex: 1 1 232px; max-height: calc(min(780px, 100cqw) / 1.08); container-type: size; display: grid; place-content: center; }
@@ -169,29 +169,30 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 nav { display: flex; flex-wrap: wrap; gap: 8px 32px; }
 nav a, nav button { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .3em; transition: text-decoration-color .25s; }
 nav a:hover, nav button:hover { text-decoration-color: currentColor; }
-.hero h1 { margin-top: var(--s2); font-size: min(clamp(min(2.75rem, 11.8vw), 7.2vw, 6.25rem), 11svh); }
-.hero h1 + .first { margin-top: calc(var(--s1) * 1.7); } .hero .stores { margin-top: calc(var(--s1) * 1.4); }
-.hero .note { margin-top: var(--s1); }
-.hero .garden > * { width: min(27vw, 460px); }
+.hero h1 { margin-top: var(--s2); font-size: min(clamp(min(2.75rem, 11.8vw), 5.6vw, 4.5rem), 11svh); }
+@media (min-width: 480px) and (max-width: 759px) { .hero h1 { font-size: min(calc((100vw - 2 * var(--side)) / 11.3), 11svh); } }      /* one line */
+.hero h1 + .first { margin-top: calc(var(--s1) * 1.4); } .hero .first span { display: inline-block; } .hero .stores { margin-top: calc(var(--s1) * 1.2); }
+.hero .garden > * { width: min(27vw, 460px); } @media (max-width: 759px) { .hero .garden > * { width: 18vw; } }
 .book { --r: 14px; --v: 14px; --shape: 1.1429; width: min(100cqw, 780px, 100cqh * var(--shape)); }
 .book picture > img { width: 100%; }
 .pair { --shape: 1.0804; display: flex; background: #F9F2E1; }
 .pair > img { width: 50%; } .pair > .verso { --q: 0px; } .pair > .recto { --l: 0px; }
 .pair::after { content: ""; position: absolute; z-index: 3; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 44%, rgba(60, 40, 10, .20) 49.8%, rgba(60, 40, 10, .28) 50%, rgba(60, 40, 10, .16) 50.3%, transparent 55%); }      /* the fold */
-.pair > * { transition: opacity .26s; } .pair.out > * { opacity: 0; transition-duration: .18s; }
+.pair > img { transition: opacity .3s; } .pair.out > img { opacity: 0; }
+.book .glint { transition: opacity .3s; } .turning .glint { opacity: 0; }
+/* another print: the page that turns is drawn here (site.js) */
+.leafing { position: absolute; z-index: 4; pointer-events: none; } .turning .verso + .glint { transition: none; }
 /* the same pages before they are painted: the ground and the words */
 .bare { display: none; position: absolute; inset: 0; background: url("shots/book-bare.webp") 0 0 / 100% 100%; }
 .gl .bare:not([hidden]) { display: block; }
 .pair .bare { background: url("shots/51-m2-bare.webp") 0 0 / 50% 100% no-repeat, url("shots/51-m1-bare.webp") 100% 0 / 50% 100% no-repeat; }
 .book .glint { z-index: 1; }
-/* the marbling is poured round the words: this shape leaves them out, and is made with tools/export_assets.py (HOLES) */
-.pour { position: absolute; z-index: 2; object-fit: fill; clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 16.14% 19.05%, 83.86% 19.05%, 86.81% 20.73%, 86.81% 71.37%, 83.86% 73.05%, 16.14% 73.05%, 13.19% 71.37%, 13.19% 20.73%, 16.14% 19.05%, 0 0, 26.87% 9.52%, 33.76% 6.67%, 67.22% 6.67%, 74.11% 9.52%, 67.22% 12.38%, 33.76% 12.38%, 26.87% 9.52%, 0 0); border-radius: 6% / 3.4%; max-width: none; }
-.prints { display: flex; justify-content: center; align-self: center; gap: 8px 16px; margin-top: calc(var(--s1) * .8); }
-.prints button { height: 48px; padding: 0 14px; border: solid transparent; border-width: 0 24px; font-size: 1.125rem; position: relative; isolation: isolate; transition: opacity .25s, color .16s; }
+.prints { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; align-self: center; width: min(100%, 460px); margin-top: calc(var(--s1) * .8); }
+.prints button { height: 48px; padding: 0 14px; border: solid transparent; border-width: 0 24px; font-size: 1.125rem; position: relative; isolation: isolate; transition: opacity .25s; }
 .prints button:hover { opacity: .85; }
-/* the frame goes out at the old name and comes in at the new one */
-.prints button::before { content: ""; position: absolute; z-index: -1; inset: 0 -24px; border: solid transparent; border-width: 0 24px; border-image: url("art/cartouche.svg") 0 27 fill / 0 24px; opacity: 0; transition: opacity .16s; }
-.prints [aria-pressed="true"] { color: #1F3479; transition: opacity .25s, color .3s .1s; } .prints [aria-pressed="true"]::before { opacity: 1; transition: opacity .3s .1s; }
+/* the cartouche of the chosen print opens from its middle, with the name in blue on it: one of the two names can always be read */
+.prints button::before { content: attr(data-name); content: attr(data-name) / ""; position: absolute; z-index: 1; inset: 0 -24px; display: grid; place-content: center; border: solid transparent; border-width: 0 24px; border-image: url("art/cartouche.svg") 0 27 fill / 0 24px; color: #1F3479; clip-path: inset(0 50%); transition: clip-path .2s cubic-bezier(.5, 0, .9, .5); }
+.prints [aria-pressed="true"]::before { clip-path: inset(0); transition: clip-path .35s cubic-bezier(.2, 0, .1, 1); }
 html:not(.js) .prints, html:not(.js) .turner .cartouche, html:not(.js) .hush { display: none; }
 
 /* ---- the ayah that repeats ---- */
@@ -201,27 +202,26 @@ html:not(.js) .prints, html:not(.js) .turner .cartouche, html:not(.js) .hush { d
 #again i { position: absolute; background: #EBDAB0; mix-blend-mode: multiply; border-radius: 6px; opacity: 0; transition: opacity .4s; }
 #again i.on { opacity: 1; }
 
-/* ---- one ayah ---- */
-.one { display: grid; width: min(100%, 680px); margin: var(--s2) auto 0; padding: 32px clamp(20px, 5vw, 56px) 36px; background: var(--paper); color: var(--ink); --r: 32px; --v: 32px; }
+/* ---- one ayah: the app's card. Its painted border is cut out of the real screen (tools/export_assets.py card): a corner of 219 pixels,
+   then four flowers that repeat ---- */
+.one { position: relative; width: min(100%, 660px); margin: calc(var(--s2) + 18px) auto 0; padding: 30px clamp(6px, 2.4vw, 24px) 14px; color: #22271F; --goldtext: #86621F;
+  border: 24px solid transparent; border-image: url("art/card.webp") 219 fill / 97px round; }
+.rosette { position: absolute; z-index: 1; left: 50%; top: -12px; width: 50px; height: 50px; margin: -25px; display: grid; place-content: center; background: url("art/rosette.webp") 50% / contain no-repeat; color: #1F3479; font-size: 1.25rem; line-height: 1; font-variant-numeric: lining-nums; }
+.ayat { display: grid; }
 .ayah { grid-area: 1 / 1; align-self: center; opacity: 0; visibility: hidden; transition: opacity .16s, visibility 0s .16s; }
 .ayah.on { opacity: 1; visibility: visible; transition: opacity .28s .16s; }
 .ar { font-family: UthmanicHafs, serif; }
-.ayah .ar { font-size: clamp(1.9rem, 4.4vw, 2.75rem); line-height: 2; text-align: center; text-wrap: balance; }
-.ayah .en { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 1.25rem; line-height: 1.45; text-wrap: balance; }
-#one-ref { margin-top: var(--s1); }
-.turner { display: flex; align-items: center; justify-content: center; gap: 24px; margin-top: var(--s1); }
-/* the app's flower of the day: one petal opens for each ayah */
-@property --open { syntax: "<number>"; inherits: true; initial-value: 1; }
-.day { position: relative; flex: none; width: 84px; height: 84px; background: url("art/day-off.webp") 50% / contain no-repeat; transition: --open .6s ease-in-out; }
-.day::after { content: ""; position: absolute; inset: 0; background: url("art/day-on.webp") 50% / contain no-repeat; -webkit-mask: conic-gradient(from -36deg, #000 calc(var(--open, 1) * 72deg), transparent 0); mask: conic-gradient(from -36deg, #000 calc(var(--open, 1) * 72deg), transparent 0); }
+.ayah .ar { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.9; text-align: center; text-wrap: balance; }
+.ayah .en { margin-top: 12px; font-size: 1.25rem; line-height: 1.45; text-wrap: balance; }
+.turner { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 26px; padding-top: 22px; background: linear-gradient(90deg, transparent, #D9C79C 12%, #D9C79C 88%, transparent) 0 0 / 100% 1px no-repeat; }
+.turner .cartouche { height: 48px; min-width: 124px; padding: 0 8px; border-width: 0 24px; border-image-width: 0 24px; font-size: 1.125rem; }
+.cartouche.blue { color: #FBF5E6; border-image-source: url("art/cartouche-blue.svg"); }
 
-/* ---- the picture of thirty pieces: a drawing that hides the painting, and gives way to it ---- */
-.thirty { width: min(100%, 760px, var(--see) * 1.2); margin: var(--s2) auto 0; display: grid; grid-template-columns: repeat(6, 1fr); box-shadow: 0 0 0 5px #17305F; }
-.thirty > img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.thirty > i { position: relative; aspect-ratio: 1; background: url("shots/51-thirty-sketch.webp") 0 0 / 600% 500%; transition: --p .9s ease-out;
+/* ---- Ramadan: the first 17 of the thirty pieces, on the screen of day 18. Each is a drawing that hides the painting, and gives way to it ---- */
+.thirty { position: absolute; left: calc(7px + (100% - 14px) * .10455); top: calc(7px + (100% - 14px) * .46374); width: calc((100% - 14px) * .79091); height: calc((100% - 14px) * .30335); display: grid; grid-template: repeat(5, 1fr) / repeat(6, 1fr); }
+.thirty > i { background: url("shots/51-thirty-sketch.webp") 0 0 / 600% 500%; transition: --p .9s ease-out;
   -webkit-mask: radial-gradient(circle at var(--ox) var(--oy), transparent calc(var(--p) * 130% - 30%), #000 calc(var(--p) * 130%)); mask: radial-gradient(circle at var(--ox) var(--oy), transparent calc(var(--p) * 130% - 30%), #000 calc(var(--p) * 130%)); }
 .thirty > .done { --p: 1; }
-html:not(.js) .thirty { display: block; } html:not(.js) .thirty > img { position: static; }
 
 /* ---- the open phone and the pen ---- */
 .nights { display: block; width: min(100%, 1040px, var(--see) * 1.196); margin: var(--s2) auto 0; }
@@ -238,31 +238,26 @@ html:not(.js) .thirty { display: block; } html:not(.js) .thirty > img { position
 .half div { height: 100%; background-size: 200% 100%; --r: 12%; --v: 8.4%; }
 .half.r div { background-position: 100% 0; }
 
-/* ---- reviews ---- */
-.three { display: grid; gap: var(--s2); margin-top: var(--s2); }
-.three blockquote { font-size: 1.3125rem; line-height: 1.45; text-wrap: balance; }
-.review figcaption { margin-top: 10px; color: var(--goldtext); }
-.more { margin-top: var(--s2); }
-.more summary { width: fit-content; margin: 0 auto; padding: 8px 0; cursor: pointer; text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; list-style: none; }
-.letters { columns: 2 280px; column-gap: clamp(32px, 6vw, 88px); margin-top: var(--s2); text-align: left; }
-.letters .review { break-inside: avoid; padding-bottom: var(--s2); }
-.review .r-title { font-size: 1.3125rem; line-height: 1.3; margin-bottom: 6px; }
-.review .r-english, .review .reply { margin-top: 12px; }
-.review .r-english .r-title { font: inherit; margin: 0; }
+/* ---- reviews: three in large letters, a flower between them. The others have a page of their own ---- */
+.three { max-width: 660px; margin: var(--s2) auto 0; } h1 + .first + .three blockquote { font-size: 1.3125rem; }
+.three blockquote { font-size: clamp(1.4375rem, 2.6vw, 1.875rem); line-height: 1.4; text-wrap: balance; }
+.review figcaption { margin-top: 12px; color: var(--goldtext); }
+.three .review + .review { margin-top: calc(var(--s1) * 1.4); background: linear-gradient(90deg, transparent, #E9C979) calc(50% - 68px) 13px / 88px 1px no-repeat, linear-gradient(270deg, transparent, #E9C979) calc(50% + 68px) 13px / 88px 1px no-repeat; }
+.three .review + .review::before { content: ""; display: block; width: 27px; height: 27px; margin: 0 auto calc(var(--s1) * 1.4); background: url("art/tiny.webp") var(--flower, -193.5px) var(--row, -120px) / 450px auto; }
+.more { display: block; width: fit-content; margin: var(--s2) auto 0; padding: 8px 0; text-underline-offset: .3em; }
+.review .r-title { margin-bottom: 4px; }
+.review .r-english, .review .reply { margin-top: 16px; } .r-label { color: var(--goldtext); }
 .review [lang="ar"] { font-family: "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", serif; }
 summary::-webkit-details-marker { display: none; }
-/* site.js gives the height: the space opens, then the words are there; closing, the words go first */
-.js details { overflow: hidden; overflow: clip; transition: height .4s cubic-bezier(.4, 0, .2, 1); } .js details.more { transition-duration: .6s; } .js details.shut { transition-delay: .08s; }
-.js details > :not(summary) { transition: opacity .3s .16s; } .js details.shut > :not(summary) { opacity: 0; transition: opacity .16s; }
-
-/* ---- questions: the whole row opens ---- */
+/* ---- questions: the whole row opens. site.js gives the height: the space opens, then the words are there; closing, the words go first ---- */
+.js details { overflow: hidden; overflow: clip; transition: height .4s cubic-bezier(.3, 0, .1, 1); } .js details.shut { transition-delay: .08s; }
+.js details > :not(summary) { transition: opacity .3s .14s; } .js details.shut > :not(summary) { opacity: 0; transition: opacity .16s; }
 .questions { max-width: 720px; margin: var(--s2) auto 0; text-align: left; }
 .questions details { border-bottom: 1px solid rgba(233, 201, 121, .38); }
 .questions summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 18px 0; font-size: clamp(1.1875rem, 1.75vw, 1.375rem); line-height: 1.3; cursor: pointer; list-style: none; }
-.questions summary::after { content: ""; flex: none; width: 14px; height: 14px; background: linear-gradient(#E9C979, #E9C979) 50% / 100% 1.5px no-repeat, linear-gradient(#E9C979, #E9C979) 50% / 1.5px 100% no-repeat; transition: background-size .4s cubic-bezier(.4, 0, .2, 1); }
+.questions summary::after { content: ""; flex: none; width: 14px; height: 14px; background: linear-gradient(#E9C979, #E9C979) 50% / 100% 1.5px no-repeat, linear-gradient(#E9C979, #E9C979) 50% / 1.5px 100% no-repeat; transition: background-size .4s cubic-bezier(.3, 0, .1, 1); }
 .questions [open]:not(.shut) > summary::after { background-size: 100% 1.5px, 1.5px 0; }
 .questions details > p { padding: 0 38px 22px 0; }
-.questions > a { display: block; width: fit-content; margin: var(--s2) auto 0; }
 
 /* ---- the foot ---- */
 /* the page ends as it began, with flowers: they stand along the whole foot, high at the sides and low in the middle, and they grow when you
@@ -274,7 +269,7 @@ footer .garden > *, .lost .garden > * { width: 56vw; }
 .foot-ayah { margin-top: calc(var(--s3) + var(--s2)); }
 .foot-ayah .ar { font-size: clamp(2rem, 4.8vw, 3.5rem); line-height: 1.9; text-wrap: balance; }
 .foot-ayah .en { font-size: clamp(1.125rem, 1.6vw, 1.375rem); line-height: 1.45; max-width: 27em; margin: 8px auto 0; text-wrap: balance; }
-.ref { color: #E9C979; } .foot-ayah .ref { margin-top: var(--s1); }
+.ref { color: var(--goldtext); } .foot-ayah .ref { margin-top: var(--s1); }
 footer nav { justify-content: center; margin: var(--s3) auto 0; gap: 0 28px; } footer nav > * { padding: 10px 0; }
 footer .note { margin-top: 20px; color: #C9C5BD; }
 footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
@@ -301,7 +296,6 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
   .hero { min-height: min(100svh - var(--bar, 0px), 62vw); }
   .hero .wrap { flex-direction: row; align-items: stretch; gap: clamp(32px, 5vw, 80px); max-width: calc(1240px + 2 * var(--side)); text-align: left; }
   .words { flex: 1 1 0; align-self: center; } .show { flex: 1.4 1 0; margin-top: var(--s1); } .hero .stores { justify-content: start; }
-  .prints { gap: 8px clamp(0px, 2vw - 8px, 16px); }
   .hero h1 { margin: 0; font-size: clamp(2.125rem, min(4.4vw, 11svh), 4.1rem); }
   .hero .garden > * { width: min(13vw, 28svh); }
 }
@@ -311,11 +305,10 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
   .big figure > :first-child { align-self: end; }
   .big h2 { font-size: clamp(1.75rem, 2.7vw, 2.5rem); }
   #salah > .duet { grid-template-rows: 1fr auto auto 1fr; } #salah > .duet { justify-items: start; } #salah > .duet > :first-child { grid-row: 2; } .duet .widgets { grid-row: 3; } #salah .phone { grid-area: 1 / 2 / -1; }
-  .three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(32px, 5vw, 72px); }
 }
 @media (min-width: 561px) {
   .duet { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(32px, 7vw, 104px); max-width: calc(920px + 2 * var(--side)); text-align: left; }
-  .duet .phone { width: min(clamp(220px, 35vw, 330px), var(--phone)); }
+  .duet .phone { width: min(clamp(220px, 35vw, 330px), var(--phone)); } .turned { grid-template-columns: auto minmax(0, 1fr); }
 }
 @media (min-width: 561px) and (max-width: 799px) {
   #salah > .duet > :first-child { grid-column: 1 / -1; text-align: center; } #salah .phone { width: min(clamp(180px, 31vw, 260px), var(--phone)); }
@@ -324,12 +317,15 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
 @media (max-width: 560px) {
   .stores { gap: 10px; } .stores img { height: clamp(42px, 11.8vw, 46px); }
   footer .garden > *, .lost .garden > * { width: 66vw; } footer.leaf { padding-bottom: 46vw; }
-  .hero .garden > * { width: 22vw; } .hero .first { font-size: clamp(1rem, 4.5vw, 1.1875rem); }
-  .prints { gap: 0; } .prints button { height: 44px; padding: 0 2px; border-width: 0 17px; font-size: 1.0625rem; } .prints button::before { inset: 0 -17px; border-width: 0 17px; border-image-width: 0 17px; }
+  .hero .first { font-size: clamp(1rem, 4.5vw, 1.1875rem); }
+  .prints button { height: 44px; padding: 0 2px; border-width: 0 17px; font-size: 1.0625rem; } .prints button::before { inset: 0 -17px; border-width: 0 17px; border-image-width: 0 17px; }
   .film.wide { width: min(100%, 300px, var(--phone)); aspect-ratio: 720 / 1560; }
   .screen { border-width: 6px; --r: 18px; --v: 18px; } .screen img { --r: 12px; --v: 12px; }
   .phone { padding: 5px; } #again > span { inset: 5px; }
-  .turner { gap: 14px; } .turner .cartouche { min-width: 0; padding: 0 clamp(2px, 3vw, 14px); } .day { width: 64px; height: 64px; }
+  .one { border-width: 15px; border-image-width: 60px; padding: 26px 8px 8px; } .rosette { top: -7.5px; width: 42px; height: 42px; margin: -21px; font-size: 1.0625rem; }
+  .turner { flex-wrap: wrap; justify-content: center; } .turner .ref { order: -1; width: 100%; } .turner .cartouche { min-width: 116px; }
+  .thirty { left: calc(5px + (100% - 10px) * .10455); top: calc(5px + (100% - 10px) * .46374); width: calc((100% - 10px) * .79091); height: calc((100% - 10px) * .30335); }
+  .turned > .phone { order: 0; }
   .nights img { left: 3.6%; }
 }
 @media (max-width: 350px) { .front .top nav { display: none; } }

@@ -3,8 +3,8 @@
    The flowers sway. A picture moves a few pixels with the scroll, and leans a little under
    the mouse. The gold in it shines a little nearer the mouse, or with the tilt of a phone.
    Then a few parts have one movement that shows what the app does: the opening pages are
-   painted, the ayah that plays is marked, the thirty pieces are filled, the folding phone
-   opens. Words never move, and nothing enters on scroll. Whatever a click changes takes
+   painted, the ayah that plays is marked, the pieces of the Ramadan picture are painted, the
+   folding phone opens. Words never move, and nothing enters on scroll. Whatever a click changes takes
    0.25, 0.4 or 0.6 seconds, and the old goes before the new comes.
 
    With Reduce Motion, or after "Stop animations" at the foot of the page, everything is
@@ -75,7 +75,7 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { last = performance.now(); running = false; go(); } });
   window.addEventListener("resize", later); window.addEventListener("load", later); calm.addEventListener("change", later);
 
-  // ---- the opening pages, painted as in the app: Madina and Indopak stem by stem, Classic poured. The words are there all along ----
+  // ---- the opening pages, painted stem by stem as in the app. The words are there all along ----
   var bare = $(".bare"), PAINT = 2.2, turn = 0;
   function onPhone() { return window.matchMedia("(max-width: 560px)").matches; }
   function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
@@ -83,58 +83,80 @@
   function pages() { return all("img[data-paint]").filter(function (i) { return i.offsetWidth; }); }
   // the first time: as soon as the garden can paint
   function first() { if (!bare) return; if (still() || !painted) { bare.hidden = true; return; } var me = turn; draw(pages()).then(function () { if (me === turn) bare.hidden = true; }); }
+  // Another print: the left page turns over to the right, as in every mushaf, and the new pages are on its back and under it.
+  // The page is drawn on a canvas as narrow slices of one curve. Its edge goes first and its fold last, so it bends like paper.
   (function () {
-    var el = $("#book[data-prints]"); if (!el) return; var prints = el.dataset.prints.split(" "), names = all(".prints button");
-    function src(p, k, more) { return "assets/shots/51-" + p + k + (more || "") + ".webp"; }
-    function have(u) { var i = new Image(); i.src = u; return i.decode().catch(function () {}); }
-    function gold(p) { if (painted) all("img[data-paint]", el).forEach(function (i) { Garden.light(i, p && "assets/mat/" + i.dataset.paint + ".webp"); }); }
-    function clean() { all(".pour", el).forEach(function (v) { v.remove(); }); }
-    function pick(p) {
-      var me = ++turn, two = [1, 2], bares = two.map(function (k) { return src(p, k, "-bare"); }); names.forEach(function (b, k) { b.setAttribute("aria-pressed", String(prints[k] === p)); });
-      Promise.all(bares.concat(two.map(function (k) { return src(p, k); })).map(have)).then(function () {
-        if (me !== turn) return; document.body.dataset.print = p; el.classList.add("out");      // the old pages go first
-        return wait(still() ? 0 : 200).then(function () {
-          if (me !== turn) return; clean();
-          all("img[data-paint]", el).forEach(function (i) { var k = i.classList.contains("recto") ? 1 : 2; i.dataset.paint = "51-" + p + k; i.src = src(p, k); }); gold(null);
-          bare.hidden = still() || (p !== "c" && !painted); bare.style.backgroundImage = "url(" + src(p, 2, "-bare") + "),url(" + src(p, 1, "-bare") + ")"; el.classList.remove("out"); if (bare.hidden) { gold(p); return; }
-          return wait(260).then(function () { if (me !== turn) return; return p === "c" ? pour(two) : draw(pages()); }).then(function () { if (me === turn) { bare.hidden = true; clean(); gold(p); } });
-        });
-      });
+    var el = $("#book[data-prints]"); if (!el) return; var prints = el.dataset.prints.split(" "), names = all(".prints button"), left = $(".verso", el), right = $(".recto", el), shown = prints[0], want = shown, busy = false;
+    function src(p, k) { return "assets/shots/51-" + p + k + ".webp"; }
+    function put(i, p, k) { i.dataset.paint = "51-" + p + k; i.src = src(p, k); return i.decode().catch(function () {}); }
+    function have(u) { var i = new Image(); i.src = u; return i.decode().then(function () { return i; }, function () { return null; }); }
+    function gold(p) { if (painted) [[right, 1], [left, 2]].forEach(function (q) { Garden.light(q[0], p && "assets/mat/51-" + p + q[1] + ".webp"); }); }
+    function shownNow() { return new Promise(function (ok) { requestAnimationFrame(function () { requestAnimationFrame(ok); }); }); }
+    function painting() { return new Promise(function (ok) { (function look(n) { if (n && bare && bare.offsetWidth) setTimeout(look, 50, n - 1); else ok(); })(60); }); }
+    function sheet(front, back) {
+      var d = Math.min(window.devicePixelRatio || 1, 2), w = el.offsetWidth / 2, h = el.offsetHeight, m = Math.round(h * .08), N = 56, FAR = w * 10, c = document.createElement("canvas"), x = c.getContext("2d");
+      c.className = "leafing"; c.setAttribute("aria-hidden", "true"); c.width = (2 * w + 2 * m) * d; c.height = (h + 2 * m) * d; c.style.cssText = "left:" + -m + "px;top:" + -m + "px;width:" + (2 * w + 2 * m) + "px;height:" + (h + 2 * m) + "px";
+      // each side at the size it is seen, with the round corners of its outer edge and the gold as it shines now
+      function side(img, right, over) {
+        var q = document.createElement("canvas"), y = q.getContext("2d"), r = 16, a = right ? 0 : w, b = right ? w : 0, s = right ? -1 : 1; q.width = Math.round(w * d); q.height = Math.round(h * d); y.scale(d, d); y.imageSmoothingQuality = "high";
+        y.beginPath(); y.moveTo(a, 0); y.lineTo(b + s * r, 0); y.quadraticCurveTo(b, 0, b, r); y.lineTo(b, h - r); y.quadraticCurveTo(b, h, b + s * r, h); y.lineTo(a, h); y.clip(); y.drawImage(img, 0, 0, w, h); if (over && over.width) y.drawImage(over, 0, 0, w, h);
+        var f = y.createLinearGradient(a, 0, a + (b - a) * .12, 0); f.addColorStop(0, "rgba(60,40,10,.26)"); f.addColorStop(.1, "rgba(60,40,10,.16)"); f.addColorStop(1, "rgba(60,40,10,0)"); y.fillStyle = f; y.fillRect(0, 0, w, h); return q;
+      }
+      var A = side(front, false, left.nextElementSibling && left.nextElementSibling.className === "glint" ? left.nextElementSibling : null), B = side(back, true);
+      return { el: c, bend: function (t) {
+        var step = w / N, X = 0, Z = 0, at = [[0, 0, 0]], k; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, 2 * w + 2 * m, h + 2 * m); x.translate(m + w, m + h * .45);
+        for (k = 0; k < N; k++) { var u = clamp(t * 1.3 - .3 * Math.pow(1 - (k + .5) / N, 1.4), 0, 1), a = Math.PI * u * u * (3 - 2 * u); X -= Math.cos(a) * step; Z += Math.sin(a) * step; at.push([X, Math.max(0, Z), a]); }
+        // the shadow on the page it is over
+        var out = at[N][0] * FAR / (FAR - at[N][1]), up = at[N][1] / w; if (up > .02) { var way = out < 0 ? -1 : 1, end = way * Math.min(w, Math.abs(out) + w * .5 * up), g = x.createLinearGradient(0, 0, end, 0); g.addColorStop(0, "rgba(42,28,8," + .34 * Math.min(1, up * 1.6) + ")"); g.addColorStop(1, "rgba(42,28,8,0)"); x.fillStyle = g; x.fillRect(Math.min(0, end), -h * .45, Math.abs(end), h); }
+        // every slice ends on a whole pixel, so that no seam shows
+        for (k = 0; k < N; k++) {
+          var f0 = FAR / (FAR - at[k][1]), f1 = FAR / (FAR - at[k + 1][1]), x0 = at[k][0] * f0, x1 = at[k + 1][0] * f1, f = (f0 + f1) / 2, r0 = Math.round((x0 + w + m) * d) / d - w - m, r1 = Math.round((x1 + w + m) * d) / d - w - m; if (r0 === r1) continue;
+          var seen = x1 < x0, S = seen ? A : B, sw = S.width / N, a = clamp(k + (r0 - x0) / (x1 - x0), 0, N), b = clamp(k + (r1 - x0) / (x1 - x0), 0, N), at0 = [Math.min(r0, r1), -h * .45 * f, Math.abs(r1 - r0), h * f], dim = Math.sin(at[k + 1][2]) * (seen ? .34 : .2); if (b <= a) continue;
+          x.drawImage(S, seen ? S.width - b * sw : a * sw, 0, (b - a) * sw, S.height, at0[0], at0[1], at0[2], at0[3]);
+          if (dim > .01) { x.globalCompositeOperation = "source-atop"; x.fillStyle = "rgba(42,28,8," + dim.toFixed(3) + ")"; x.fillRect(at0[0], at0[1], at0[2], at0[3]); x.globalCompositeOperation = "source-over"; }
+        }
+      } };
     }
-    function pour(two) {
-      return Promise.all(two.map(function (k) { return new Promise(function (ok) {
-        var v = document.createElement("video"), i = $(k === 1 ? ".recto" : ".verso", el); v.muted = v.playsInline = true; v.className = "pour"; v.setAttribute("aria-hidden", "true"); v.src = src("c", k).replace(".webp", "-pour.mp4");
-        v.style.cssText = "left:" + (i.offsetLeft + i.offsetWidth * .02963) + "px;top:" + i.offsetHeight * .054 + "px;width:" + i.offsetWidth * .94074 + "px;height:" + i.offsetHeight * .8925 + "px";
-        v.addEventListener("ended", ok); v.addEventListener("error", ok); setTimeout(ok, 6000); el.append(v); var q = v.play(); if (q) q.catch(ok);
-      }); }));
+    function next() {
+      if (busy || want === shown) return; busy = true; var from = shown, p = shown = want; turn++;
+      Promise.all([painting(), have(src(from, 2)), have(src(p, 1)), have(src(p, 2))]).then(function (got) {
+        if (still() || !got[1] || !got[2]) { el.classList.add("out", "turning"); document.body.dataset.print = p; return wait(calm.matches ? 0 : 300).then(function () { return Promise.all([put(right, p, 1), put(left, p, 2)]); }).then(function () { el.classList.remove("out"); }); }
+        var leaf = sheet(got[1], got[2]); leaf.bend(0); el.append(leaf.el);
+        return shownNow().then(function () { el.classList.add("turning"); gold(null); return put(left, p, 2); }).then(shownNow).then(function () {
+          document.body.dataset.print = p; return new Promise(function (ok) { var t0 = 0; requestAnimationFrame(function step(now) { t0 = t0 || now; var t = Math.min(1, (now - t0) / 750); leaf.bend(t); if (t < 1) requestAnimationFrame(step); else ok(); }); });
+        }).then(function () { return put(right, p, 1); }).then(shownNow).then(function () { leaf.el.remove(); });
+      }).then(function () { gold(p); el.classList.remove("turning"); busy = false; next(); });
     }
-    names.forEach(function (b, k) { b.addEventListener("click", function () { pick(prints[k]); }); });
+    names.forEach(function (b, k) {
+      b.addEventListener("click", function () { want = prints[k]; names.forEach(function (c) { c.setAttribute("aria-pressed", String(c === b)); }); next(); });
+      ["pointerenter", "pointerdown", "focus"].forEach(function (n) { b.addEventListener(n, function () { have(src(prints[k], 1)); have(src(prints[k], 2)); }); });
+    });
   })();
 
   // ---- the ayah that repeats: each three times, then together, as the app plays them ----
   (function () {
     var el = $("#again"); if (!el) return;
-    // where ayat 1 to 5 of Al-Mulk stand on this screen of 1080 by 2400
-    var AYAT = [[[238, 465, 1012, 594]], [[58, 465, 238, 594], [54, 594, 1012, 723]], [[58, 723, 1012, 852], [361, 852, 1012, 981]], [[58, 852, 361, 981], [367, 981, 1012, 1110]], [[58, 981, 367, 1110], [58, 1110, 1012, 1239], [828, 1239, 1012, 1368]]];
-    var PLAN = [[0], [1], [0, 1], [2], [0, 1, 2]], TIMES = 3, plan = 0, play = 0, part = 0, since = 0, page = el.appendChild(document.createElement("span")), marks = AYAT.map(function (r) { return r.map(function (q) { var i = document.createElement("i"); i.style.cssText = "left:" + q[0] / 10.8 + "%;top:" + q[1] / 24 + "%;width:" + (q[2] - q[0]) / 10.8 + "%;height:" + (q[3] - q[1]) / 24 + "%"; page.append(i); return i; }); });
+    // where ayat 1 to 5 of Al-Mulk stand on this screen of 1320 by 2868
+    var AYAT = [[[301, 559, 1246, 711]], [[73, 559, 301, 711], [73, 711, 1246, 864]], [[73, 864, 1246, 1017], [463, 1017, 1246, 1169]], [[73, 1017, 463, 1169], [463, 1169, 1246, 1322]], [[73, 1169, 463, 1322], [73, 1322, 1246, 1475], [1024, 1475, 1246, 1627]]];
+    var PLAN = [[0], [1], [0, 1], [2], [0, 1, 2]], TIMES = 3, plan = 0, play = 0, part = 0, since = 0, page = el.appendChild(document.createElement("span")), marks = AYAT.map(function (r) { return r.map(function (q) { var i = document.createElement("i"); i.style.cssText = "left:" + q[0] / 13.2 + "%;top:" + q[1] / 28.68 + "%;width:" + (q[2] - q[0]) / 13.2 + "%;height:" + (q[3] - q[1]) / 28.68 + "%"; page.append(i); return i; }); });
     function paint() { var set = PLAN[plan], on = set[part]; marks.forEach(function (m, k) { m.forEach(function (i) { i.classList.toggle("on", k === on); }); }); }
     paint();
-    el.addEventListener("click", function (e) { var r = page.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 1080, y = (e.clientY - r.top) / r.height * 2400; AYAT.forEach(function (a, k) { if (a.some(function (q) { return x > q[0] && x < q[2] && y > q[1] && y < q[3]; })) { PLAN = [[k]].concat(k ? [Array.from({ length: k + 1 }, function (_, j) { return j; })] : [[1], [0, 1]]); plan = play = part = 0; since = T; paint(); } }); });
+    el.addEventListener("click", function (e) { var r = page.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 1320, y = (e.clientY - r.top) / r.height * 2868; AYAT.forEach(function (a, k) { if (a.some(function (q) { return x > q[0] && x < q[2] && y > q[1] && y < q[3]; })) { PLAN = [[k]].concat(k ? [Array.from({ length: k + 1 }, function (_, j) { return j; })] : [[1], [0, 1]]); plan = play = part = 0; since = T; paint(); } }); });
     hooks.push(function (t, y, rest) { if (rest || t - since < 1.35 || !el.offsetParent) return; since = t; if (++part >= PLAN[plan].length) { part = 0; if (++play >= TIMES) { play = 0; plan = (plan + 1) % PLAN.length; } } paint(); });
   })();
 
   // ---- one ayah at a time ----
   (function () {
-    var el = $("#one"); if (!el) return; var ayat = all(".ayah", el), ref = $("#one-ref"), day = $("#day"), at = 0, back = $("#one-back"), next = $("#one-next");
-    function go1(k) { k = clamp(k, 0, ayat.length); if (k === ayat.length) k = 0; at = k; ayat.forEach(function (a, j) { a.classList.toggle("on", j === k); a.setAttribute("aria-hidden", String(j !== k)); }); say(ref, "Al-Qadr 97:" + (k + 1) + ", Saheeh International"); day.style.setProperty("--open", k + 1); back.disabled = !k; say(next.firstElementChild, k === ayat.length - 1 ? "Again" : "Next"); }
+    var el = $("#one"); if (!el) return; var ayat = all(".ayah", el), ref = $("#one-ref"), number = $("#one-number"), at = 0, back = $("#one-back"), next = $("#one-next");
+    function go1(k) { k = clamp(k, 0, ayat.length); if (k === ayat.length) k = 0; at = k; ayat.forEach(function (a, j) { a.classList.toggle("on", j === k); a.setAttribute("aria-hidden", String(j !== k)); }); say(ref, "Al-Qadr 97:" + (k + 1) + ", Saheeh International"); say(number, String(k + 1)); back.disabled = !k; say(next.firstElementChild, k === ayat.length - 1 ? "Again" : "Next"); }
     back.addEventListener("click", function () { go1(at - 1); }); next.addEventListener("click", function () { go1(at + 1); }); go1(0);
   })();
 
-  // ---- Ramadan: thirty pieces, painted one after another once the picture is on the screen ----
+  // ---- Ramadan: the pieces of 17 days, painted one after another once the screen is there ----
   (function () {
-    var el = $("#thirty"); if (!el) return; var bits = [], done = 0, next = 0;
-    for (var k = 0; k < 30; k++) { var i = document.createElement("i"); i.style.backgroundPosition = k % 6 * 20 + "% " + Math.floor(k / 6) * 25 + "%"; i.style.setProperty("--ox", 20 + k * 37 % 60 + "%"); i.style.setProperty("--oy", 20 + k * 53 % 60 + "%"); el.append(i); bits.push(i); }
-    hooks.push(function (t, y, rest) { if (done === 30) return; if (rest) { for (; done < 30; done++) bits[done].classList.add("done"); return; } var r = el.getBoundingClientRect(); if (t > next && r.top < H * .72 && r.bottom > 0) { bits[done++].classList.add("done"); next = t + .13; } });
+    var el = $("#thirty"), DAYS = 17; if (!el) return; var bits = [], done = 0, next = 0;
+    for (var k = 0; k < DAYS; k++) { var i = document.createElement("i"); i.style.backgroundPosition = k % 6 * 20 + "% " + Math.floor(k / 6) * 25 + "%"; i.style.setProperty("--ox", 20 + k * 37 % 60 + "%"); i.style.setProperty("--oy", 20 + k * 53 % 60 + "%"); el.append(i); bits.push(i); }
+    hooks.push(function (t, y, rest) { if (done === DAYS) return; if (rest) { for (; done < DAYS; done++) bits[done].classList.add("done"); return; } var r = el.getBoundingClientRect(); if (t > next && r.top < H * .8 && r.bottom > 0) { bits[done++].classList.add("done"); next = t + .16; } });
   })();
 
   // ---- the folding phone opens once, in 1.4 seconds, when most of it is on the screen ----
@@ -153,16 +175,19 @@
   });
 
   // ---- the menu: another place on the page comes like another page, or ten screens would fly past ----
+  // The words that go have names of their own (styles.css), so that they are gone before the new ones are there.
+  function going(on) { root.classList.toggle("going", on); }
+  window.addEventListener("pageswap", function (e) { if (e.viewTransition) going(true); }); window.addEventListener("pagehide", function () { going(false); });
   document.addEventListener("click", function (e) {
     var a = e.target.closest('a[href^="#"]'), to = a && document.getElementById(a.hash.slice(1)); if (!to || e.metaKey || e.ctrlKey || e.shiftKey || still() || !document.startViewTransition) return;
-    e.preventDefault(); document.startViewTransition(function () { location.hash = a.hash; to.scrollIntoView(); });
+    e.preventDefault(); going(true); document.startViewTransition(function () { going(false); location.hash = a.hash; to.scrollIntoView(); });
   });
 
-  // ---- a question, or the other reviews: the space opens and the words come into it. Closing, the words go first ----
+  // ---- a question: the space opens and the words come into it. Closing, the words go first ----
   all("details").forEach(function (d) {
-    var top = $("summary", d), open = d.open, name = d.dataset.less && top.firstElementChild, more = name && name.textContent; d.classList.toggle("shut", !open);
+    var top = $("summary", d), open = d.open; d.classList.toggle("shut", !open);
     top.addEventListener("click", function (e) {
-      e.preventDefault(); open = !open; if (name) say(name, open ? d.dataset.less : more);
+      e.preventDefault(); open = !open;
       if (still()) { d.open = open; d.classList.toggle("shut", !open); d.style.height = ""; return; }
       var from = d.getBoundingClientRect().height, to; d.open = true; d.style.height = "auto"; to = open ? d.getBoundingClientRect().height : top.offsetHeight + d.offsetHeight - d.clientHeight;
       d.style.height = from + "px"; d.offsetHeight; d.classList.toggle("shut", !open); d.style.height = to + "px"; until = performance.now() + 900; go();

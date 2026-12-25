@@ -1,7 +1,7 @@
 # How quranpages.org looks
 
 The site is the app's own garden (its look from version 5.1). One ground runs under the whole site, one woven vine goes
-all the way round it, and pages of paper with round corners lie on it. The app's real screens are the pictures.
+all the way round it, and the app's real screens lie on it. There are no boxes round the sections.
 
 The owner went through the site fault by fault on 24 December 2026. The rules below come from that day. The shortest
 form of them: fewer colours, fewer words, the same gaps everywhere, and nothing that moves without a reason.
@@ -14,16 +14,17 @@ form of them: fewer colours, fewer words, the same gaps everywhere, and nothing 
 garden of the print that lies open at the top. Another print changes the ground of the whole site
 (`body[data-print]`). No second ground colour further down, and no fade from one colour into another.
 
-| Name | Day | Night | Its page by night |
-|---|---|---|---|
-| blue, the Madina garden | `#1F3479` | `#172858` | `#0F1530` |
-| marble, the Classic garden | `#0E3B43` | `#0A2C33` | `#061D22` |
-| green, the Indopak garden | `#1F5140` | `#163D30` | `#0C241B` |
+| Name | Day | Night |
+|---|---|---|
+| blue, the Madina garden | `#1F3479` | `#172858` |
+| marble, the Classic garden | `#0E3B43` | `#0A2C33` |
+| green, the Indopak garden | `#1F5140` | `#163D30` |
 
-**Pages** are paper, `#FFFAEE`, by day. Every second section is a page, so words are on the ground and on paper by turns.
-One page is saffron (`#C98A1B`, `#C08316` by night): Ramadan. No other coloured page.
+**No boxes.** A flat box with round corners round a section was ugly on 24 December, dark on dark, and it cut the flowers off.
+Everything on the front page and on the reviews page lies on the ground. Only the long reading pages (support, privacy, terms)
+are on paper, `#FFFAEE`, and only by day.
 
-Cream `#FBF5E6`, ink `#22271F`, soft ink `#5A5B4E`. Gold for words on paper: `#86621F` by day, `#E9C979` by night. Painted
+Cream `#FBF5E6`, ink `#22271F`, soft ink `#5A5B4E`. Gold for words: `#86621F` on paper, `#E9C979` on the ground. Painted
 gold is always a leaf with grain in it (`assets/art/leaf.webp`), never a smooth gradient.
 
 `html` has the ground's colour as well. Safari does not mix the grain with the colour on the root, and shows grey without it.
@@ -45,7 +46,7 @@ Three gaps, and no others between things on the front page:
 |---|---|
 | `--s1` | a heading to its first words |
 | `--s2` | words to their picture, and one thing to the next |
-| `--s3` | the edge of a section to what is in it |
+| `--s3` | one section to the next |
 
 They are measured from the letters, not from the line box (`text-box: trim-both cap alphabetic`), so they look as they are
 written. A gap that needs a number of its own means the layout is wrong. Everything is centred. Two columns start at 561px.
@@ -53,8 +54,10 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
 
 **Everything is measured against the height of the window too, not only its width.**
 
-- **The first screen fits in the window**, from the name at the top to the three print names. The words keep their size and
-  the book takes the height that is left (`.stage` is a size container). In a wide window the words stand beside the book.
+- **The first screen fits in the window**, from the name at the top to the three print names. The book is the largest thing on
+  it. The line at the top is small enough to stand on one line from 480px up, there is one line of words under it, and the
+  book takes all the height that is left (`.stage` is a size container). In a wide window the words stand beside the book.
+  The three names have three equal places, so that the middle one is under the fold.
 - **No picture is taller than the window** with its heading over it: `--see` is that height, `--phone` the width of a phone in it.
 - Check 850×870, 590×1000, 1280×720, 1440×900, 768×1024, 390×700. On a phone of 320×568 the book ends a little under the edge.
 
@@ -64,7 +67,9 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
   and `--v` (down) on the thing and add it to the list in `styles.css`. Chrome draws a superellipse
   (`corner-shape: superellipse(1.38)` at 1.24 times the radius, within 0.2% of Apple's curve), Safari cuts Apple's own path
   (`clip-path: shape()`), and an old browser gets the plain round corner. The vine turns on the same curve.
-- **A page** has no border. Garden shows on both sides of it.
+- **The One ayah card** is the app's own card: its painted border and its rosette are cut out of the real screen
+  (`tools/export_assets.py card`) and laid round the card as a `border-image`, its two buttons are inside it.
+- **Reviews** are one column in the middle, in large letters, with a painted flower between two. No columns side by side.
 - **A phone** is the real screen in a thin dark rim. No glow, no shadow under it that has a colour.
 - **A button** is the app's cartouche: a gold line that comes to a point at each end (`.cartouche`). Never a pill, never a
   rounded box. The two store badges are Apple's and Google's own drawings, never redrawn or recoloured.
@@ -74,7 +79,8 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
 
 - **The vine** is the app's: two gold stems woven over and under, with the app's own tiny flowers and leaves. It is one
   plant: it starts in the middle of the top, goes down both sides, and closes in the middle of the foot.
-- **Tall flowers** stand in two places, at the first screen and at the foot. The two sides are in balance and each is painted
+- **Tall flowers** stand in two places, at the first screen and at the foot. At the first screen their stems come in from the side
+  of the window, so none of them ends in the open. The two sides are in balance and each is painted
   by itself, so none is a copy.
 - **The page ends with a garden**, never with a line of small print at the edge. The flowers stand along the whole foot, high
   at the sides and low in the middle, and grow in 3.2 seconds when a third of them is on the screen. The words are above them.
@@ -89,7 +95,7 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
 3. **Nothing is tied to the scroll** except the vine, which grows ahead of you, and a picture that moves by at most 20 pixels
    more or less than the page. A thing that changes as you scroll is hard to look at.
 4. **One movement for a section at most**, and it shows what the app does: the chosen print is painted; the ayah that plays is
-   marked; the thirty pieces are painted one after another; the folding phone opens, once, in its own time. Day and night stand still,
+   marked; the pieces of the Ramadan picture are painted one after another; the folding phone opens, once, in its own time. Day and night stand still,
    side by side.
 5. **Hover** does one small thing. A picture leans by about one degree, a button or badge gets a little lighter, a link gets
    its line. Nothing grows, lifts, glows or opens.
@@ -99,10 +105,12 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
 8. With Reduce Motion, or after "Stop animations" at the foot, everything is there, whole, and nothing moves. Without
    JavaScript or WebGL the finished paintings are there instead.
 9. **Nothing that a click changes may change in one frame.** 0.25, 0.4 or 0.6 seconds, and the old goes before the new comes.
-   A question: the space opens, then the words are there; closing, the words go first. A print: its name, its frame, the page
-   and the ground. A word that becomes another word (`say` in `site.js`). A petal. A link to another page or to a far place
-   (`::view-transition`): the old page goes, the new one is there. "Stop animations" lets everything come to rest in 0.6
-   seconds. A new control is not finished until it has been looked at frame by frame.
+   And it must be beautiful, not only slow: no blank sheet, no two texts over each other. A print: the left page turns over to
+   the right like a real page, with the new pages on its back and under it, while the ground changes colour, and the frame of
+   the chosen name opens from its middle. A question: the space opens, then the words are there; closing, the words go first.
+   A word that becomes another word (`say` in `site.js`). A link to another page or to a far place (`::view-transition`): the
+   old words go, then the new ones come, and the ground and the vine stay. "Stop animations" lets everything come to rest in
+   0.6 seconds. A new control is not finished until it has been looked at frame by frame.
 10. It must be smooth: about 1ms of script a picture. A slow machine gets fewer points in the canvas, never fewer flowers.
 
 In `/try/` only the app's own movements belong.
@@ -112,7 +120,7 @@ In `/try/` only the app's own movements belong.
 Write for a grandmother who reads English as her second language. Say what the app does, in everyday words, and stop.
 Then take out what the picture already shows.
 
-- A heading, and one short sentence at most. Three reviews are open, the rest are one click away. The foot has the ayah, the
+- A heading, and one short sentence at most. Three reviews are on the front page, all of them are on `reviews.html`. The foot has the ayah, the
   links and the company's name; thanks are on the Support page and trademarks are in the Terms.
 - Things do not act like people or weather. Paper does not turn dark, gold does not catch the light, a phone does not
   go quiet, the app does not ask, know, wait or remember.

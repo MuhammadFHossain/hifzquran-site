@@ -65,8 +65,8 @@ window.Garden = (function () {
     "  q.x += k * big * (.62 * sin(time * .55 + a.y * 3.1 + seed) + .38 * sin(time * .97 + a.x * 4. + a.y * 7.3 + seed * 2.));\n" +
     "  q.y += h * big * .28 * cos(time * .7 + a.x * 5. + a.y * 5.1 + seed);\n" +
     "  q.y = rect.y + rect.w + (q.y - rect.y - rect.w) * rise; p = q; gl_Position = place(q); }";
-  var TALL_F = HEAD + GOLD + "in vec2 uv, p; out vec4 o; uniform sampler2D F, T; uniform float grown; uniform vec4 clip;\n" +
-    "void main(){ if (p.y < clip.x || p.y > clip.y) discard; vec4 c = texture(F, uv) * (1. - smoothstep(clip.z, clip.y, p.y) * clip.w); if (c.a < .004) discard;\n" +
+  var TALL_F = HEAD + GOLD + "in vec2 uv, p; out vec4 o; uniform sampler2D F, T; uniform float grown; uniform vec2 clip;\n" +
+    "void main(){ if (p.y < clip.x || p.y > clip.y) discard; vec4 c = texture(F, uv); if (c.a < .004) discard;\n" +
     "  float t = grown < 1. ? texture(T, uv).r : 0., show = grown < 1. ? smoothstep(t - .05, t, grown * 1.05) : 1.;\n" +
     "  vec3 u = c.rgb / c.a; float near = close(p, 260.); u *= 1. + .05 * near;\n" +
     // the wire stems are gold: a yellow brown that is neither petal nor leaf
@@ -177,9 +177,8 @@ window.Garden = (function () {
     tall = [];
     [].forEach.call(document.querySelectorAll(".garden img"), function (img, k) {
       var hold = img.parentNode.tagName === "PICTURE" ? img.parentNode : img, w = hold.offsetWidth, h = w * img.getAttribute("height") / img.getAttribute("width"), set = small && hold !== img && hold.querySelector("source"), src = set ? set.getAttribute("srcset") : img.getAttribute("src");
-      // where a page follows, the stems go on behind its round corners, and fade there
-      var leaf = img.closest(".leaf, .lost"), r = rectOf(leaf), page = leaf.nextElementSibling, turn = page && page.classList.contains("page") ? parseFloat(getComputedStyle(page).getPropertyValue("--turn")) : 0, foot = r[3] + turn * 1.5;
-      tall.push({ src: src, x: k % 2 ? W - w : 0, y: foot - h, w: w, h: h, dir: k % 2 ? -1 : 1, seed: k * 1.7, clip: [r[1], foot, foot - turn * .8 - 1, turn ? 1 : 0], name: hold.dataset.grow && src.replace(/-[lr](-s)?\.webp.*/, ""), grow: hold.dataset.grow });
+      var r = rectOf(img.closest(".leaf"));
+      tall.push({ src: src, x: k % 2 ? W - w : 0, y: r[3] - h, w: w, h: h, dir: k % 2 ? -1 : 1, seed: k * 1.7, clip: [r[1], r[3]], name: hold.dataset.grow && src.replace(/-[lr](-s)?\.webp.*/, ""), grow: hold.dataset.grow });
     });
     var i = wide / 2, r = Math.min(W * .16, small ? 54 : 100); vine = root.dataset.vine === "off" ? null : plant(new Path(i, i, W - i, docH - i, r), z, !vine ? 0 : vine.tip >= vine.end ? 1e6 : vine.tip);
     glints.forEach(function (g) { fit(g); });

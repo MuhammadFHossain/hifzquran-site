@@ -69,8 +69,7 @@
 
 <main>
 
-<!-- The ground is one colour from top to foot, and pages of paper lie in it (.page). What stands on the
-     ground itself is a .leaf. What moves is written down in DESIGN.md. -->
+<!-- The ground is one colour from top to foot, and the pictures lie on it. What moves is written down in DESIGN.md. -->
 
 <section class="leaf hero" id="top">
   <div class="garden" aria-hidden="true">
@@ -88,12 +87,11 @@
   <div class="wrap">
    <div class="words">
     <h1>Read the Quran every day</h1>
-    <p class="first">On the same pages as the printed book.</p>
+    <p class="first">On the same pages as the printed book. <span>Free forever, no ads, no account.</span></p>
     <div class="stores">
       <a class="ios-only" href="https://apps.apple.com/us/app/quran-pages-read-repeat/id6792413377"><img src="assets/img/app-store-black.svg" width="162" height="54" alt="Download on the App Store"></a>
       <a href="https://play.google.com/store/apps/details?id=com.hifzquran.app"><img src="assets/img/google-play.png" width="564" height="168" alt="Get it on Google Play"></a>
     </div>
-    <p class="note">Free forever, no ads, no account.</p>
    </div>
    <div class="show">
     <div class="stage"><div class="book tilt" data-depth="0">
@@ -107,7 +105,7 @@
 </section>
 
 <!-- THE FILM: silent. It plays while it is on the screen, and its own buttons stop it -->
-<section class="page" id="film">
+<section class="leaf" id="film">
   <div class="wrap">
     <h2>See the app in 35 seconds</h2>
     <video class="film" controls muted playsinline preload="none" data-poster="assets/shots/film.webp" width="864" height="1080" aria-label="A silent film of the app, 35 seconds long: the pages, the Repeat sheet, prayer times and duas"><source src="assets/shots/film.mp4" type="video/mp4"></video>
@@ -130,7 +128,7 @@
   </div>
 </section>
 
-<section class="page" id="meaning">
+<section class="leaf" id="meaning">
   <div class="wrap">
     <h2>Read the meaning</h2>
     <p class="first">24 translations in 17 languages, and a short tafsir for every ayah.</p>
@@ -139,26 +137,28 @@
 </section>
 
 <!-- ONE AYAH: Al-Qadr, from the app's own text (ayahs.json) and Saheeh International (tr_en-saheeh.json).
-     tools/check_site.py checks every letter. The flower is the app's: it opens one petal for each ayah. -->
+     tools/check_site.py checks every letter. The card is the app's: its painted border, its rosette with the number, its two buttons. -->
 <section class="leaf" id="one-ayah">
   <div class="wrap">
     <h2>One ayah at a time</h2>
     <p class="first">Choose how much to read each day, from one ayah to a whole juz.</p>
     <div class="one" id="one">
-      <div class="ayah on" data-ayah="97:1"><p class="ar" lang="ar" dir="rtl">إِنَّآ أَنزَلۡنَٰهُ فِي لَيۡلَةِ ٱلۡقَدۡرِ</p><p class="en">Indeed, We sent it [i.e., the Qur’ān] down during the Night of Decree.</p></div>
-      <div class="ayah" data-ayah="97:2"><p class="ar" lang="ar" dir="rtl">وَمَآ أَدۡرَىٰكَ مَا لَيۡلَةُ ٱلۡقَدۡرِ</p><p class="en">And what can make you know what is the Night of Decree?</p></div>
-      <div class="ayah" data-ayah="97:3"><p class="ar" lang="ar" dir="rtl">لَيۡلَةُ ٱلۡقَدۡرِ خَيۡرٞ مِّنۡ أَلۡفِ شَهۡرٖ</p><p class="en">The Night of Decree is better than a thousand months.</p></div>
-      <div class="ayah" data-ayah="97:4"><p class="ar" lang="ar" dir="rtl">تَنَزَّلُ ٱلۡمَلَٰٓئِكَةُ وَٱلرُّوحُ فِيهَا بِإِذۡنِ رَبِّهِم مِّن كُلِّ أَمۡرٖ</p><p class="en">The angels and the Spirit [i.e., Gabriel] descend therein by permission of their Lord for every matter.</p></div>
-      <div class="ayah" data-ayah="97:5"><p class="ar" lang="ar" dir="rtl">سَلَٰمٌ هِيَ حَتَّىٰ مَطۡلَعِ ٱلۡفَجۡرِ</p><p class="en">Peace it is until the emergence of dawn.</p></div>
+      <span class="rosette" aria-hidden="true"><span class="says" id="one-number">1</span></span>
+      <div class="ayat">
+        <div class="ayah on" data-ayah="97:1"><p class="ar" lang="ar" dir="rtl">إِنَّآ أَنزَلۡنَٰهُ فِي لَيۡلَةِ ٱلۡقَدۡرِ</p><p class="en">Indeed, We sent it [i.e., the Qur’ān] down during the Night of Decree.</p></div>
+        <div class="ayah" data-ayah="97:2"><p class="ar" lang="ar" dir="rtl">وَمَآ أَدۡرَىٰكَ مَا لَيۡلَةُ ٱلۡقَدۡرِ</p><p class="en">And what can make you know what is the Night of Decree?</p></div>
+        <div class="ayah" data-ayah="97:3"><p class="ar" lang="ar" dir="rtl">لَيۡلَةُ ٱلۡقَدۡرِ خَيۡرٞ مِّنۡ أَلۡفِ شَهۡرٖ</p><p class="en">The Night of Decree is better than a thousand months.</p></div>
+        <div class="ayah" data-ayah="97:4"><p class="ar" lang="ar" dir="rtl">تَنَزَّلُ ٱلۡمَلَٰٓئِكَةُ وَٱلرُّوحُ فِيهَا بِإِذۡنِ رَبِّهِم مِّن كُلِّ أَمۡرٖ</p><p class="en">The angels and the Spirit [i.e., Gabriel] descend therein by permission of their Lord for every matter.</p></div>
+        <div class="ayah" data-ayah="97:5"><p class="ar" lang="ar" dir="rtl">سَلَٰمٌ هِيَ حَتَّىٰ مَطۡلَعِ ٱلۡفَجۡرِ</p><p class="en">Peace it is until the emergence of dawn.</p></div>
+      </div>
+      <div class="turner"><button type="button" class="cartouche" id="one-back">Back</button><p class="ref" id="one-ref" aria-live="polite">Al-Qadr 97:1, Saheeh International</p><button type="button" class="cartouche blue" id="one-next"><span class="says">Next</span></button></div>
     </div>
-    <p class="ref" id="one-ref" aria-live="polite">Al-Qadr 97:1, Saheeh International</p>
-    <div class="turner"><button type="button" class="cartouche" id="one-back">Back</button><span class="day" id="day" aria-hidden="true"></span><button type="button" class="cartouche" id="one-next"><span class="says">Next</span></button></div>
   </div>
 </section>
 
 
 <!-- SALAH: the page, and the widgets cut whole out of a real Home Screen -->
-<section class="page" id="salah">
+<section class="leaf" id="salah">
   <div class="wrap duet">
     <div>
       <h2>Prayer times for your city</h2>
@@ -185,7 +185,7 @@
 </section>
 
 <!-- BIG SCREENS -->
-<section class="page" id="pen">
+<section class="leaf" id="pen">
   <div class="wrap big">
     <figure>
       <div class="duo tilt"><img data-mat="duo-spread" src="assets/shots/duo-spread.webp" width="1920" height="1351" alt="An open iPhone Duo with the first two Indopak pages side by side: Al-Fatihah on the right and Al-Baqarah on the left" loading="lazy" decoding="async"></div>
@@ -198,7 +198,7 @@
   </div>
 </section>
 
-<section class="page dark" id="night">
+<section class="leaf" id="night">
   <div class="wrap">
     <h2>Easy on your eyes at night</h2>
     <picture class="nights">
@@ -208,8 +208,8 @@
   </div>
 </section>
 
-<!-- REVIEWS: word for word. A review in another language has an English line under it. -->
-<section class="page" id="reviews">
+<!-- REVIEWS: word for word. All of them are on reviews.html -->
+<section class="leaf" id="reviews">
   <div class="wrap">
     <h2>Reviews</h2>
     <div class="three">
@@ -225,98 +225,14 @@
         </blockquote>
         <figcaption>ImmortalChef <span>· Canada, October 2026</span></figcaption>
       </figure>
-      <figure class="review">
+      <figure class="review" style="--flower: -162px">
         <blockquote>
           <p>Alhamdulillah. The app has everything I was looking for reciting the Qur'an. In addition the aesthetics are very pleasant. May Allah reward your endeavour.</p>
         </blockquote>
         <figcaption>Kazi Mohammad Zakaria <span>· Google Play, November 2026</span></figcaption>
       </figure>
     </div>
-    <details class="more" data-less="Show less">
-      <summary><span class="says">Read 10 more</span></summary>
-      <div class="letters">
-      <figure class="review">
-        <blockquote>
-          <p class="r-title">Amazing App</p>
-          <p>Undoubtedly one of the best Quran apps. The experience on duo is one of the finest. The animations, the clarity, the scripture, etc  everything is perfect. May God bless you</p>
-        </blockquote>
-        <figcaption>hammadkhan97 <span>· Malaysia, November 2026</span></figcaption>
-      </figure>
-      <figure class="review">
-        <blockquote>
-          <p class="r-title">Helpful</p>
-          <p>It’s super helpful for me and it’s also really easy and clear.<br>⭐️⭐️⭐️⭐️⭐️☪️💖</p>
-        </blockquote>
-        <figcaption>Al Quran Memorizer💖 <span>· United States, November 2026</span></figcaption>
-      </figure>
-      <figure class="review">
-        <blockquote>
-          <p class="r-title">Best Quran App</p>
-          <p>The best well thought out Quran app I ever used. I have used multiple different ones over the last few years but this one is clean, and the UI is very nice. May Allah bless the maker of this app</p>
-        </blockquote>
-        <figcaption>runnerboy67 <span>· Canada, October 2026</span></figcaption>
-      </figure>
-      <figure class="review">
-        <blockquote lang="ar" dir="rtl">
-          <p class="r-title">تطبيق رائع جدا</p>
-          <p>تطبيق مرة حلو يخليك تحفظ جد وشكر خاص للمطور🫡</p>
-        </blockquote>
-        <div class="r-english">
-          <p class="r-label">In English</p>
-          <p class="r-title">A really great app</p>
-          <p>A very nice app. It really makes you memorize. Special thanks to the developer.</p>
-        </div>
-        <figcaption><bdi lang="ar">ناقد اسطوري</bdi> <span>· Saudi Arabia, September 2026</span></figcaption>
-      </figure>
-      <figure class="review">
-        <blockquote>
-          <p class="r-title">Good one</p>
-          <p>I would've rated 5 if it had urdu translation kanz ul eman</p>
-        </blockquote>
-        <figcaption>owaisraza12 <span>· Pakistan, November 2026</span></figcaption>
-        <p class="reply">Kanz ul Iman has been in the app since version 4.8.</p>
-      </figure>
-      <figure class="review">
-        <blockquote>
-          <p class="r-title">Masallah</p>
-          <p>Tabarakallah</p>
-        </blockquote>
-        <figcaption>Abdul571 <span>· Germany, November 2026</span></figcaption>
-      </figure>
-      <figure class="review">
-        <blockquote lang="id">
-          <p class="r-title">Quran</p>
-          <p>Sangat bagus audio y</p>
-        </blockquote>
-        <div class="r-english">
-          <p class="r-label">In English</p>
-          <p>The audio is very good.</p>
-        </div>
-        <figcaption>Wabunnn <span>· Japan, November 2026</span></figcaption>
-      </figure>
-      <figure class="review">
-        <blockquote>
-          <p class="r-title">Most lively Quran app I have seen</p>
-          <p>and it’s free!</p>
-        </blockquote>
-        <figcaption>Steamcore <span>· United States, November 2026</span></figcaption>
-      </figure>
-      <figure class="review">
-        <blockquote>
-          <p class="r-title">So good</p>
-          <p>Thanks to the developer, May Allah bless you</p>
-        </blockquote>
-        <figcaption>Abu Dihyah <span>· Malaysia, October 2026</span></figcaption>
-      </figure>
-      <figure class="review">
-        <blockquote>
-          <p class="r-title">Free app</p>
-          <p>Loved the app, let allah give a place in heaven who made this app for free</p>
-        </blockquote>
-        <figcaption>Izza_chockly <span>· India, October 2026</span></figcaption>
-      </figure>
-      </div>
-    </details>
+    <a class="more" href="reviews.html">Read all 13 reviews</a>
   </div>
 </section>
 
@@ -329,8 +245,8 @@
       <details><summary>Which phones does it work on?</summary><p>iPhone and iPad with iOS 17 or later, and Android phones with Android 8 or later.</p></details>
       <details><summary>Which languages is the app in?</summary><p>English, Arabic, Urdu, French and Indonesian.</p></details>
       <details><summary>Do you collect information about me?</summary><p>No. The app has no account, and it cannot use the microphone. Read the <a href="privacy.html">privacy policy</a>.</p></details>
-      <a href="support.html">More answers</a>
     </div>
+    <a class="more" href="support.html">More answers</a>
   </div>
 </section>
 

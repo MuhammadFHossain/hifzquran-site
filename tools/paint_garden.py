@@ -29,14 +29,15 @@ OUT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 # petals, heart, sepals: colours that stand clear of each ground
 WARM = dict(lotus=("white", "red", "lapis"), rosette=("white", "red", "gold"), tulip=("red", "saffron", "green"), carnation=("red", "white", "turq"), bud=("pink", "red", "green"))
 
-# name: (width, height, colours, where the root stands, flowers back to front). With no root, each stands on its own stem.
+# name: (width, height, colours, where the root stands, flowers back to front). A root is outside the window, at its side: the
+# stems come in there, so none of them ends in the open. With no root, each stands on its own stem.
 # A flower is (x from the outer edge, y, kind, radius, lean towards the middle).
 PLANTS = {
-    "hero": (1100, 2440, WARM, 210, [
+    "hero": (1100, 2440, WARM, (-70, 2350), [
         (160, 200, "tulip", 88, .05), (285, 430, "bud", 78, .30), (120, 560, "rosette", 104, -.06), (270, 760, "carnation", 108, .24), (120, 930, "lotus", 124, -.05),
         (300, 1130, "tulip", 92, .22), (150, 1300, "rosette", 112, -.04), (420, 1420, "bud", 82, .42), (320, 1560, "lotus", 126, .30),
         (110, 1690, "tulip", 98, -.10), (520, 1790, "carnation", 112, .62), (240, 1880, "carnation", 112, .05), (700, 2130, "bud", 84, 1.0), (440, 2010, "rosette", 124, .38),
-        (580, 2220, "lotus", 122, .70), (150, 2110, "lotus", 122, -.10), (330, 2300, "rosette", 116, .2)]),
+        (590, 2190, "lotus", 122, .80), (150, 2090, "lotus", 122, -.10), (330, 2215, "rosette", 116, .3)]),
     # the end of the page: each half is tall at its side and low in the middle, and the two halves overlap there
     "end": (1900, 1120, WARM, None, [
         (95, 120, "tulip", 78, .05), (250, 235, "bud", 66, .14), (585, 430, "carnation", 78, .12), (800, 545, "bud", 58, .12), (1035, 660, "tulip", 62, .08), (1280, 745, "carnation", 64, .06), (1520, 795, "bud", 52, .04),
@@ -78,9 +79,9 @@ def paint(job):
     for n, (x, y, kind, r, lean) in enumerate(flowers):
         rnd = random.Random(seed + n * 37)
         x, y, r = x + rnd.uniform(-10, 10), y + rnd.uniform(-14, 14), r * rnd.uniform(.95, 1.05)
-        a, far = lean * .62, H + 40 - y
-        rx = (x * .97 if root0 is None else root0 + (x - root0) * .20) + rnd.uniform(-26, 26); sway = rnd.uniform(40, 90) * (1 if lean < 0 else -1) * min(1, far / 900)
-        st = bez((m(rx), H + 40), (m(rx + sway), H + 40 - far * .42), (m(x - math.sin(a) * far * .38 + sway * .6), y + math.cos(a) * far * .40), (m(x), y), 120)
+        a, foot = lean * .62, root0[1] + drop + rnd.uniform(-34, 34) if root0 else H + 40; far = foot - y
+        rx = (root0[0] if root0 else x * .97) + rnd.uniform(-26, 26); sway = rnd.uniform(40, 90) * (1 if lean < 0 else -1) * min(1, far / 900)
+        st = bez((m(rx), foot), (m(300 + x * .1), foot - far * .16) if root0 else (m(rx + sway), foot - far * .42), (m(x - math.sin(a) * far * .38 + sway * .6), y + math.cos(a) * far * .40), (m(x), y), 120)
         t0 = .06 * n if root0 else .5 * x / W + rnd.uniform(0, .25); run = .25 + far / 1500; t1 = t0 + run
         w = 9 + r * .05; L.clock = ("stem", st, t0, t1); L.stem(st, w, w * .6)
         k = max(1, int(far / 215))
