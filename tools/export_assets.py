@@ -55,7 +55,7 @@ FILMS = {"film": (f"{FILMED}/film.mkv", 864, 12.6), "51-film": (f"{FILMED}/iphon
 
 # ---- 5.1 as it looks on 23 December: screens of the joined build go in CAPTURES under these names ----
 CAP = os.environ.get("CAPTURES", "")
-ART = os.path.expanduser("~/hifz-wt-flowers/HifzQuran/Resources/Illumination")      # only read
+ART = os.path.expanduser("~/hifz-wt-ramadan-1448/HifzQuran/Resources/Illumination")      # only read
 OPEN = {"m": ("madani", 255), "c": ("classic", 255), "i": ("indopak", 231)}         # the opening pages, and where the painting stands in them
 NEW = {f"51-{k}{n}": (f"new_{p}_light_{n}.png", (0, y, 1080, y + 2000), 800) for k, (p, y) in OPEN.items() for n in (1, 2)}
 NEW |= {

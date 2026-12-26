@@ -26,8 +26,9 @@ its version, from `src/img`, into `assets/img`. None of it is on the page until 
 1. The screens were held against the finished app on 25 December 2026 (iPhone 113, Android 42): right, or close enough
    to stay. No picture is still to come. If the app changes again, take the store's new screens with
    `python3 tools/export_assets.py <name> mats`, and the widgets with `home`. Those taken by hand are in `NEW` and
-   need `CAPTURES=<folder>`. If the reader's screen moves, `AYAT` in `site.js` says where ayat 1 to 5 of Al-Mulk stand on it.
-2. Both films are drawn from the store's final recordings (25 December). If those change: `tools/site_film.py iphone` or
+   need `CAPTURES=<folder>`; `51-m1` is newer than those (its painted page is from iPhone 116, without the stray gold
+   line in al-Fatihah's circle), so do not make it again from an older folder. If the reader's screen moves, `AYAT` in `site.js` says where ayat 1 to 5 of Al-Mulk stand on it.
+2. Both films are drawn from the store's final recordings (26 December). If those change: `tools/site_film.py iphone` or
    `ipad`, then `tools/export_assets.py films`.
 3. Read every line against the app that ships, and the counts below. `support.html` is one page for both
    versions: change 31 reciters to 34 there. "Every line of the Indopak was checked against the printed book"
