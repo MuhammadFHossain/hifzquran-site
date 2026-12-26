@@ -5,6 +5,7 @@
     python3 tools/export_assets.py films           # the films (slow, one at a time)
     python3 tools/export_assets.py paint           # the opening pages before they are painted, and the order of the painting
     python3 tools/export_assets.py widgets         # the widgets of the version before 5.1
+    python3 tools/export_assets.py home            # the widgets of 5.1
     python3 tools/export_assets.py icon            # the icon of 5.1, for src/img/5.1
     CAPTURES=/some/folder python3 tools/export_assets.py new    # everything of 5.1, from a folder of screens
 
@@ -90,12 +91,12 @@ def new():
 
 # The widgets, cut out of a whole Home Screen (three times the phone's points): (screen, corner, {name: box})
 WIDGETS = {"": (f"{KIT}/store51/raw/widgets.png", 103, {"widget-day": (114, 402, 1206, 1548), "widget-next": (114, 1620, 624, 2130), "widget-date": (696, 1620, 1206, 2130)}),
-           "new": ("home.png", 98, {"51-widget-day": (80, 872, 1128, 1364), "51-widget-next": (80, 270, 572, 762), "51-widget-quran": (636, 270, 1128, 762)})}
+           "home": (f"{KIT}/widgets51/iphone-home-screen-widgets-en-light.png", 98, {"51-widget-day": (80, 270, 1128, 762), "51-widget-next": (80, 872, 572, 1364), "51-widget-quran": (636, 872, 1128, 1364)})}
 
 
 def widgets(which):
     """Each widget by itself, with the round corner iOS gives it (a superellipse with the exponent 2.6)."""
-    src, R, boxes = WIDGETS[which]; screen = Image.open(f"{CAP}/{src}" if which else src).convert("RGB")
+    src, R, boxes = WIDGETS[which]; screen = Image.open(src).convert("RGB")
     for name, box in boxes.items():
         im = screen.crop(box); w, h = im.size; y, x = (np.mgrid[0:h * 4, 0:w * 4] + .5) / 4
         out = (np.maximum(np.maximum(R - x, x - w + R), 0) / R) ** 2.6 + (np.maximum(np.maximum(R - y, y - h + R), 0) / R) ** 2.6
