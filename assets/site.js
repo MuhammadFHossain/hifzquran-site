@@ -30,6 +30,9 @@
     ar.forEach(function (a) { io.observe(a.parentNode); });
   })();
 
+  // What is further down waits until the first screen is there, and people who save data get no film and no pages ahead of time.
+  var saving = !!(navigator.connection && navigator.connection.saveData); function loaded(f) { if (document.readyState === "complete") f(); else window.addEventListener("load", f); }
+
   // ---- the light: at the mouse; on a phone it drifts slowly and goes with the tilt ----
   var W = 1, H = 1, T = 0, last = 0, n = 0, moved = -99, fine = window.matchMedia("(pointer: fine)").matches, aim = null, light = [0, 0], tilt = [0, 0], lean = [0, 0];
   window.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") { aim = [e.clientX, e.clientY]; moved = performance.now(); go(); } }, { passive: true });
@@ -170,7 +173,7 @@
     }
     names.forEach(function (b, k) { b.addEventListener("click", function () { want = prints[k]; mark(); next(); }); ["pointerenter", "pointerdown", "focus"].forEach(function (n) { b.addEventListener(n, ahead); }); });
     // the other prints are fetched once the page itself is there
-    if (!(navigator.connection && navigator.connection.saveData)) { if (document.readyState === "complete") ahead(); else window.addEventListener("load", ahead); }
+    if (!saving) loaded(ahead);
   })();
 
   // ---- the ayah that repeats: each three times, then together, as the app plays them ----
@@ -188,15 +191,15 @@
   // ---- one ayah at a time ----
   (function () {
     var el = $("#one"); if (!el) return; var ayat = all(".ayah", el), ref = $("#one-ref"), number = $("#one-number"), at = 0, back = $("#one-back"), next = $("#one-next");
-    function go1(k) { k = clamp(k, 0, ayat.length); if (k === ayat.length) k = 0; at = k; ayat.forEach(function (a, j) { a.classList.toggle("on", j === k); a.setAttribute("aria-hidden", String(j !== k)); }); say(ref, "Al-Qadr 97:" + (k + 1) + ", Saheeh International"); say(number, String(k + 1)); back.disabled = !k; say(next.firstElementChild, k === ayat.length - 1 ? "Again" : "Next"); }
+    function go1(k) { k = clamp(k, 0, ayat.length); if (k === ayat.length) k = 0; at = k; ayat.forEach(function (a, j) { a.classList.toggle("on", j === k); a.setAttribute("aria-hidden", String(j !== k)); }); say(ref, "Al-Qadr 97:" + (k + 1) + ", Saheeh\u00a0International"); say(number, String(k + 1)); back.disabled = !k; say(next.firstElementChild, k === ayat.length - 1 ? "Again" : "Next"); }
     back.addEventListener("click", function () { go1(at - 1); }); next.addEventListener("click", function () { go1(at + 1); }); go1(0);
   })();
 
   // ---- Ramadan: the pieces of 17 days, painted one after another once the screen is there ----
   (function () {
     var el = $("#thirty"), DAYS = 17; if (!el) return; var bits = [], done = 0, next = 0;
-    for (var k = 0; k < DAYS; k++) { var i = document.createElement("i"); i.style.backgroundPosition = k % 6 * 20 + "% " + Math.floor(k / 6) * 25 + "%"; i.style.setProperty("--ox", 20 + k * 37 % 60 + "%"); i.style.setProperty("--oy", 20 + k * 53 % 60 + "%"); el.append(i); bits.push(i); }
-    hooks.push(function (t, y, rest) { if (done === DAYS) return; if (rest) { for (; done < DAYS; done++) bits[done].classList.add("done"); return; } var r = el.getBoundingClientRect(); if (t > next && r.top < H * .8 && r.bottom > 0) { bits[done++].classList.add("done"); next = t + .16; } });
+    loaded(function () { for (var k = 0; k < DAYS; k++) { var i = document.createElement("i"); i.style.backgroundPosition = k % 6 * 20 + "% " + Math.floor(k / 6) * 25 + "%"; i.style.setProperty("--ox", 20 + k * 37 % 60 + "%"); i.style.setProperty("--oy", 20 + k * 53 % 60 + "%"); el.append(i); bits.push(i); } go(); });
+    hooks.push(function (t, y, rest) { if (done === DAYS || !bits.length) return; if (rest) { for (; done < DAYS; done++) bits[done].classList.add("done"); return; } var r = el.getBoundingClientRect(); if (t > next && r.top < H * .8 && r.bottom > 0) { bits[done++].classList.add("done"); next = t + .16; } });
   })();
 
   // ---- the folding phone opens once, in 1.4 seconds, when most of it is on the screen ----
@@ -232,8 +235,8 @@
   // ---- the film plays without sound while it is on the screen; its own buttons stop it ----
   all("video[controls]").forEach(function (v) {
     var own = false, still0 = function () { v.poster = onPhone() && v.dataset.posterS || v.dataset.poster; }; if (!window.IntersectionObserver) { still0(); return; }
-    var near = new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) { near.disconnect(); still0(); } }, { rootMargin: "500px" }); near.observe(v);
-    new IntersectionObserver(function (e) { var on = e[e.length - 1].isIntersecting; if (on && !still() && !own) { var q = v.play(); if (q) q.catch(function () {}); } else if (!on) { v.pause(); } }, { threshold: .5 }).observe(v);
+    var near = new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) { near.disconnect(); still0(); } }, { rootMargin: "500px" }); loaded(function () { near.observe(v); });
+    new IntersectionObserver(function (e) { var on = e[e.length - 1].isIntersecting; if (on && !still() && !own && !saving) { var q = v.play(); if (q) q.catch(function () {}); } else if (!on) { v.pause(); } }, { threshold: .5 }).observe(v);
     v.addEventListener("pause", function () { var r = v.getBoundingClientRect(); if (r.top > -r.height / 2 && r.bottom < H + r.height / 2 && !v.ended) own = true; }); v.loop = true;
   });
 
@@ -266,5 +269,5 @@
   // the garden comes when the words and the first picture are there
   function plant() { Garden.start(function (ok) { painted = ok; if (!ok) { root.classList.remove("gl"); return; } Garden.wake = go; all("img[data-mat]").forEach(function (i) { var m = i.dataset.matS != null && onPhone() ? i.dataset.matS : i.dataset.mat; if (m) Garden.light(i, "assets/mat/" + m + ".webp"); }); measure(); first(); }); }
   function soon() { (window.requestIdleCallback || setTimeout)(plant, { timeout: 1200 }); }
-  if (document.readyState === "complete") soon(); else window.addEventListener("load", soon);
+  loaded(soon);
 })();

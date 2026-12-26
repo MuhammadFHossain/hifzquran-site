@@ -6,9 +6,9 @@ anybody else. hifzquran.org sends every page to the same page here (see Hosting)
 
 How it looks is written down in `DESIGN.md`. Read that before changing anything you can see.
 
-## Changing the front page
+## Changing a page
 
-Edit `src/index.html`, never `index.html`, then write the page for the version that is live:
+Edit the page in `src`, never the one beside it, then write the pages for the version that is live:
 
 ```
 python3 tools/build.py now        # 4.9 on iPhone, 5.0 on Android
@@ -19,7 +19,7 @@ python3 tools/check_site.py       # must say "all clear"
 
 What 5.1 brings (the three painted prints to choose from, the new screens and widgets, the page that repeats, the
 Ramadan section, day and night side by side, the new film, the larger counts)
-stands in `src/index.html` between `<!--[5.1]-->` and `<!--[/5.1]-->`, and its pictures are
+stands in `src` between `<!--[5.1]-->` and `<!--[/5.1]-->` (the front page, and a few lines of Support, Privacy and Terms), and its pictures are
 the `51-` files in `assets/shots`. The new icon came with 5.1 too: `tools/build.py` puts the icon and the share card of
 its version, from `src/img`, into `assets/img`. None of it is on the page until 5.1 is built. Before that day:
 
@@ -30,13 +30,16 @@ its version, from `src/img`, into `assets/img`. None of it is on the page until 
    line in al-Fatihah's circle), so do not make it again from an older folder. If the reader's screen moves, `AYAT` in `site.js` says where ayat 1 to 5 of Al-Mulk stand on it.
 2. Both films are drawn from the store's final recordings (26 December). If those change: `tools/site_film.py iphone` or
    `ipad`, then `tools/export_assets.py films`.
-3. Read every line against the app that ships, and the counts below. `support.html` is one page for both
-   versions: change 31 reciters to 34 there. "Every line of the Indopak was checked against the printed book"
+3. Read every line against the app that ships, the counts below, and the size of the app on Support
+   (203.6 MB for 4.9). Put that day's date on Privacy and Terms. "Every line of the Indopak was checked against the printed book"
    has to be true that day.
 4. Change the date in `sitemap.xml`.
 
 Pages link the stylesheet and script with `?v=YYYYMMDD`, because browsers hold on to old copies.
-Change the number, in `src/index.html` and the four other pages, on any edit to either file.
+Change the number, in the five pages in `src`, on any edit to either file.
+
+Every page carries a security rule (`tools/build.py` writes it): nothing is taken from another address, and no
+script runs but our own. A `style=""` or `onclick=""` in a page does not work for that reason.
 
 ## Counts, and where they come from
 
@@ -54,9 +57,9 @@ Checked in the app's own files on 23 December 2026 (`~/Developer/HifzQuran`).
 ## The files
 
 ```
-src/index.html    the front page, both versions
+src/*.html        the five pages, both versions. tools/build.py makes the ones below from them
 src/img           the icon and the share card of each version (now, 5.1). Never change them in assets/img
-index.html        made by tools/build.py
+index.html        the front page
 privacy.html      Privacy Policy (both stores need its address)
 terms.html        Terms of Use, beside Apple's standard EULA and Google Play's terms
 support.html      Support (Apple needs its address)
@@ -79,8 +82,8 @@ adhans/           the eight adhans the app fetches when someone chooses one. Cop
                   are from the app's Site/adhans. The app refuses a file that is changed by
                   one byte, so never edit or re-encode one here
 tools/
-  build.py          writes index.html, and puts the icon of that version in assets/img
-  check_site.py     words, movement, the ayah, and that index.html is what src says
+  build.py          writes the five pages, and puts the icon of that version in assets/img
+  check_site.py     words, movement, the ayah, and that the pages are what src says
   paint_garden.py   paints the flowers, with the app's own painter from the store kit
   export_assets.py  cuts the screens and films from the store kit; `paint` makes the -bare and -time copies, `new` the pour of Classic,
                     `ayah` the ayah at the foot from the app's page font, and the way of the pen that writes it,
@@ -131,9 +134,6 @@ day or two later:
 Google Play's `/reviews` API returns only the last 7 days, so check it weekly or
 read the Play Console. A Play review's text starts with a tab: the empty title
 before it, not part of the review.
-
-One Google Play review is not on the page: Bima Satria Wiratama, 8 December, 1 star, "gak bisa
-dibuka" (it does not open, on Android 10). Android 5.0 mended that. The owner decides whether it goes up.
 
 The star rating came off on 13 December on the owner's word ("leave rating out of website for now").
 

@@ -13,8 +13,8 @@
    ayahs.json, and their English against Saheeh International
    (tr_en-saheeh.json), both in the app. No other Quran words are typed.
    Our own words do not make things act like people (SLOP below).
-4. index.html is what tools/build.py makes from src/index.html, and today's
-   page names nothing of 5.1.
+4. The five pages are what tools/build.py makes from src, today's pages name
+   nothing of 5.1, and nothing in them breaks their own security rule.
 5. The garden may move, but nothing enters on scroll: no reveal, no slide or
    fade in, no scroll-driven or smooth scrolling (DESIGN.md, Movement).
 6. Every picture, film, font and page a page asks for is here.
@@ -111,14 +111,18 @@ for path in sorted(glob.glob(f"{SITE}/*.html")) + [f"{SITE}/src/index.html"]:
     if re.search(r'lang="ar"[^>]*>[^<]*[\u064b-\u0652\u06d6-\u06ed][^<]*<', raw):
         fail(f"{name}: vowelled Arabic outside the checked ayat")
 
-# The front page is the one its source makes, and says nothing before its day.
+# The pages are the ones their sources make, and says nothing before its day.
 import build
-index = open(f"{SITE}/index.html", encoding="utf-8").read()
-want = re.search(r"Made by tools/build\.py (.*?) from", index).group(1).split()
-if index != build.build(want, open(f"{SITE}/src/index.html", encoding="utf-8").read()):
-    fail("index.html is not what src/index.html makes: run tools/build.py " + " ".join(want))
-if "now" in want and re.search(r"shots/51-|\b5\.1\b|\b101 duas|\b34 reciters", index):
-    fail("index.html speaks of 5.1 before it is live")
+want = re.search(r"Made by tools/build\.py (.*?) from", open(f"{SITE}/index.html", encoding="utf-8").read()).group(1).split()
+for path in sorted(glob.glob(f"{SITE}/src/*.html")):
+    name = os.path.basename(path)
+    page = open(f"{SITE}/{name}", encoding="utf-8").read()
+    if page != build.build(want, open(path, encoding="utf-8").read(), name):
+        fail(f"{name} is not what src/{name} makes: run tools/build.py " + " ".join(want))
+    if "now" in want and re.search(r"shots/51-|\b5\.1\b|\b101 duas|\b34\b|mp3quran|suhoor alarm for", page):
+        fail(f"{name} speaks of 5.1 before it is live")
+    if re.search(r"""\sstyle=["']|\son[a-z]+=["']""", page):
+        fail(f"{name}: a style or a script inside a tag, which the page's own security rule stops")
 
 for name in ("styles.css", "site.js", "garden.js"):
     code = open(f"{SITE}/assets/{name}", encoding="utf-8").read()
