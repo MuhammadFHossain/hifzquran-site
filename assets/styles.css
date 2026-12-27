@@ -370,5 +370,6 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
   .turned > .phone { order: 0; }
   .nights img { left: 3.6%; }
 }
-@media (max-width: 350px) { .front .top nav { display: none; } }
+@media (max-width: 400px) { .slim .top, .slim nav { gap: 12px; } .slim nav { font-size: 1rem; } .slim .wordmark { gap: 8px; font-size: 1.1875rem; } .slim .wordmark img { width: 32px; height: 32px; } }
+@media (max-width: 350px) { .top nav { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
