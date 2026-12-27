@@ -41,16 +41,18 @@ PICTURES = {
     "night-m": (f"{KIT}/shots/ipad/pad_night.png", (236, 74, 2592, 2044), 1200),
     "night-s": (f"{KIT}/shots/ipad/pad_night.png", (1420, 74, 2592, 2044), 800),
     "pen": (f"{KIT}/shots/ipad/pad_pen.png", None, 1100),
-    # 5.1 as built on 25 December (iPhone 109): the store and video sessions' own screens. The iPad's two and the Dua are from 114
-    "51-mulk": (f"{KIT}/video51/raw/en/iphone/mul0.png", None, 800), "51-ramadan": (f"{KIT}/store51/rawd/ram12.png", None, 800),
-    "51-salah": (f"{KIT}/store51/rawd/salah.png", None, 640), "51-dua": (f"{KIT}/store51/raw114/dua.png", None, 640), "51-dua-evening": (f"{KIT}/store51/raw114/dua-evening.png", None, 640),
-    "51-meaning": (f"{KIT}/store51/rawd/ipad/wmean.png", None, 2000), "51-pen": (f"{KIT}/store51/rawd/ipad/pen.png", None, 1100), "51-meaning-s": (f"{KIT}/store51/rawd/duoi/wmean.png", (274, 40, 1410, 1952), 800),
+    # 5.1 in its new letter (26 December, iPhone 132): the store and video sessions' own screens. The pen and the evening
+    # duas are still from before it, and so are the widgets (WIDGETS)
+    "51-mulk": (f"{KIT}/video51/raw/en/iphone/mul0.png", None, 800), "51-ramadan": (f"{KIT}/store51/rawe/ram12.png", None, 800),
+    "51-salah": (f"{KIT}/store51/rawe/salah.png", None, 640), "51-dua": (f"{KIT}/store51/rawe/dua.png", None, 640), "51-dua-evening": (f"{KIT}/store51/raw114/dua-evening.png", None, 640),
+    "51-meaning": (f"{KIT}/store51/rawe/ipad/wmean.png", None, 2000), "51-pen": (f"{KIT}/store51/rawd/ipad/pen.png", None, 1100), "51-meaning-s": (f"{KIT}/store51/rawe/duoi/wmean.png", (274, 40, 1410, 1952), 800),
+    "51-duo": (f"{KIT}/video51/raw/en/duo/mul0.png", None, 1900),
     "51-day-m": (f"{KIT}/video51/raw/plain/iphone/nurlight.png", None, 900), "51-night-m": (f"{KIT}/video51/raw/plain/iphone/nurnight.png", None, 900),
 }
 ISLAND = ("51-mulk", "51-ramadan", "51-salah", "51-dua", "51-dua-evening")      # a screenshot leaves the island out, a phone does not
 # name: (film, width, the second its still picture is taken from)
 FILMED = "/tmp/site-films"             # where tools/site_film.py leaves them
-# "film" is the launch film of November, drawn once more with its titles in Alice. It leaves the site when 5.1 is live.
+# "film" is the launch film of November, from the site before this one. It leaves the site when 5.1 is live.
 FILMS = {"film": (f"{FILMED}/film.mkv", 864, 12.6), "51-film": (f"{FILMED}/iphone.mkv", 720, 1.95), "51-film-wide": (f"{FILMED}/ipad.mkv", 1200, 1.6)}
 
 # ---- 5.1 as it looks on 23 December: screens of the joined build go in CAPTURES under these names ----
@@ -58,9 +60,6 @@ CAP = os.environ.get("CAPTURES", "")
 ART = os.path.expanduser("~/hifz-wt-ramadan-1448/HifzQuran/Resources/Illumination")      # only read
 OPEN = {"m": ("madani", 255), "c": ("classic", 255), "i": ("indopak", 231)}         # the opening pages, and where the painting stands in them
 NEW = {f"51-{k}{n}": (f"new_{p}_light_{n}.png", (0, y, 1080, y + 2000), 800) for k, (p, y) in OPEN.items() for n in (1, 2)}
-NEW |= {
-    "51-duo": ("e2.png", None, 1900),
-}
 GLINT = ("book", "book-1", "51-m1", "51-m2", "51-c1", "51-c2", "51-i1", "51-i2", "51-mulk", "51-meaning", "51-pen", "51-salah", "51-dua", "51-dua-evening", "51-duo", "dua", "dua-evening", "duo-spread")
 INK = {"51-pen": (731, 300, 995, 380)}     # the marker over an ayah is ink, not gold: no light moves over it
 

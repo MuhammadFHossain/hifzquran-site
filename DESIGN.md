@@ -31,7 +31,7 @@ gold is always a leaf with grain in it (`assets/art/leaf.webp`), never a smooth 
 
 ## Type
 
-One face, one weight, upright: **Alice** (`assets/fonts/Alice.woff`, OFL). No italics, no bold, no capitals spaced out, no
+One face, one weight, upright: **Alegreya** (`assets/fonts/Alegreya.woff`, OFL), the app's own letter (the owner, 26 December). No italics, no bold, no capitals spaced out, no
 small label over a heading. The sizes are in `styles.css`: the line at the top, a heading, a small heading, the first
 words, reading text, notes. Lines are at most 34em long, and headings and short lines are balanced.
 
@@ -40,7 +40,7 @@ own picture, whole, with nothing over it. The ayah at the foot is drawn from the
 ends with the print's own mark. Only the card of Al-Qadr under "One ayah at a time" is typed, as it is on that screen of the app.
 `tools/check_site.py` checks both.
 
-The films on the page have their titles in Alice as well, upright and in one colour (`tools/site_film.py`).
+The films on the page have their titles in Alegreya as well, upright and in one colour (`tools/site_film.py`).
 
 ## Space
 

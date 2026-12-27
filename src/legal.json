@@ -1,0 +1,533 @@
+{
+ "updated": "2026-12-27",
+ "en": {
+  "privacy": [
+   [
+    "What we collect",
+    "Quran Pages does not collect anything about you. There is no account to make, and the app has no ads and no trackers."
+   ],
+   [
+    "What stays on your phone",
+    "Your place, bookmarks, notes, pen writing, saved recitations, prayer settings and Ramadan plan are kept on your phone or iPad, where only you can see them. An Apple Watch gets your prayer settings from your iPhone.",
+    "Deleting the app deletes all of this. If you back up your phone, the backup can have a copy."
+   ],
+   [
+    "Your location",
+    "The app asks for your location only when you tap “Use my location”. Your phone works out the prayer times and the qibla from it. To show the name of your town, it asks Apple’s maps, or Google’s on most Android phones.",
+    "You can pick a city from the list instead."
+   ],
+   [
+    "Alerts, alarms and photos",
+    "The app asks to send alerts or set alarms when you turn one on, and asks about Photos when you save a picture. It can add a picture but cannot see the ones you have. It does not use the microphone or the camera.",
+    "The gold shines as you tilt your phone. The tilt is read on the phone and is not kept."
+   ],
+   [
+    "The internet",
+    "The Quran, the translations, the tafsir and the duas are in the app and need no internet. Recitations come from everyayah.com, islamhouse.com and mp3quran.net, most spoken duas from hisnmuslim.com, and some adhans from quranpages.org. Like any website, they can see your phone’s internet address and which recording it asked for.",
+    "The card that asks for a rating belongs to the App Store or Google Play. It does not tell the app what you choose."
+   ],
+   [
+    "Our website",
+    "quranpages.org has no ads and no trackers. GitHub, which hosts it, may keep visitors’ internet addresses for a while to keep the site safe."
+   ],
+   [
+    "If you write to us",
+    "We use your address and your message only to answer you and fix the problem. We delete them if you ask."
+   ],
+   [
+    "Children",
+    "The app is fine for all ages. It collects nothing from children either."
+   ],
+   [
+    "Your rights",
+    "Laws such as the GDPR in Europe and the CCPA in California let you see, correct or delete what a company holds about you. We hold nothing from the app. If you have written to us, ask and we will do it within a month. You can also complain to the data protection office where you live.",
+    "We do not sell or share personal information."
+   ],
+   [
+    "Changes",
+    "When these words change, so does the date at the top. If a translation differs from the English, the English is the one that counts."
+   ],
+   [
+    "Who we are",
+    "Quran Pages is made by Blue Tomato Studio LLC. Write to us at contact@bluetomatostudio.com."
+   ]
+  ],
+  "terms": [
+   [
+    "Agreeing to these terms",
+    "Quran Pages is made by Blue Tomato Studio LLC. By using the app or quranpages.org, you agree to these terms."
+   ],
+   [
+    "Price",
+    "The app is free and will stay free. It has no ads, no subscription and nothing to buy."
+   ],
+   [
+    "Using the app",
+    "Use it for yourself, on your own devices, and within the law. Please do not copy it, sell it, take it apart or take its contents out, unless the law allows it."
+   ],
+   [
+    "Learning the Quran",
+    "The app helps you practise. It cannot hear you or correct your recitation, so please read to a teacher. Nothing in it is a religious ruling. For a ruling, ask a scholar."
+   ],
+   [
+    "The Quran text",
+    "We take great care that every page matches the printed mushaf. If you ever find a difference, go by the printed mushaf and please write to us at once. The translations and the tafsir are the work of their translators and scholars."
+   ],
+   [
+    "Prayer times",
+    "Prayer times, the qibla and the Islamic date are worked out by the app. Your mosque may go by other times, so check with it, most of all when you fast. A compass can be wrong near metal.",
+    "A phone can miss an adhan or an alarm, for example when its battery is low. Please do not rely on the app alone. We are not responsible for worship that is missed, early or late because of it."
+   ],
+   [
+    "What belongs to whom",
+    "What you write and save is yours, and keeping a backup is up to you. The app’s name, design and pictures are ours. The Quran text, fonts, translations, tafsir and recordings belong to the people named under “Thanks and sources”, on their own terms.",
+    "Apple, iPhone, iPad, Apple Watch and App Store are trademarks of Apple Inc. Android and Google Play are trademarks of Google LLC."
+   ],
+   [
+    "If something goes wrong",
+    "We give you the app and the website as they are, without any warranty. As far as the law allows, we are not liable for loss or damage from using them, and never for more than you paid, which is nothing.",
+    "If someone makes a claim against us because you broke these terms, you cover its cost, as far as the law allows. None of this takes away rights that the law gives you."
+   ],
+   [
+    "Changes",
+    "We may change or stop the app, and we may change these terms. The date at the top is the date of the latest change. If you break the terms, you may no longer use the app. If a translation differs from the English, the English is the one that counts."
+   ],
+   [
+    "The law",
+    "The law of California applies, and its courts decide. If you live in another country, you keep the protection of its law and may use its courts. Please write to us first, so that we can put things right."
+   ],
+   [
+    "App Store and Google Play",
+    "In the App Store, Apple’s standard licence for apps applies too. In Google Play, Google’s terms apply too. These terms are between you and us. Apple and Google are not responsible for the app, but Apple may enforce these terms."
+   ],
+   [
+    "Contact",
+    "Write to us at contact@bluetomatostudio.com."
+   ]
+  ]
+ },
+ "fr": {
+  "privacy": [
+   [
+    "Ce que nous collectons",
+    "Quran Pages ne collecte rien sur vous. Il n’y a pas de compte à créer, et l’app ne contient ni publicité ni pisteur."
+   ],
+   [
+    "Ce qui reste sur votre téléphone",
+    "Votre page, vos marque-pages, vos notes, ce que vous écrivez au stylet, vos récitations, vos réglages de prière et votre programme de Ramadan sont gardés sur votre téléphone ou votre iPad, où vous seul pouvez les voir. L’Apple Watch reçoit vos réglages de prière de votre iPhone.",
+    "Supprimer l’app supprime tout cela. Si vous sauvegardez votre téléphone, la sauvegarde peut en contenir une copie."
+   ],
+   [
+    "Votre position",
+    "L’app demande votre position seulement quand vous touchez « Utiliser ma position ». Votre téléphone s’en sert pour calculer les heures de prière et la qibla. Pour afficher le nom de votre ville, il interroge les cartes d’Apple, ou celles de Google sur la plupart des téléphones Android.",
+    "Vous pouvez aussi choisir une ville dans la liste."
+   ],
+   [
+    "Alertes, alarmes et photos",
+    "L’app demande l’autorisation d’envoyer des alertes ou de régler des alarmes quand vous en activez une, et l’accès à Photos quand vous enregistrez une image. Elle peut ajouter une image, mais ne voit pas les vôtres. Elle n’utilise ni le micro ni l’appareil photo.",
+    "L’or brille quand vous inclinez le téléphone. L’inclinaison est lue sur le téléphone et n’est pas gardée."
+   ],
+   [
+    "Internet",
+    "Le Coran, les traductions, le tafsir et les douas sont dans l’app et n’ont pas besoin d’Internet. Les récitations viennent de everyayah.com, islamhouse.com et mp3quran.net, la plupart des douas audio de hisnmuslim.com, et certains adhans de quranpages.org. Comme tout site, ils peuvent voir l’adresse Internet de votre téléphone et l’enregistrement demandé.",
+    "La fenêtre qui demande une note appartient à l’App Store ou à Google Play. Elle ne dit pas à l’app ce que vous choisissez."
+   ],
+   [
+    "Notre site",
+    "quranpages.org ne contient ni publicité ni pisteur. GitHub, qui l’héberge, peut garder un temps l’adresse Internet des visiteurs pour protéger le site."
+   ],
+   [
+    "Si vous nous écrivez",
+    "Nous utilisons votre adresse et votre message seulement pour vous répondre et régler le problème. Nous les supprimons si vous le demandez."
+   ],
+   [
+    "Les enfants",
+    "L’app convient à tous les âges. Elle ne collecte rien sur les enfants non plus."
+   ],
+   [
+    "Vos droits",
+    "Des lois comme le RGPD en Europe et le CCPA en Californie vous permettent de voir, de corriger ou de faire supprimer ce qu’une entreprise détient sur vous. Nous ne détenons rien qui vienne de l’app. Si vous nous avez écrit, demandez-le et nous le ferons dans le mois. Vous pouvez aussi vous adresser à l’autorité de protection des données de votre pays.",
+    "Nous ne vendons ni ne partageons d’informations personnelles."
+   ],
+   [
+    "Changements",
+    "Quand ce texte change, la date en haut change aussi. Si une traduction diffère de l’anglais, c’est l’anglais qui compte."
+   ],
+   [
+    "Qui nous sommes",
+    "Quran Pages est faite par Blue Tomato Studio LLC. Écrivez-nous à contact@bluetomatostudio.com."
+   ]
+  ],
+  "terms": [
+   [
+    "Votre accord",
+    "Quran Pages est faite par Blue Tomato Studio LLC. En utilisant l’app ou quranpages.org, vous acceptez ces conditions."
+   ],
+   [
+    "Prix",
+    "L’app est gratuite et le restera. Il n’y a ni publicité, ni abonnement, ni rien à acheter."
+   ],
+   [
+    "Utiliser l’app",
+    "Utilisez-la pour vous-même, sur vos propres appareils, et dans le respect de la loi. Merci de ne pas la copier, la vendre, la démonter ni en extraire le contenu, sauf si la loi le permet."
+   ],
+   [
+    "Apprendre le Coran",
+    "L’app vous aide à vous exercer. Elle ne peut ni vous entendre ni corriger votre récitation : lisez donc devant un enseignant. Rien dans l’app n’est un avis religieux. Pour un avis, demandez à un savant."
+   ],
+   [
+    "Le texte du Coran",
+    "Nous veillons avec grand soin à ce que chaque page soit identique au mushaf imprimé. Si vous trouvez une différence, fiez-vous au mushaf imprimé et écrivez-nous aussitôt. Les traductions et le tafsir sont l’œuvre de leurs traducteurs et de leurs savants."
+   ],
+   [
+    "Les heures de prière",
+    "Les heures de prière, la qibla et la date islamique sont calculées par l’app. Votre mosquée peut suivre d’autres heures : vérifiez auprès d’elle, surtout quand vous jeûnez. Une boussole peut se tromper près du métal.",
+    "Un téléphone peut manquer un adhan ou une alarme, par exemple quand sa batterie est faible. Ne comptez pas sur l’app seule. Nous ne sommes pas responsables d’une adoration manquée, en avance ou en retard à cause d’elle."
+   ],
+   [
+    "Ce qui est à chacun",
+    "Ce que vous écrivez et enregistrez est à vous, et c’est à vous d’en garder une sauvegarde. Le nom, le dessin et les images de l’app sont à nous. Le texte du Coran, les polices, les traductions, le tafsir et les enregistrements appartiennent aux personnes nommées dans « Remerciements et sources », selon leurs propres conditions.",
+    "Apple, iPhone, iPad, Apple Watch et App Store sont des marques d’Apple Inc. Android et Google Play sont des marques de Google LLC."
+   ],
+   [
+    "En cas de problème",
+    "Nous vous donnons l’app et le site tels quels, sans aucune garantie. Dans la mesure où la loi le permet, nous ne sommes pas responsables des pertes ou dommages liés à leur utilisation, et jamais au-delà de ce que vous avez payé, c’est-à-dire rien.",
+    "Si quelqu’un nous fait une réclamation parce que vous n’avez pas respecté ces conditions, les frais sont à votre charge, dans la mesure où la loi le permet. Rien de tout cela n’enlève les droits que la loi vous donne."
+   ],
+   [
+    "Changements",
+    "Nous pouvons modifier ou arrêter l’app, et modifier ces conditions. La date en haut est celle du dernier changement. Si vous ne respectez pas ces conditions, vous ne pouvez plus utiliser l’app. Si une traduction diffère de l’anglais, c’est l’anglais qui compte."
+   ],
+   [
+    "La loi",
+    "La loi de Californie s’applique, et ses tribunaux décident. Si vous vivez dans un autre pays, vous gardez la protection de sa loi et pouvez saisir ses tribunaux. Écrivez-nous d’abord, pour que nous puissions arranger les choses."
+   ],
+   [
+    "App Store et Google Play",
+    "Dans l’App Store, la licence standard d’Apple pour les apps s’applique aussi. Dans Google Play, les conditions de Google s’appliquent aussi. Ces conditions sont entre vous et nous. Apple et Google ne sont pas responsables de l’app, mais Apple peut faire respecter ces conditions."
+   ],
+   [
+    "Contact",
+    "Écrivez-nous à contact@bluetomatostudio.com."
+   ]
+  ]
+ },
+ "ar": {
+  "privacy": [
+   [
+    "ما الذي نجمعه",
+    "لا يجمع Quran Pages أي شيء عنك. لا حساب تنشئه، ولا إعلانات في التطبيق ولا أدوات تتبّع."
+   ],
+   [
+    "ما يبقى على هاتفك",
+    "موضع قراءتك وعلاماتك وملاحظاتك وما تكتبه بالقلم والتلاوات المنزّلة وإعدادات الصلاة وخطة رمضان محفوظة على هاتفك أو جهاز iPad، ولا يراها أحد غيرك. وتأخذ Apple Watch إعدادات الصلاة من هاتفك.",
+    "حذف التطبيق يحذف كل ذلك. وإن كنت تحفظ نسخة احتياطية من هاتفك فقد تكون فيها نسخة منه."
+   ],
+   [
+    "موقعك",
+    "لا يطلب التطبيق موقعك إلا حين تضغط «استخدام موقعي». يحسب هاتفك منه أوقات الصلاة واتجاه القبلة. ولعرض اسم مدينتك يسأل خرائط Apple، أو خرائط Google في أكثر هواتف Android.",
+    "ويمكنك أن تختار مدينة من القائمة بدلا من ذلك."
+   ],
+   [
+    "التنبيهات والمنبهات والصور",
+    "يطلب التطبيق الإذن بالتنبيهات أو المنبهات حين تشغّل واحدا منها، ويطلب إذن الصور حين تحفظ صورة. يستطيع أن يضيف صورة، ولا يستطيع أن يرى صورك. ولا يستخدم الميكروفون ولا الكاميرا.",
+    "يلمع الذهب حين تميل هاتفك. يُقرأ الميل على الهاتف نفسه ولا يُحفظ."
+   ],
+   [
+    "الإنترنت",
+    "القرآن والترجمات والتفسير والأدعية كلها داخل التطبيق ولا تحتاج إلى إنترنت. تأتي التلاوات من everyayah.com وislamhouse.com وmp3quran.net، وأكثر الأدعية المسموعة من hisnmuslim.com، وبعض الأذان من quranpages.org. وكأي موقع، يمكنها أن ترى عنوان هاتفك على الإنترنت والتسجيل الذي طلبه.",
+    "نافذة طلب التقييم تابعة لمتجر App Store أو Google Play، ولا تخبر التطبيق بما اخترت."
+   ],
+   [
+    "موقعنا",
+    "لا إعلانات في quranpages.org ولا أدوات تتبّع. وقد تحتفظ GitHub، وهي التي تستضيفه، بعناوين الزوار على الإنترنت مدة من الزمن لحماية الموقع."
+   ],
+   [
+    "إذا راسلتنا",
+    "نستخدم عنوانك ورسالتك للرد عليك وحل المشكلة فقط، ونحذفهما إن طلبت ذلك."
+   ],
+   [
+    "الأطفال",
+    "التطبيق مناسب لكل الأعمار، ولا يجمع شيئا عن الأطفال أيضا."
+   ],
+   [
+    "حقوقك",
+    "تتيح لك قوانين مثل GDPR في أوروبا وCCPA في كاليفورنيا أن ترى ما تحتفظ به أي شركة عنك، أو تصححه، أو تطلب حذفه. ونحن لا نحتفظ بشيء من التطبيق. وإن كنت قد راسلتنا فاطلب ذلك ننفذه خلال شهر. ويمكنك أيضا أن تشتكي إلى هيئة حماية البيانات في بلدك.",
+    "لا نبيع معلومات شخصية ولا نشاركها."
+   ],
+   [
+    "التغييرات",
+    "حين يتغير هذا النص يتغير التاريخ في أعلاه. وإذا اختلفت ترجمة عن النص الإنجليزي فالمعتمد هو الإنجليزي."
+   ],
+   [
+    "من نحن",
+    "تطبيق Quran Pages من عمل Blue Tomato Studio LLC. راسلنا على contact@bluetomatostudio.com."
+   ]
+  ],
+  "terms": [
+   [
+    "موافقتك على الشروط",
+    "تطبيق Quran Pages من عمل Blue Tomato Studio LLC. باستخدامك التطبيق أو موقع quranpages.org فأنت توافق على هذه الشروط."
+   ],
+   [
+    "السعر",
+    "التطبيق مجاني وسيبقى مجانيا. لا إعلانات فيه ولا اشتراك ولا شيء يُشترى."
+   ],
+   [
+    "استخدام التطبيق",
+    "استخدمه لنفسك، على أجهزتك، وفي حدود القانون. ونرجو ألا تنسخه أو تبيعه أو تفككه أو تستخرج محتواه، إلا إذا سمح القانون بذلك."
+   ],
+   [
+    "تعلّم القرآن",
+    "يساعدك التطبيق على التدرّب، لكنه لا يسمعك ولا يصحح تلاوتك، فاقرأ على معلّم. وليس في التطبيق فتوى. وللفتوى اسأل عالما."
+   ],
+   [
+    "نص القرآن",
+    "نعتني عناية كبيرة بأن تطابق كل صفحة المصحف المطبوع. فإن وجدت اختلافا فاعتمد المصحف المطبوع وراسلنا فورا من فضلك. والترجمات والتفسير من عمل أصحابها من المترجمين والعلماء."
+   ],
+   [
+    "أوقات الصلاة",
+    "أوقات الصلاة واتجاه القبلة والتاريخ الهجري يحسبها التطبيق. وقد يعمل مسجدك بأوقات أخرى، فتأكد منه، وخصوصا في الصيام. وقد تخطئ البوصلة قرب المعادن.",
+    "وقد يفوّت الهاتف أذانا أو منبها، مثلا حين تضعف بطاريته، فلا تعتمد على التطبيق وحده. ولسنا مسؤولين عن عبادة فاتت أو تقدمت أو تأخرت بسببه."
+   ],
+   [
+    "ما لك وما لنا وما لغيرنا",
+    "ما تكتبه وتحفظه ملك لك، وحفظ نسخة احتياطية منه عليك. واسم التطبيق وتصميمه وصوره لنا. أما نص القرآن والخطوط والترجمات والتفسير والتسجيلات فلأصحابها المذكورين في «الشكر والمصادر»، وبشروطهم.",
+    "Apple وiPhone وiPad وApple Watch وApp Store علامات تجارية لشركة Apple Inc. ‏وAndroid وGoogle Play علامتان تجاريتان لشركة Google LLC."
+   ],
+   [
+    "إذا حدث خطأ",
+    "نقدم لك التطبيق والموقع كما هما، بلا أي ضمان. وبقدر ما يسمح القانون لسنا مسؤولين عن خسارة أو ضرر من استخدامهما، ولا عن أكثر مما دفعته، وهو لا شيء.",
+    "وإذا طالبنا أحد بشيء لأنك خالفت هذه الشروط فالتكلفة عليك، بقدر ما يسمح القانون. ولا ينقص شيء من هذا حقوقا يمنحك إياها القانون."
+   ],
+   [
+    "التغييرات",
+    "قد نغيّر التطبيق أو نوقفه، وقد نغيّر هذه الشروط. والتاريخ في الأعلى هو تاريخ آخر تغيير. وإذا خالفت الشروط فلا يحق لك بعدها استخدام التطبيق. وإذا اختلفت ترجمة عن النص الإنجليزي فالمعتمد هو الإنجليزي."
+   ],
+   [
+    "القانون",
+    "يسري قانون ولاية كاليفورنيا، وتحكم محاكمها. وإذا كنت تعيش في بلد آخر فلك حماية قانونه ويمكنك اللجوء إلى محاكمه. ونرجو أن تراسلنا أولا لنصلح الأمر."
+   ],
+   [
+    "App Store وGoogle Play",
+    "في App Store يسري أيضا ترخيص Apple المعتاد للتطبيقات، وفي Google Play تسري أيضا شروط Google. وهذه الشروط بينك وبيننا. وليست Apple ولا Google مسؤولة عن التطبيق، لكن يحق لشركة Apple أن تطالب بتنفيذ هذه الشروط."
+   ],
+   [
+    "التواصل",
+    "راسلنا على contact@bluetomatostudio.com."
+   ]
+  ]
+ },
+ "ur": {
+  "privacy": [
+   [
+    "ہم کیا جمع کرتے ہیں",
+    "Quran Pages آپ کے بارے میں کچھ جمع نہیں کرتی۔ کوئی اکاؤنٹ نہیں بنانا پڑتا، اور ایپ میں نہ اشتہار ہیں نہ ٹریکر۔"
+   ],
+   [
+    "آپ کے فون پر کیا رہتا ہے",
+    "آپ کے پڑھنے کی جگہ، بک مارک، نوٹ، قلم کی لکھائی، محفوظ تلاوتیں، نماز کی ترتیبات اور رمضان کا منصوبہ آپ کے فون یا iPad پر رہتے ہیں، جہاں انہیں صرف آپ دیکھ سکتے ہیں۔ Apple Watch نماز کی ترتیبات آپ کے iPhone سے لیتی ہے۔",
+    "ایپ ہٹانے سے یہ سب ہٹ جاتا ہے۔ اگر آپ فون کا بیک اپ لیتے ہیں تو اس میں اس کی نقل ہو سکتی ہے۔"
+   ],
+   [
+    "آپ کی لوکیشن",
+    "ایپ آپ کی لوکیشن صرف تب مانگتی ہے جب آپ ”میری لوکیشن استعمال کریں“ دباتے ہیں۔ آپ کا فون اس سے نماز کے اوقات اور قبلہ معلوم کرتا ہے۔ آپ کے شہر کا نام دکھانے کے لیے وہ Apple کے نقشوں سے پوچھتا ہے، یا زیادہ تر Android فونوں پر Google سے۔",
+    "آپ چاہیں تو فہرست سے شہر چن سکتے ہیں۔"
+   ],
+   [
+    "اطلاع، الارم اور تصویریں",
+    "جب آپ کوئی اطلاع یا الارم چلاتے ہیں تو ایپ اس کی اجازت مانگتی ہے، اور جب آپ تصویر محفوظ کرتے ہیں تو Photos کی۔ وہ تصویر ڈال سکتی ہے، آپ کی تصویریں نہیں دیکھ سکتی۔ وہ نہ مائیکروفون استعمال کرتی ہے نہ کیمرا۔",
+    "فون جھکانے سے سونا چمکتا ہے۔ یہ جھکاؤ فون پر ہی پڑھا جاتا ہے اور محفوظ نہیں ہوتا۔"
+   ],
+   [
+    "انٹرنیٹ",
+    "قرآن، ترجمے، تفسیر اور دعائیں ایپ کے اندر ہیں اور انہیں انٹرنیٹ نہیں چاہیے۔ تلاوتیں everyayah.com، islamhouse.com اور mp3quran.net سے آتی ہیں، زیادہ تر دعاؤں کی آواز hisnmuslim.com سے، اور کچھ اذانیں quranpages.org سے۔ ہر ویب سائٹ کی طرح وہ آپ کے فون کا انٹرنیٹ پتہ دیکھ سکتی ہیں اور یہ کہ اس نے کون سی ریکارڈنگ مانگی۔",
+    "ریٹنگ مانگنے والا کارڈ App Store یا Google Play کا ہے۔ وہ ایپ کو نہیں بتاتا کہ آپ نے کیا چنا۔"
+   ],
+   [
+    "ہماری ویب سائٹ",
+    "quranpages.org پر نہ اشتہار ہیں نہ ٹریکر۔ یہ GitHub پر رکھی ہے، جو سائٹ کی حفاظت کے لیے آنے والوں کے انٹرنیٹ پتے کچھ عرصہ رکھ سکتا ہے۔"
+   ],
+   [
+    "اگر آپ ہمیں لکھیں",
+    "ہم آپ کا پتہ اور پیغام صرف جواب دینے اور مسئلہ حل کرنے کے لیے استعمال کرتے ہیں۔ آپ کہیں تو انہیں مٹا دیتے ہیں۔"
+   ],
+   [
+    "بچے",
+    "ایپ ہر عمر کے لیے ہے۔ یہ بچوں کے بارے میں بھی کچھ جمع نہیں کرتی۔"
+   ],
+   [
+    "آپ کے حقوق",
+    "یورپ کا GDPR اور کیلیفورنیا کا CCPA جیسے قانون آپ کو حق دیتے ہیں کہ کسی کمپنی کے پاس آپ کے بارے میں جو کچھ ہے اسے دیکھیں، درست کرائیں یا مٹوائیں۔ ہمارے پاس ایپ سے کچھ نہیں آتا۔ اگر آپ نے ہمیں لکھا ہے تو کہیے، ہم ایک مہینے کے اندر یہ کر دیں گے۔ آپ اپنے ملک کے ڈیٹا کے تحفظ کے ادارے سے شکایت بھی کر سکتے ہیں۔",
+    "ہم کسی کی ذاتی معلومات نہ بیچتے ہیں نہ کسی کو دیتے ہیں۔"
+   ],
+   [
+    "تبدیلیاں",
+    "جب یہ تحریر بدلتی ہے تو اوپر کی تاریخ بھی بدلتی ہے۔ اگر ترجمہ انگریزی سے مختلف ہو تو انگریزی معتبر ہے۔"
+   ],
+   [
+    "ہم کون ہیں",
+    "Quran Pages کو Blue Tomato Studio LLC نے بنایا ہے۔ ہمیں contact@bluetomatostudio.com پر لکھیں۔"
+   ]
+  ],
+  "terms": [
+   [
+    "ان شرائط کو ماننا",
+    "Quran Pages کو Blue Tomato Studio LLC نے بنایا ہے۔ ایپ یا quranpages.org استعمال کرنے سے آپ ان شرائط کو مانتے ہیں۔"
+   ],
+   [
+    "قیمت",
+    "ایپ مفت ہے اور مفت رہے گی۔ اس میں نہ اشتہار ہیں، نہ سبسکرپشن، نہ خریدنے کی کوئی چیز۔"
+   ],
+   [
+    "ایپ کا استعمال",
+    "اسے اپنے لیے، اپنے فون یا iPad پر، اور قانون کے مطابق استعمال کریں۔ مہربانی کر کے اسے نقل نہ کریں، نہ بیچیں، نہ کھولیں، نہ اس کا مواد نکالیں، سوائے اس کے کہ قانون اجازت دے۔"
+   ],
+   [
+    "قرآن سیکھنا",
+    "ایپ مشق میں مدد کرتی ہے۔ وہ آپ کو سن نہیں سکتی اور نہ تلاوت درست کر سکتی ہے، اس لیے استاد کو سنائیں۔ اس میں کوئی بات فتویٰ نہیں۔ فتوے کے لیے عالم سے پوچھیں۔"
+   ],
+   [
+    "قرآن کا متن",
+    "ہم پوری احتیاط کرتے ہیں کہ ہر صفحہ چھپے ہوئے مصحف کے مطابق ہو۔ اگر کہیں فرق ملے تو چھپے ہوئے مصحف پر چلیں اور ہمیں فوراً لکھیں۔ ترجمے اور تفسیر ان کے مترجموں اور علماء کا کام ہیں۔"
+   ],
+   [
+    "نماز کے اوقات",
+    "نماز کے اوقات، قبلہ اور اسلامی تاریخ ایپ حساب سے نکالتی ہے۔ آپ کی مسجد کے اوقات مختلف ہو سکتے ہیں، اس لیے وہاں سے پوچھ لیں، خاص طور پر روزے میں۔ دھات کے پاس قبلہ نما غلط ہو سکتا ہے۔",
+    "فون سے اذان یا الارم رہ سکتا ہے، مثلاً جب بیٹری کم ہو۔ صرف ایپ پر بھروسا نہ کریں۔ اس کی وجہ سے جو عبادت رہ جائے یا آگے پیچھے ہو، ہم اس کے ذمہ دار نہیں۔"
+   ],
+   [
+    "کیا کس کا ہے",
+    "جو آپ لکھتے اور محفوظ کرتے ہیں وہ آپ کا ہے، اور اس کا بیک اپ رکھنا آپ کا کام ہے۔ ایپ کا نام، ڈیزائن اور تصویریں ہماری ہیں۔ قرآن کا متن، فونٹ، ترجمے، تفسیر اور ریکارڈنگ ان لوگوں کی ہیں جن کے نام ”شکریہ اور ذرائع“ میں ہیں، انہی کی شرائط پر۔",
+    "Apple، iPhone، iPad، Apple Watch اور App Store کمپنی Apple Inc. کے ٹریڈ مارک ہیں۔ Android اور Google Play کمپنی Google LLC کے ٹریڈ مارک ہیں۔"
+   ],
+   [
+    "اگر کچھ غلط ہو جائے",
+    "ہم ایپ اور ویب سائٹ جیسی ہیں ویسی ہی دیتے ہیں، کسی ضمانت کے بغیر۔ جہاں تک قانون اجازت دے، ان کے استعمال سے ہونے والے نقصان کے ہم ذمہ دار نہیں، اور اس رقم سے زیادہ کے کبھی نہیں جو آپ نے دی، یعنی کچھ نہیں۔",
+    "اگر آپ کے ان شرائط کو توڑنے کی وجہ سے کوئی ہم پر دعویٰ کرے تو اس کا خرچ آپ دیں گے، جہاں تک قانون اجازت دے۔ اس سے آپ کے وہ حقوق کم نہیں ہوتے جو قانون آپ کو دیتا ہے۔"
+   ],
+   [
+    "تبدیلیاں",
+    "ہم ایپ کو بدل یا بند کر سکتے ہیں، اور یہ شرائط بھی بدل سکتے ہیں۔ اوپر کی تاریخ آخری تبدیلی کی ہے۔ اگر آپ شرائط توڑیں تو پھر ایپ استعمال نہیں کر سکتے۔ اگر ترجمہ انگریزی سے مختلف ہو تو انگریزی معتبر ہے۔"
+   ],
+   [
+    "قانون",
+    "کیلیفورنیا کا قانون لاگو ہے اور فیصلہ وہیں کی عدالتیں کرتی ہیں۔ اگر آپ کسی اور ملک میں رہتے ہیں تو وہاں کے قانون کا تحفظ آپ کو حاصل ہے اور آپ وہاں کی عدالت جا سکتے ہیں۔ پہلے ہمیں لکھیں تاکہ ہم معاملہ ٹھیک کر سکیں۔"
+   ],
+   [
+    "App Store اور Google Play",
+    "App Store میں ایپس کے لیے Apple کا عام لائسنس بھی لاگو ہے، اور Google Play میں Google کی شرائط بھی۔ یہ شرائط آپ کے اور ہمارے درمیان ہیں۔ Apple اور Google ایپ کے ذمہ دار نہیں، لیکن Apple ان شرائط پر عمل کروا سکتی ہے۔"
+   ],
+   [
+    "رابطہ",
+    "ہمیں contact@bluetomatostudio.com پر لکھیں۔"
+   ]
+  ]
+ },
+ "id": {
+  "privacy": [
+   [
+    "Apa yang kami kumpulkan",
+    "Quran Pages tidak mengumpulkan apa pun tentang Anda. Tidak perlu membuat akun, dan aplikasi ini tidak berisi iklan atau pelacak."
+   ],
+   [
+    "Apa yang tetap di ponsel Anda",
+    "Tempat baca, penanda, catatan, tulisan pena, tilawah tersimpan, pengaturan salat, dan rencana Ramadan Anda disimpan di ponsel atau iPad Anda, dan hanya Anda yang dapat melihatnya. Apple Watch mengambil pengaturan salat dari iPhone Anda.",
+    "Menghapus aplikasi menghapus semuanya. Jika Anda mencadangkan ponsel, cadangannya bisa berisi salinannya."
+   ],
+   [
+    "Lokasi Anda",
+    "Aplikasi meminta lokasi Anda hanya saat Anda mengetuk “Gunakan lokasi saya”. Dari situ ponsel Anda menghitung waktu salat dan arah kiblat. Untuk menampilkan nama kota Anda, ponsel bertanya kepada peta Apple, atau Google di sebagian besar ponsel Android.",
+    "Anda juga bisa memilih kota dari daftar."
+   ],
+   [
+    "Notifikasi, alarm, dan foto",
+    "Aplikasi meminta izin notifikasi atau alarm saat Anda menyalakannya, dan izin Foto saat Anda menyimpan gambar. Aplikasi bisa menambahkan gambar, tetapi tidak bisa melihat foto Anda. Aplikasi tidak memakai mikrofon atau kamera.",
+    "Emasnya berkilau saat ponsel dimiringkan. Kemiringan itu dibaca di ponsel dan tidak disimpan."
+   ],
+   [
+    "Internet",
+    "Al-Qur’an, terjemahan, tafsir, dan doa ada di dalam aplikasi dan tidak perlu internet. Tilawah berasal dari everyayah.com, islamhouse.com, dan mp3quran.net, sebagian besar suara doa dari hisnmuslim.com, dan beberapa azan dari quranpages.org. Seperti situs lain, mereka bisa melihat alamat internet ponsel Anda dan rekaman yang diminta.",
+    "Kartu permintaan nilai adalah milik App Store atau Google Play. Kartu itu tidak memberi tahu aplikasi apa pilihan Anda."
+   ],
+   [
+    "Situs kami",
+    "quranpages.org tidak berisi iklan atau pelacak. GitHub, tempat situs ini berada, bisa menyimpan alamat internet pengunjung untuk sementara demi keamanan situs."
+   ],
+   [
+    "Jika Anda menulis kepada kami",
+    "Kami memakai alamat dan pesan Anda hanya untuk menjawab dan memperbaiki masalahnya. Kami menghapusnya jika Anda meminta."
+   ],
+   [
+    "Anak-anak",
+    "Aplikasi ini cocok untuk segala usia, dan juga tidak mengumpulkan apa pun dari anak-anak."
+   ],
+   [
+    "Hak Anda",
+    "Hukum seperti GDPR di Eropa dan CCPA di California memberi Anda hak untuk melihat, memperbaiki, atau menghapus apa yang disimpan sebuah perusahaan tentang Anda. Kami tidak menyimpan apa pun dari aplikasi. Jika Anda pernah menulis kepada kami, mintalah dan kami akan melakukannya dalam sebulan. Anda juga bisa mengadu ke lembaga perlindungan data di negara Anda.",
+    "Kami tidak menjual atau membagikan informasi pribadi."
+   ],
+   [
+    "Perubahan",
+    "Jika tulisan ini berubah, tanggal di atas ikut berubah. Jika terjemahan berbeda dari bahasa Inggris, yang berlaku adalah bahasa Inggris."
+   ],
+   [
+    "Siapa kami",
+    "Quran Pages dibuat oleh Blue Tomato Studio LLC. Tulis kepada kami di contact@bluetomatostudio.com."
+   ]
+  ],
+  "terms": [
+   [
+    "Persetujuan Anda",
+    "Quran Pages dibuat oleh Blue Tomato Studio LLC. Dengan memakai aplikasi atau quranpages.org, Anda menyetujui ketentuan ini."
+   ],
+   [
+    "Harga",
+    "Aplikasi ini gratis dan akan tetap gratis. Tidak ada iklan, langganan, atau apa pun yang harus dibeli."
+   ],
+   [
+    "Memakai aplikasi",
+    "Pakailah untuk diri Anda sendiri, di perangkat Anda sendiri, dan sesuai hukum. Mohon jangan menyalin, menjual, membongkar, atau mengambil isinya, kecuali jika hukum mengizinkan."
+   ],
+   [
+    "Belajar Al-Qur’an",
+    "Aplikasi ini membantu Anda berlatih. Aplikasi tidak bisa mendengar atau memperbaiki bacaan Anda, jadi bacalah di depan guru. Tidak ada fatwa di dalamnya. Untuk fatwa, tanyakan kepada ulama."
+   ],
+   [
+    "Teks Al-Qur’an",
+    "Kami sangat menjaga agar setiap halaman sama dengan mushaf cetak. Jika Anda menemukan perbedaan, ikuti mushaf cetak dan segera tulis kepada kami. Terjemahan dan tafsir adalah karya para penerjemah dan ulamanya."
+   ],
+   [
+    "Waktu salat",
+    "Waktu salat, arah kiblat, dan tanggal Hijriah dihitung oleh aplikasi. Masjid Anda bisa memakai waktu lain, jadi periksalah di sana, terutama saat berpuasa. Kompas bisa salah di dekat logam.",
+    "Ponsel bisa melewatkan azan atau alarm, misalnya saat baterainya lemah. Mohon jangan hanya mengandalkan aplikasi. Kami tidak bertanggung jawab atas ibadah yang terlewat, terlalu awal, atau terlambat karenanya."
+   ],
+   [
+    "Milik siapa",
+    "Apa yang Anda tulis dan simpan adalah milik Anda, dan mencadangkannya adalah urusan Anda. Nama, desain, dan gambar aplikasi adalah milik kami. Teks Al-Qur’an, huruf, terjemahan, tafsir, dan rekaman adalah milik mereka yang disebut di “Terima kasih dan sumber”, dengan ketentuan mereka sendiri.",
+    "Apple, iPhone, iPad, Apple Watch, dan App Store adalah merek dagang Apple Inc. Android dan Google Play adalah merek dagang Google LLC."
+   ],
+   [
+    "Jika ada yang salah",
+    "Kami memberikan aplikasi dan situs ini apa adanya, tanpa jaminan apa pun. Sejauh diizinkan hukum, kami tidak bertanggung jawab atas kerugian atau kerusakan karena memakainya, dan tidak pernah lebih dari yang Anda bayar, yaitu nol.",
+    "Jika seseorang menuntut kami karena Anda melanggar ketentuan ini, biayanya Anda tanggung, sejauh diizinkan hukum. Semua ini tidak mengurangi hak yang diberikan hukum kepada Anda."
+   ],
+   [
+    "Perubahan",
+    "Kami dapat mengubah atau menghentikan aplikasi, dan mengubah ketentuan ini. Tanggal di atas adalah tanggal perubahan terakhir. Jika Anda melanggar ketentuan, Anda tidak boleh lagi memakai aplikasi. Jika terjemahan berbeda dari bahasa Inggris, yang berlaku adalah bahasa Inggris."
+   ],
+   [
+    "Hukum",
+    "Hukum California berlaku, dan pengadilannya yang memutuskan. Jika Anda tinggal di negara lain, Anda tetap dilindungi hukumnya dan boleh memakai pengadilannya. Mohon tulis dulu kepada kami agar kami bisa memperbaikinya."
+   ],
+   [
+    "App Store dan Google Play",
+    "Di App Store, lisensi standar Apple untuk aplikasi juga berlaku. Di Google Play, ketentuan Google juga berlaku. Ketentuan ini adalah antara Anda dan kami. Apple dan Google tidak bertanggung jawab atas aplikasi, tetapi Apple boleh menegakkan ketentuan ini."
+   ],
+   [
+    "Kontak",
+    "Tulis kepada kami di contact@bluetomatostudio.com."
+   ]
+  ]
+ }
+}

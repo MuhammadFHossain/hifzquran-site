@@ -19,20 +19,19 @@ python3 tools/check_site.py       # must say "all clear"
 
 What 5.1 brings (the three painted prints to choose from, the new screens and widgets, the page that repeats, the
 Ramadan section, day and night side by side, the new film, the larger counts)
-stands in `src` between `<!--[5.1]-->` and `<!--[/5.1]-->` (the front page, and a few lines of Support, Privacy and Terms), and its pictures are
+stands in `src` between `<!--[5.1]-->` and `<!--[/5.1]-->` (the front page, and a few lines of Support), and its pictures are
 the `51-` files in `assets/shots`. The new icon came with 5.1 too: `tools/build.py` puts the icon and the share card of
 its version, from `src/img`, into `assets/img`. None of it is on the page until 5.1 is built. Before that day:
 
-1. The screens were held against the finished app on 25 December 2026 (iPhone 113, Android 42): right, or close enough
-   to stay. No picture is still to come. If the app changes again, take the store's new screens with
+1. The screens are the app's of 26 December 2026 (iPhone 132), with its new letter. Four pictures still show the look before
+   it and wait for new screens: `51-dua-evening`, `51-pen`, the three widgets and the iPad film. To change one, take the store's new screens with
    `python3 tools/export_assets.py <name> mats`, and the widgets with `home`. Those taken by hand are in `NEW` and
    need `CAPTURES=<folder>`; `51-m1` is newer than those (its painted page is from iPhone 116, without the stray gold
    line in al-Fatihah's circle), so do not make it again from an older folder. If the reader's screen moves, `AYAT` in `site.js` says where ayat 1 to 5 of Al-Mulk stand on it.
-2. The phone film is from the store's recordings of 27 December, in the app's new look and font. The iPad film (26 December) and
-   the screens of the app on the page still show the look before it. If those change: `tools/site_film.py iphone` or
-   `ipad`, then `tools/export_assets.py films`.
+2. The phone film is from the store's recordings of 27 December. When the store's iPad recordings are there: `tools/site_film.py ipad`, then `tools/export_assets.py films`.
 3. Read every line against the app that ships, the counts below, and the size of the app on Support
-   (203.6 MB for 4.9). Put that day's date on Privacy and Terms. "Every line of the Indopak was checked against the printed book"
+   (203.6 MB for 4.9). Privacy and Terms are the app's own words: copy `HifzQuran/Resources/legal.json` to `src` again if
+   it has changed, and never edit them here. "Every line of the Indopak was checked against the printed book"
    has to be true that day.
 4. Change the date in `sitemap.xml`.
 
@@ -61,7 +60,7 @@ Checked in the app's own files on 23 December 2026 (`~/Developer/HifzQuran`).
 src/*.html        the five pages, both versions. tools/build.py makes the ones below from them
 src/img           the icon and the share card of each version (now, 5.1). Never change them in assets/img
 index.html        the front page
-privacy.html      Privacy Policy (both stores need its address)
+privacy.html      Privacy, in the app's own words (both stores need its address)
 terms.html        Terms of Use, beside Apple's standard EULA and Google Play's terms
 support.html      Support (Apple needs its address)
 404.html          not found
@@ -78,7 +77,7 @@ assets/shots      screens of the app, and the films. An opening page also has a 
                   and Classic has -pour, the film of its marbling
 assets/img        the icon, the share card and the two official store badges. Google's comes from
                   play.google.com/intl/en_us/badges, with its empty margin cut off
-assets/fonts      Alice (OFL) and the mushaf's own typed face for the One ayah card (KFGQPC)
+assets/fonts      Alegreya (OFL), as the app has it, and the mushaf's own typed face for the One ayah card (KFGQPC)
 adhans/           the eight adhans the app fetches when someone chooses one. Copied as they
                   are from the app's Site/adhans. The app refuses a file that is changed by
                   one byte, so never edit or re-encode one here
@@ -89,8 +88,8 @@ tools/
   export_assets.py  cuts the screens and films from the store kit; `paint` makes the -bare and -time copies, `new` the pour of Classic,
                     `ayah` the ayah at the foot from the app's page font, and the way of the pen that writes it,
                     `icon` the 5.1 icon with the app's own painter
-  site_film.py      films the store's 5.1 film again with its titles in Alice
-  subset_fonts.py   cuts Alice down to the letters used
+  site_film.py      films the store's 5.1 film again with its titles smaller and in one colour
+  subset_fonts.py   cuts Alegreya down to the letters used
   shoot_site.py     photographs the site with Chrome
 ```
 

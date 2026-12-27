@@ -2,7 +2,7 @@
    coloured ground, and pages of paper lying in it, as in the app.
    What moves is in garden.js and site.js. Nothing enters on scroll; words never move. */
 
-@font-face { font-family: Alice; src: url("fonts/Alice.woff") format("woff"); font-display: swap; }
+@font-face { font-family: Alegreya; src: url("fonts/Alegreya.woff") format("woff"); font-display: swap; }
 /* The mushaf's own face, for the One ayah card. site.js fetches it when the card comes near. */
 @font-face { font-family: UthmanicHafs; src: url("fonts/UthmanicHafsV22.ttf") format("truetype"); font-display: block; }
 
@@ -49,7 +49,7 @@ body > header { view-transition-name: in-top; } main { view-transition-name: in-
 ::view-transition-new(in-top), ::view-transition-new(in-main), ::view-transition-new(in-foot) { animation: come .3s ease-out .14s both; }
 @keyframes come { from { opacity: 0; } }
 body { margin: 0; position: relative; isolation: isolate; color: var(--cream); background: var(--blue) url("art/ground.webp") 50% 0 / 512px; background-blend-mode: soft-light; transition: background-color .6s ease;
-  font: 1.0625rem/1.55 Alice, "Iowan Old Style", Palatino, Georgia, serif; font-synthesis: none; text-wrap: pretty; -webkit-text-size-adjust: 100%; overflow-wrap: break-word; }
+  font: 1.0625rem/1.55 Alegreya, "Iowan Old Style", Palatino, Georgia, serif; font-synthesis: none; text-wrap: pretty; -webkit-text-size-adjust: 100%; overflow-wrap: break-word; }
 body[data-print] { background-color: var(--ground); }
 @media (min-width: 1100px) { body { font-size: 1.1875rem; } }
 h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
@@ -223,7 +223,7 @@ html:not(.js) .prints, html:not(.js) .turner .cartouche, html:not(.js) .hush { d
 .cartouche.blue { color: #FBF5E6; border-image-source: url("art/cartouche-blue.svg"); }
 
 /* ---- Ramadan: the first 17 of the thirty pieces, on the screen of day 18. Each is a drawing that hides the painting, and gives way to it ---- */
-.thirty { position: absolute; left: calc(7px + (100% - 14px) * .10455); top: calc(7px + (100% - 14px) * .46374); width: calc((100% - 14px) * .79091); height: calc((100% - 14px) * .30335); display: grid; grid-template: repeat(5, 1fr) / repeat(6, 1fr); }
+.thirty { position: absolute; left: calc(7px + (100% - 14px) * .10455); top: calc(7px + (100% - 14px) * .47280); width: calc((100% - 14px) * .79091); height: calc((100% - 14px) * .30335); display: grid; grid-template: repeat(5, 1fr) / repeat(6, 1fr); }
 .thirty > i { background: url("shots/51-thirty-sketch.webp") 0 0 / 600% 500%; transition: --p .9s ease-out;
   -webkit-mask: radial-gradient(circle at var(--ox) var(--oy), transparent calc(var(--p) * 130% - 30%), #000 calc(var(--p) * 130%)); mask: radial-gradient(circle at var(--ox) var(--oy), transparent calc(var(--p) * 130% - 30%), #000 calc(var(--p) * 130%)); }
 .thirty > .done { --p: 1; }
@@ -308,25 +308,18 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
 /* ---- the reading pages: support, privacy, terms, not found ---- */
 .slim { padding: 0 0 clamp(28px, 4vw, 52px); }
 .page.doc { padding: var(--s3) max(calc(var(--side) - var(--gut)), calc(50% - 21rem)); }
-.doc h2 { font-size: 1.75rem; line-height: 1.2; margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--rule); text-box: normal; }
-.doc h1 { font-size: clamp(2.5rem, 5vw, 4rem); }
-.doc h3 { margin-top: 32px; }
-.doc p, .doc ul, .doc ol { margin-top: 14px; }
-.doc ul, .doc ol { padding-left: 1.3em; }
-.doc li + li { margin-top: 6px; }
-.doc :is(li > strong:first-child, summary ~ p :is(strong, em)) { color: var(--goldtext); }   /* the names of buttons, and what a line is about */
+.doc h2 { margin-top: var(--s2); font-size: clamp(1.375rem, 1.75vw, 1.5rem); line-height: 1.25; letter-spacing: 0; }
+.doc h1 { font-size: clamp(2.25rem, 4vw, 3rem); }
+.doc p { margin-top: 14px; }
+.doc summary ~ p :is(strong, em) { color: var(--goldtext); }   /* the names of buttons */
 .doc .lead { margin-top: 26px; font-size: clamp(1.1875rem, 1.75vw, 1.5rem); line-height: 1.45; }
 .doc .updated, .doc .ref { color: var(--soft); font-size: 1rem; }
-.doc table { border-collapse: collapse; width: 100%; margin-top: 16px; }
-.doc th, .doc td { text-align: left; vertical-align: top; font-weight: 400; padding: 12px 16px 12px 0; border-top: 1px solid var(--rule); }
 .lost { min-height: 100vh; padding: clamp(96px, 20vh, 220px) 0 0; }
-.callout { margin-top: 32px; }
-.signoff { margin-top: 56px; }
-.help h2 { border-top: 0; padding-top: 0; } .help .questions { --plus: var(--goldtext); max-width: none; margin-top: 8px; } .help .questions details { border-color: var(--rule); } .help details > p { margin: 0; } .help details > p:not(:last-child) { padding-bottom: 14px; }
+.help .questions { --plus: var(--goldtext); max-width: none; margin-top: 8px; } .help .questions details { border-color: var(--rule); } .help details > p { margin: 0; } .help details > p:not(:last-child) { padding-bottom: 14px; }
 
 /* ---- from the widest down ---- */
 /* a browser without text-box (Firefox): the same heights by hand */
-@supports not (text-box: trim-both cap alphabetic) { .hero :is(h1, .first) { position: relative; top: -.23em; margin-bottom: -.47em; } .hero .first { top: -.35em; margin-bottom: -.7em; } }
+@supports not (text-box: trim-both cap alphabetic) { .hero :is(h1, .first) { position: relative; top: -.19em; margin-bottom: -.39em; } .hero .first { top: -.35em; margin-bottom: -.7em; } }
 /* the words in one row over the book, as wide as the book */
 @media (min-width: 720px) and (max-aspect-ratio: 27/20) {
   .hero { --rest: calc(var(--head) + 36px + var(--g) + 50px + 2 * var(--g) + var(--names)); --row: max(var(--book), 590px); }
@@ -352,7 +345,7 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
 }
 @media (min-width: 561px) {
   .duet { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(32px, 7vw, 104px); max-width: calc(920px + 2 * var(--side)); text-align: left; }
-  .duet .phone { width: min(clamp(220px, 35vw, 330px), var(--phone)); } .turned { grid-template-columns: auto minmax(0, 1fr); }
+  .duet h2 { font-size: clamp(1.75rem, 4.5vw, 3.75rem); } .duet .phone { width: min(clamp(220px, 35vw, 330px), var(--phone)); } .turned { grid-template-columns: auto minmax(0, 1fr); }
 }
 @media (min-width: 561px) and (max-width: 799px) {
   .duet { gap: 32px; } .duet .phone { width: min(clamp(200px, 35vw, 330px), var(--phone)); }
@@ -373,7 +366,7 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
   .screen { border-width: 6px; --r: 18px; --v: 18px; } .screen img { --r: 12px; --v: 12px; }
   .phone { padding: 5px; } #again > span { inset: 5px; }
   .one { border-width: 15px; border-image-width: 60px; padding: 26px 8px 8px; } .ayah .en { padding: 0 10px; } .rosette { top: -7.5px; width: 42px; height: 42px; margin: -21px; font-size: 1.0625rem; }
-  .thirty { left: calc(5px + (100% - 10px) * .10455); top: calc(5px + (100% - 10px) * .46374); width: calc((100% - 10px) * .79091); height: calc((100% - 10px) * .30335); }
+  .thirty { left: calc(5px + (100% - 10px) * .10455); top: calc(5px + (100% - 10px) * .47280); width: calc((100% - 10px) * .79091); height: calc((100% - 10px) * .30335); }
   .turned > .phone { order: 0; }
   .nights img { left: 3.6%; }
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Films the store's 5.1 film again for the site, with its titles in the site's own letter: upright, in one colour.
+"""Films the store's 5.1 film again for the site, with its titles in one colour and clear of the flowers.
 
     python3 tools/site_film.py iphone        # then ipad; about 6 minutes each, into /tmp/site-films
     python3 tools/export_assets.py films     # makes the light copies the page shows
@@ -8,10 +8,9 @@ The store's stage is copied, never changed. It needs the store's recordings of t
 """
 import os, re, shutil, subprocess, sys
 
-ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 STAGE = os.path.expanduser("~/hifz-wt-store-41/AppStore/video51/stage")
 OUT = "/tmp/site-films"
-SMALLER = .8            # our titles beside the store's: this letter is wider, and must stay clear of the flowers
+SMALLER = .78           # our titles beside the store's
 
 
 def change(name, *pairs):
@@ -24,10 +23,9 @@ def change(name, *pairs):
 
 def stage():
     shutil.copytree(STAGE, f"{OUT}/stage", ignore=lambda d, names: {"art", "f", "node_modules"} & set(names), dirs_exist_ok=True)
-    shutil.copy(f"{ROOT}/tools/fonts/Alice-Regular.ttf", f"{OUT}/stage/fonts/Alice.ttf")
     for d in ("art", "f", "node_modules"):
         if not os.path.lexists(f"{OUT}/stage/{d}"): os.symlink(f"{STAGE}/{d}", f"{OUT}/stage/{d}")
-    change("stage.html", (r"fonts/QuranPagesBook-Medium\.ttf", "fonts/Alice.ttf"), (r"(\.cap i\{font-style:normal);color:#\w+", r"\1"), (r"\.saff i\{[^}]*\}", ""))
+    change("stage.html", (r"(\.cap i\{font-style:normal);color:#\w+", r"\1"), (r"\.saff i\{[^}]*\}", ""))
     change("films.js", (r"\bsize: (\d+)", lambda m: f"size: {round(int(m[1]) * SMALLER)}"))
 
 

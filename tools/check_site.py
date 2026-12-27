@@ -15,6 +15,7 @@
    Our own words do not make things act like people (SLOP below).
 4. The five pages are what tools/build.py makes from src, today's pages name
    nothing of 5.1, and nothing in them breaks their own security rule.
+   Privacy and Terms are the app's own words (legal.json), and may name what 5.1 uses.
 5. The garden may move, but nothing enters on scroll: no reveal, no slide or
    fade in, no scroll-driven or smooth scrolling (DESIGN.md, Movement).
 6. Every picture, film, font and page a page asks for is here.
@@ -29,7 +30,7 @@ SITE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 # The app's text, read from its 4.0 branch in the app's repo (git show, so no
 # checkout of it is needed; the 4.0 worktree may be gone after a merge).
 APP_REPO = os.path.expanduser("~/Developer/HifzQuran")
-APP_REFS = ("feature/illuminated", "main")
+APP_REFS = ("feature/illuminated", "main", "feature/ramadan-1448")
 
 def app_json(name):
     import subprocess
@@ -119,10 +120,14 @@ for path in sorted(glob.glob(f"{SITE}/src/*.html")):
     page = open(f"{SITE}/{name}", encoding="utf-8").read()
     if page != build.build(want, open(path, encoding="utf-8").read(), name):
         fail(f"{name} is not what src/{name} makes: run tools/build.py " + " ".join(want))
-    if "now" in want and re.search(r"shots/51-|\b5\.1\b|\b101 duas|\b34\b|mp3quran|suhoor alarm for", page):
+    if "now" in want and name != "privacy.html" and re.search(r"shots/51-|\b5\.1\b|\b101 duas|\b34\b|mp3quran|suhoor alarm for", page):
         fail(f"{name} speaks of 5.1 before it is live")
     if re.search(r"""\sstyle=["']|\son[a-z]+=["']""", page):
         fail(f"{name}: a style or a script inside a tag, which the page's own security rule stops")
+
+# Privacy and Terms say what the app's own page says.
+if json.load(open(f"{SITE}/src/legal.json", encoding="utf-8")) != app_json("legal.json"):
+    fail("src/legal.json is not the app's: copy HifzQuran/Resources/legal.json again")
 
 for name in ("styles.css", "site.js", "garden.js"):
     code = open(f"{SITE}/assets/{name}", encoding="utf-8").read()
