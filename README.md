@@ -28,7 +28,8 @@ its version, from `src/img`, into `assets/img`. None of it is on the page until 
    `python3 tools/export_assets.py <name> mats`, and the widgets with `home`. Those taken by hand are in `NEW` and
    need `CAPTURES=<folder>`; `51-m1` is newer than those (its painted page is from iPhone 116, without the stray gold
    line in al-Fatihah's circle), so do not make it again from an older folder. If the reader's screen moves, `AYAT` in `site.js` says where ayat 1 to 5 of Al-Mulk stand on it.
-2. Both films are drawn from the store's final recordings (26 December). If those change: `tools/site_film.py iphone` or
+2. The phone film is from the store's recordings of 27 December, in the app's new look and font. The iPad film (26 December) and
+   the screens of the app on the page still show the look before it. If those change: `tools/site_film.py iphone` or
    `ipad`, then `tools/export_assets.py films`.
 3. Read every line against the app that ships, the counts below, and the size of the app on Support
    (203.6 MB for 4.9). Put that day's date on Privacy and Terms. "Every line of the Indopak was checked against the printed book"
