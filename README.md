@@ -23,12 +23,12 @@ stands in `src` between `<!--[5.1]-->` and `<!--[/5.1]-->` (the front page, and 
 the `51-` files in `assets/shots`. The new icon came with 5.1 too: `tools/build.py` puts the icon and the share card of
 its version, from `src/img`, into `assets/img`. None of it is on the page until 5.1 is built. Before that day:
 
-1. The screens are the app's of 26 December 2026 (iPhone 132), with its new letter. Four pictures still show the look before
-   it and wait for new screens: `51-dua-evening`, `51-pen`, the three widgets and the iPad film. To change one, take the store's new screens with
-   `python3 tools/export_assets.py <name> mats`, and the widgets with `home`. Those taken by hand are in `NEW` and
+1. The screens are the app's of 26 and 27 December 2026 (iPhone 132 and 139), with its new letter. To change one, take the store's new screens with
+   `python3 tools/export_assets.py <name> mats`, and the widgets by their own names. The evening duas, the pen and
+   the widgets were taken for the site: their screens are in the folder `MINE` names. Those taken by hand are in `NEW` and
    need `CAPTURES=<folder>`; `51-m1` is newer than those (its painted page is from iPhone 116, without the stray gold
    line in al-Fatihah's circle), so do not make it again from an older folder. If the reader's screen moves, `AYAT` in `site.js` says where ayat 1 to 5 of Al-Mulk stand on it.
-2. The phone film is from the store's recordings of 27 December. When the store's iPad recordings are there: `tools/site_film.py ipad`, then `tools/export_assets.py films`.
+2. Both films are from the store's recordings of 27 December. To make one again: `tools/site_film.py iphone` or `ipad`, then `tools/export_assets.py films`.
 3. Read every line against the app that ships, the counts below, and the size of the app on Support
    (203.6 MB for 4.9). Privacy and Terms are the app's own words: copy `HifzQuran/Resources/legal.json` to `src` again if
    it has changed, and never edit them here. "Every line of the Indopak was checked against the printed book"

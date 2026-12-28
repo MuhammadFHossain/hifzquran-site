@@ -22,6 +22,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 KIT = os.path.expanduser("~/hifz-wt-store-41/AppStore")
+MINE = os.path.expanduser("~/Library/Application Support/Claude/side-session-notes/local_2dcce44a-993b-44dd-8c09-1a56375c42a4/site-5.1-screens")     # taken for the site itself
 OUT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "shots"))
 
 PAGE = (22, 232, 1298, 2692)           # a page and its margins on a 1320 x 2868 iPhone
@@ -41,11 +42,11 @@ PICTURES = {
     "night-m": (f"{KIT}/shots/ipad/pad_night.png", (236, 74, 2592, 2044), 1200),
     "night-s": (f"{KIT}/shots/ipad/pad_night.png", (1420, 74, 2592, 2044), 800),
     "pen": (f"{KIT}/shots/ipad/pad_pen.png", None, 1100),
-    # 5.1 in its new letter (26 December, iPhone 132): the store and video sessions' own screens. The pen and the evening
-    # duas are still from before it, and so are the widgets (WIDGETS)
+    # 5.1 in its new letter: the store and video sessions' own screens (iPhone 132). The pen, the evening duas and the
+    # widgets (WIDGETS) were taken for the site from iPhone 139
     "51-mulk": (f"{KIT}/video51/raw/en/iphone/mul0.png", None, 800), "51-ramadan": (f"{KIT}/store51/rawe/ram12.png", None, 800),
-    "51-salah": (f"{KIT}/store51/rawe/salah.png", None, 640), "51-dua": (f"{KIT}/store51/rawe/dua.png", None, 640), "51-dua-evening": (f"{KIT}/store51/raw114/dua-evening.png", None, 640),
-    "51-meaning": (f"{KIT}/store51/rawe/ipad/wmean.png", None, 2000), "51-pen": (f"{KIT}/store51/rawd/ipad/pen.png", None, 1100), "51-meaning-s": (f"{KIT}/store51/rawe/duoi/wmean.png", (274, 40, 1410, 1952), 800),
+    "51-salah": (f"{KIT}/store51/rawe/salah.png", None, 640), "51-dua": (f"{KIT}/store51/rawe/dua.png", None, 640), "51-dua-evening": (f"{MINE}/dua-evening.png", None, 640),
+    "51-meaning": (f"{KIT}/store51/rawe/ipad/wmean.png", None, 2000), "51-pen": (f"{MINE}/pen.png", None, 1100), "51-meaning-s": (f"{KIT}/store51/rawe/duoi/wmean.png", (274, 40, 1410, 1952), 800),
     "51-duo": (f"{KIT}/video51/raw/en/duo/mul0.png", None, 1900),
     "51-day-m": (f"{KIT}/video51/raw/plain/iphone/nurlight.png", None, 900), "51-night-m": (f"{KIT}/video51/raw/plain/iphone/nurnight.png", None, 900),
 }
@@ -90,7 +91,8 @@ def new():
 
 # The widgets, cut out of a whole Home Screen (three times the phone's points): (screen, corner, {name: box})
 WIDGETS = {"": (f"{KIT}/store51/raw/widgets.png", 103, {"widget-day": (114, 402, 1206, 1548), "widget-next": (114, 1620, 624, 2130), "widget-date": (696, 1620, 1206, 2130)}),
-           "home": (f"{KIT}/widgets51/iphone-home-screen-widgets-en-light.png", 98, {"51-widget-day": (80, 270, 1128, 762), "51-widget-next": (80, 872, 572, 1364), "51-widget-quran": (636, 872, 1128, 1364)})}
+           "51-widget-day": (f"{MINE}/widget-medium.png", 102, {"51-widget-day": (48, 360, 1140, 870)}), "51-widget-next": (f"{MINE}/widget-small.png", 102, {"51-widget-next": (48, 360, 558, 870)}),
+           "51-widget-quran": (f"{MINE}/widget-quran.png", 102, {"51-widget-quran": (57, 984, 567, 1494)})}
 
 
 def widgets(which):
