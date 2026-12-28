@@ -13,7 +13,6 @@ Edit the page in `src`, never the one beside it, then write the pages for the ve
 ```
 python3 tools/build.py now        # 4.9 on iPhone, 5.0 on Android
 python3 tools/build.py 5.1        # the day 5.1 is live on both stores
-python3 tools/build.py 5.1 es     # the same, with Spanish: the day the app has Spanish (5.2)
 python3 tools/build.py 5.1 try    # the same, with the section that opens the demo in /try/
 python3 tools/check_site.py       # must say "all clear"
 ```
@@ -44,8 +43,8 @@ script runs but our own. A `style=""` or `onclick=""` in a page does not work fo
 
 ## Languages
 
-The site is in the languages of the app: English at the top, and `ar/ ur/ fr/ id/` (and `es/`, built with `es`) with the same
-four pages each. `src/*.html` is English and the only page to edit. `src/words/<language>.json` has every English
+The site is in the languages of the app: English at the top, and `ar/ ur/ fr/ id/ es/` with the same
+four pages each. The app has Spanish from 5.1: built with `now`, the Spanish pages name its buttons in English. `src/*.html` is English and the only page to edit. `src/words/<language>.json` has every English
 sentence with its translation. Change an English sentence, and `tools/build.py` stops and names it until all five files have
 the new one. A part for some languages only stands between `<!--[ar ur]-->` and `<!--[/ar ur]-->`.
 

@@ -3,7 +3,6 @@
 
     python3 tools/build.py now           # what is in the stores today (4.9 and Android 5.0)
     python3 tools/build.py 5.1           # the day 5.1 is live on both stores
-    python3 tools/build.py 5.1 es        # the day the app itself is in Spanish: /es/ comes in, in the menu too
     python3 tools/build.py 5.1 try       # the same, with the leaf that opens the demo in /try/
 
 In src a part for one version stands between <!--[now]--> and
@@ -34,7 +33,7 @@ import base64, datetime, glob, hashlib, html, json, os, re, shutil, sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 SITE = "https://quranpages.org/"
-PARTS = ("now", "5.1", "try", "no try", "with es", "no es")
+PARTS = ("now", "5.1", "try", "no try")
 NAMES = {"en": "English", "ar": "العربية", "ur": "اردو", "fr": "Français", "id": "Bahasa Indonesia", "es": "Español"}
 RTL = ("ar", "ur")
 GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4.2" ry="9.4"/><path d="M2.6 12h18.8M4.1 7h15.8M4.1 17h15.8"/></svg>'      # a sign, not a word: whoever cannot read the page still finds the menu
@@ -112,6 +111,19 @@ def translate(src, lang, given):
     return src
 
 
+def before_spanish(given):
+    """4.9 is not in Spanish: until 5.1 the Spanish pages name each button in English, as the app shows it."""
+    tag = r"<(strong|em)>(?!free forever)(.*?)</\1>"; plain = {"pestaña Salat": "pestaña Salah", "pestaña Corán": "pestaña Quran", "vista Aleyas": "vista Ayat", "junto a Repetir": "junto a Repeat", "3 veces cada una": "each 3 times", "Claro u Oscuro": "Light o Dark"}
+    out = {}
+    for en, es in given.items():
+        names = iter([m[0] for m in re.finditer(tag, en)])
+        es = re.sub(tag.replace("free forever", "gratis para siempre"), lambda m: next(names), es)
+        for a, b in plain.items(): es = es.replace(a, b)
+        assert next(names, None) is None, en
+        out[en] = es
+    return out
+
+
 def quran(src, lang):
     """The two passages with the app's translation in this language. Arabic needs none."""
     q = json.load(open(f"{ROOT}/src/words/quran.json", encoding="utf-8")).get(lang)
@@ -131,14 +143,15 @@ def pictures(src, lang):
 
 
 def build(want, src, name="index.html", lang="en"):
-    langs = ["en", "ar", "ur", "fr", "id"] + (["es"] if "es" in want else []); parts = [*want, *([] if "try" in want else ["no try"]), "with es" if "es" in want else "no es"]
+    langs = list(NAMES); parts = [*want, *([] if "try" in want else ["no try"])]
     marks = sorted(set(re.findall(r"<!--\[([^/\]][^\]]*)\]-->", src)), key=lambda p: p not in PARTS)
     for p in marks:
         on = p in parts if p in PARTS else lang in p.split(); assert p in PARTS or set(p.split()) <= set(NAMES), p
         src = re.sub(rf"\n?<!--\[{re.escape(p)}\]-->(.*?)<!--\[/{re.escape(p)}\]-->", (lambda m: m.group(1).rstrip("\n") if m.group(1).startswith("\n") else m.group(1)) if on else "", src, flags=re.S)
     assert "<!--[" not in src, "a part is not closed"
     if lang != "en" and name != "404.html":
-        src = pictures(quran(translate(src, lang, json.load(open(f"{ROOT}/src/words/{lang}.json", encoding="utf-8"))), lang), lang)
+        given = json.load(open(f"{ROOT}/src/words/{lang}.json", encoding="utf-8"))
+        src = pictures(quran(translate(src, lang, before_spanish(given) if lang == "es" and "now" in want else given), lang), lang)
         src = src.replace("https://apps.apple.com/us/", "https://apps.apple.com/").replace("id=com.hifzquran.app", f"id=com.hifzquran.app&amp;hl={lang}")
         src = src.replace('<html lang="en">', f'<html lang="{lang}"' + (' dir="rtl"' if lang in RTL else "") + ">", 1).replace('href="/"', 'href="./"')
         src = re.sub(rf'({re.escape(SITE)})({re.escape("" if name == "index.html" else name)}")', rf"\1{lang}/\2", src)
@@ -164,7 +177,7 @@ def pages(want):
     out = {}
     for path in sorted(glob.glob(f"{ROOT}/src/*.html")):
         name = os.path.basename(path); src = open(path, encoding="utf-8").read()
-        for lang in ["en"] if name == "404.html" else ["en", "ar", "ur", "fr", "id"] + (["es"] if "es" in want else []):
+        for lang in ["en"] if name == "404.html" else NAMES:
             out[("" if lang == "en" else lang + "/") + name] = build(want, src, name, lang)
     return out
 
@@ -177,12 +190,11 @@ def sitemap(out):
 
 if __name__ == "__main__":
     want = sys.argv[1:]
-    if not want or set(want) - {"now", "5.1", "try", "es"} or ("now" in want) == ("5.1" in want):
-        sys.exit("say which version: now or 5.1, then es if the app is in Spanish and try if the demo is in")
+    if not want or set(want) - {"now", "5.1", "try"} or ("now" in want) == ("5.1" in want):
+        sys.exit("say which version: now or 5.1, then try if the demo is in")
     try: out = pages(want)
     except Untold as e: sys.exit("no words yet in src/words for\n  " + "\n  ".join(e.args))
     out["sitemap.xml"] = sitemap(out)
-    if "es" not in want: [shutil.rmtree(f"{ROOT}/{d}", ignore_errors=True) for d in ("es", "assets/img/es")]
     for path, text in out.items():
         os.makedirs(os.path.dirname(f"{ROOT}/{path}"), exist_ok=True)
         open(f"{ROOT}/{path}", "w", encoding="utf-8").write(text)

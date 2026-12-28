@@ -173,14 +173,15 @@ window.Garden = (function () {
     W = root.clientWidth; H = window.innerHeight; docH = Math.max(document.body.scrollHeight, root.scrollHeight);
     CH = Math.min(docH, Math.ceil(H * 1.25)); dpr = Math.min(window.devicePixelRatio || 1, 2) * quality;
     cv.style.height = CH + "px"; var w = Math.round(W * dpr), h = Math.round(CH * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-    var small = W <= 720, z = small ? .82 : clamp(W / 860, 1.15, 1.7), wide = parseFloat(getComputedStyle(document.body).getPropertyValue("--gut")) || 14;
+    var small = W <= 720, z = small ? .82 : clamp(W / 860, 1.15, 1.7), css = getComputedStyle(document.body), wide = parseFloat(css.getPropertyValue("--gut")) || 14;
     tall = [];
     [].forEach.call(document.querySelectorAll(".garden img"), function (img, k) {
       var hold = img.parentNode.tagName === "PICTURE" ? img.parentNode : img, w = hold.offsetWidth, h = w * img.getAttribute("height") / img.getAttribute("width"), set = small && hold !== img && hold.querySelector("source"), src = set ? set.getAttribute("srcset") : img.getAttribute("src");
       var r = rectOf(img.closest(".leaf"));
       tall.push({ src: src, x: k % 2 ? W - w : 0, y: r[3] - h, w: w, h: h, dir: k % 2 ? -1 : 1, seed: k * 1.7, clip: [r[1], r[3]], name: hold.dataset.grow && src.replace(/-[lr](-s)?\.webp.*/, ""), grow: hold.dataset.grow });
     });
-    var i = wide / 2, r = Math.min(W * .16, small ? 54 : 100); vine = root.dataset.vine === "off" ? null : plant(new Path(i, i, W - i, docH - i, r), z, !vine ? 0 : vine.tip >= vine.end ? 1e6 : vine.tip);
+    var i = wide / 2, r = parseFloat(css.getPropertyValue("--turn")) || 34;      // the turn of the pages: a wider one runs into the menu
+    vine = root.dataset.vine === "off" ? null : plant(new Path(i, i, W - i, docH - i, r), z, !vine ? 0 : vine.tip >= vine.end ? 1e6 : vine.tip);
     glints.forEach(function (g) { fit(g); });
   }
   function fit(g) {

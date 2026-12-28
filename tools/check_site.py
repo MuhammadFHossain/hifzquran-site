@@ -131,6 +131,8 @@ for name, right in made.items():
         fail(f"{name} is not what src makes: run tools/build.py " + " ".join(want))
     if "now" in want and not name.endswith("privacy.html") and re.search(r"shots/(\w\w/)?51-|\b5\.1\b|\b101 duas|\b34\b|mp3quran|suhoor alarm for", page):
         fail(f"{name} speaks of 5.1 before it is live")
+    if "now" in want and name.startswith("es/") and re.search(r"<(strong|em)>(Repetir|Vista|Ajustes)<|Indonesian and Spanish|Español, inglés", page):
+        fail(f"{name} says the app is in Spanish before it is")
     if re.search(r"""\sstyle=["']|\son[a-z]+=["']""", page):
         fail(f"{name}: a style or a script inside a tag, which the page's own security rule stops")
 if open(f"{SITE}/sitemap.xml", encoding="utf-8").read() != build.sitemap(made):
@@ -150,7 +152,7 @@ for name in ("styles.css", "site.js", "garden.js"):
     if name == "styles.css" and "prefers-reduced-motion" not in code:
         fail("styles.css: nothing rests with Reduce Motion")
 
-asks = {(n, x) for x_ in (made, build.pages(["5.1", "es"])) for n, x in x_.items()}      # what is live, and what comes next
+asks = {(n, x) for x_ in (made, build.pages(["5.1"])) for n, x in x_.items()}      # what is live, and what comes next
 for name, raw in sorted(asks):
     urls = re.findall(r'(?:src|href|poster|content)="([^"]+)"', raw)
     urls += [u.split()[0] for s in re.findall(r'(?:srcset|imagesrcset)="([^"]+)"', raw) for u in s.split(",")]
@@ -158,7 +160,7 @@ for name, raw in sorted(asks):
         if re.match(r"https?://(?!quranpages\.org/)|mailto:|#", u): continue
         u = u.split("?")[0].split("#")[0]
         at = SITE + u.removeprefix("https://quranpages.org") if u.startswith(("https://quranpages.org/", "/")) else f"{SITE}/{os.path.dirname(name)}/{u}"
-        if re.search(r"assets/|\.html$|/$", u) and not os.path.exists(at) and "/es" not in at:
+        if re.search(r"assets/|\.html$|/$", u) and not os.path.exists(at):
             fail(f"{name}: {u} is not here")
 
 print("site check:", "FAILED" if failed else "all clear")
