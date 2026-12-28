@@ -121,7 +121,8 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
 6. **The gold shines near the mouse**, a little (`assets/mat/` says where the gold is). On a phone the shine goes slowly over
    the screen. Headings and page edges do not shine.
 7. **Flowers** sway by a few pixels. They do not move away from the mouse.
-8. With Reduce Motion, or after "Stop animations" at the foot, everything is there, whole, and nothing moves. Without
+8. With Reduce Motion everything is there, whole, and nothing moves. The site has no button that stops the movement
+   (the owner, 27 December: "dont give the opiton to sotp animations"). Without
    JavaScript or WebGL the finished paintings are there instead.
 9. **Nothing that a click changes may change in one frame.** 0.25, 0.4 or 0.6 seconds, and the old goes before the new comes.
    And it must be beautiful, not only slow: no blank sheet, no two texts over each other. A print: a page turns over like
@@ -131,8 +132,7 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
    page turns: Classic is poured and combed as in the app, Indopak grows stem by stem, and the words are there from the start. The frame of
    the chosen name opens from its middle. A question: the space opens, then the words are there; closing, the words go first.
    A word that becomes another word (`say` in `site.js`). A link to another page or to a far place (`::view-transition`): the
-   old words go, then the new ones come, and the ground and the vine stay. "Stop animations" lets everything come to rest in
-   0.6 seconds. A new control is not finished until it has been looked at frame by frame.
+   old words go, then the new ones come, and the ground and the vine stay. A new control is not finished until it has been looked at frame by frame.
 10. It must be smooth: about 1ms of script a picture. A slow machine gets fewer points in the canvas, never fewer flowers.
 
 In `/try/` only the app's own movements belong.

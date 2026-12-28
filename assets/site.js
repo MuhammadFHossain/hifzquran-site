@@ -7,15 +7,14 @@
    folding phone opens, and the ayah at the foot is written out. Words never move, and nothing else enters on scroll. Whatever a click changes takes
    0.25, 0.4 or 0.6 seconds, and the old goes before the new comes.
 
-   With Reduce Motion, or after "Stop animations" at the foot of the page, everything is
-   there, whole and at rest. ?theme=dark or ?theme=light is read in each page's head. */
+   With Reduce Motion everything is there, whole and at rest. ?theme=dark or ?theme=light is read in each page's head. */
 "use strict";
 (function () {
-  var root = document.documentElement, calm = window.matchMedia("(prefers-reduced-motion: reduce)"), hush = false;
+  var root = document.documentElement, calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   function $(s, e) { return (e || document).querySelector(s); }
   function all(s, e) { return [].slice.call((e || document).querySelectorAll(s)); }
   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
-  function still() { return calm.matches || hush; }
+  function still() { return calm.matches; }
   document.addEventListener("touchstart", function () {}, { passive: true });      // without it an iPhone never draws :active
   // new words in the same place: the old ones go first
   function say(el, words) { clearTimeout(el.say); if (calm.matches) { el.textContent = words; return; } if (el.textContent === words) { el.classList.remove("gone"); return; } el.classList.add("gone"); el.say = setTimeout(function () { el.textContent = words; el.classList.remove("gone"); }, 160); }
@@ -49,12 +48,12 @@
   function later() { if (!queued) { queued = true; setTimeout(function () { queued = false; measure(); }, 120); } }
 
   var hooks = [];                                          // the leaves' own movements: f(time, scroll, still)
-  var pace = 1, until = 0;                                 // pace: movement stops and starts in 0.6 seconds. until: the page is changing its height
+  var pace = 1, until = 0;                                 // pace: movement starts in 0.6 seconds. until: the page is changing its height
   var state = { time: 0, dt: 0, light: light, tilt: tilt, still: false, n: 0 }, slow = 0, drops = 0, felt = 0;
 
   function frame(now) {
     running = false; var dt = Math.min(.05, (now - last) / 1000 || .016); last = now; n++; if (now < until) measure();
-    pace = calm.matches ? 0 : clamp(pace + (hush ? -dt : dt) / .6, 0, 1); var rest = !pace && still() && !(hush && state.growing), y = window.scrollY, f = rest ? 1 : 1 - Math.exp(-dt * 6); T += dt * pace;
+    var rest = still(); pace = rest ? 0 : Math.min(1, pace + dt / .6); var y = window.scrollY, f = rest ? 1 : 1 - Math.exp(-dt * 6); T += dt * pace;
     var to = fine || rest ? aim || [W * .7, H * .35] : [W * (.5 + .34 * Math.sin(T * .3) + lean[0] * .4), H * (.46 + .2 * Math.sin(T * .43 + 1) + lean[1] * .3)];
     light[0] += (to[0] - light[0]) * f; light[1] += (to[1] - light[1]) * f; tilt[0] = pace * (.08 * Math.sin(T * .8) + lean[0] * .3); tilt[1] = pace * (.08 * Math.cos(T * .63) + lean[1] * .3);
 
@@ -66,7 +65,7 @@
     });
     hooks.forEach(function (h) { h(T, y, rest, dt); });
     if (painted) {
-      state.time = T; state.dt = dt; state.still = rest; state.n = n; state.growing = Garden.frame(state);
+      state.time = T; state.dt = dt; state.still = rest; state.n = n; Garden.frame(state);
       // a machine that cannot keep up gets fewer points, unless that does not help (a phone saving power stays at 30)
       slow += ((now - (state.before || now)) - slow) * .04; state.before = now; if (n % 90 === 0 && n > 200 && drops < 3) { if (drops && slow > felt * .92) { drops = 3; Garden.coarse(1); } else if (slow > 27) { drops++; felt = slow; Garden.coarse(.8); } }
     }
@@ -166,10 +165,10 @@
         });
       }).then(function () { el.classList.remove("turning"); busy = false; next(); });
     }
-    // with the animations stopped the new pages come over the old ones
+    // with Reduce Motion the new pages come over the old ones
     function fade(p, got) {
       var over = document.createElement("span"); over.className = "over"; [got[2], got[1]].forEach(function (i, k) { i = i.cloneNode(); i.className = k ? "recto" : "verso"; over.append(i); }); el.append(over);
-      return shownNow().then(function () { document.body.dataset.print = p; el.classList.add("turning"); over.classList.add("on"); gold(null); return wait(calm.matches ? 0 : 300); }).then(function () { return Promise.all([put(right, p, 1), put(left, p, 2)]); }).then(shownNow).then(function () { over.remove(); gold(p); });
+      return shownNow().then(function () { document.body.dataset.print = p; el.classList.add("turning"); over.classList.add("on"); gold(null); return wait(0); }).then(function () { return Promise.all([put(right, p, 1), put(left, p, 2)]); }).then(shownNow).then(function () { over.remove(); gold(p); });
     }
     names.forEach(function (b, k) { b.addEventListener("click", function () { want = prints[k]; mark(); next(); }); ["pointerenter", "pointerdown", "focus"].forEach(function (n) { b.addEventListener(n, ahead); }); });
     // the other prints are fetched once the page itself is there
@@ -260,9 +259,6 @@
     });
     d.addEventListener("transitionend", function (e) { if (e.target === d && e.propertyName === "height") { d.style.height = ""; d.open = open; } });
   });
-
-  // ---- stop animations ----
-  all(".hush").forEach(function (b) { b.addEventListener("click", function () { hush = !hush; b.setAttribute("aria-pressed", String(hush)); say(b, hush ? "Start animations" : "Stop animations"); if (hush) all("video").forEach(function (v) { v.pause(); }); measure(); }); });
 
   // ---- begin ----
   measure(); light = [W * .7, H * .35]; state.light = light; if (window.ResizeObserver) new ResizeObserver(later).observe(document.body);

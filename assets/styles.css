@@ -65,10 +65,10 @@ h1 + * { margin-top: calc(var(--s1) * 1.4); } h2 + * { margin-top: var(--s1); }
 img, video, picture { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px; transition: text-decoration-thickness .25s; }
 /* words that change in their place (say, in site.js) */
-.ref, .says, .hush { transition: opacity .28s; } .gone { opacity: 0; transition-duration: .16s; }
+.ref, .says { transition: opacity .28s; } .gone { opacity: 0; transition-duration: .16s; }
 /* a mouse is over a thing before it presses. A finger is not: there the thing answers while it is pressed, and no grey box of the browser */
 html { -webkit-tap-highlight-color: transparent; } a, summary { transition: opacity .25s; } :is(a, button, summary):active { opacity: .6; transition-duration: .08s; }
-@media (hover: hover) { a:hover { text-decoration-thickness: 2px; } :is(.stores a, .cartouche, .prints button):hover:not(:active) { opacity: .85; } nav :is(a, button):hover { text-decoration-color: currentColor; } }
+@media (hover: hover) { a:hover { text-decoration-thickness: 2px; } :is(.stores a, .cartouche, .prints button):hover:not(:active) { opacity: .85; } nav a:hover { text-decoration-color: currentColor; } }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 16px; top: 16px; z-index: 5; padding: 8px 16px; background: var(--paper); color: var(--ink); }
@@ -174,14 +174,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .wordmark img { width: 40px; height: 40px; }
 nav { display: flex; flex-wrap: wrap; gap: 8px 32px; }
 .top nav a { padding: 10px 0; margin: -10px 0; }
-nav a, nav button { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .3em; transition: text-decoration-color .25s, opacity .25s; }
+nav a { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .3em; transition: text-decoration-color .25s, opacity .25s; }
 .hero .garden > * { width: min(17vw, 24svh); }
 .book { --r: 14px; --v: 14px; width: var(--book); margin: 0 auto; }
 .book picture > img { width: 100%; }
 .pair { display: flex; background: #F9F2E1; }
 .pair img { width: 50%; } .pair .verso { --q: 0px; } .pair .recto { --l: 0px; }
 .pair::after { content: ""; position: absolute; z-index: 3; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 44%, rgba(60, 40, 10, .20) 49.8%, rgba(60, 40, 10, .28) 50%, rgba(60, 40, 10, .16) 50.3%, transparent 55%); }      /* the fold */
-.over { position: absolute; z-index: 2; inset: 0; display: flex; opacity: 0; transition: opacity .3s; } .over.on { opacity: 1; }      /* the new pages, with the animations stopped */
+.over { position: absolute; z-index: 2; inset: 0; display: flex; opacity: 0; transition: opacity .3s; } .over.on { opacity: 1; }      /* the new pages, with Reduce Motion */
 .book .glint { transition: opacity .3s; } .turning .glint { opacity: 0; }
 /* another print: the page that turns is drawn here (site.js) */
 .leafing { position: absolute; z-index: 4; pointer-events: none; } .turning:not(.back) .verso + .glint, .turning.back .recto + .glint { transition: none; }
@@ -197,7 +197,7 @@ nav a, nav button { text-decoration: underline; text-decoration-color: transpare
 /* the cartouche of the chosen print opens from its middle, with the name in blue on it: one of the two names can always be read */
 .prints button::before { content: attr(data-name); content: attr(data-name) / ""; position: absolute; z-index: 1; inset: 0 calc(50% - var(--tip)); overflow: hidden; white-space: nowrap; display: grid; place-content: center; border: solid transparent; border-width: 0 var(--tip); border-image: url("art/cartouche.svg") 0 27 fill / 0 var(--tip); color: #1F3479; opacity: 0; transition: inset .2s ease-in, opacity .06s .14s; }
 .prints [aria-pressed="true"]::before { inset: 0 calc(-1 * var(--tip)); opacity: 1; transition: inset .35s cubic-bezier(.2, 0, .1, 1), opacity .06s; }
-html:not(.js) .prints, html:not(.js) .turner .cartouche, html:not(.js) .hush { display: none; }
+html:not(.js) .prints, html:not(.js) .turner .cartouche { display: none; }
 
 /* ---- the ayah that repeats ---- */
 #again { cursor: pointer; }
@@ -256,7 +256,7 @@ html:not(.js) .prints, html:not(.js) .turner .cartouche, html:not(.js) .hush { d
 .review [lang="ar"] { font-family: "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", serif; }
 .review figcaption { display: flex; flex-direction: column; justify-content: flex-end; min-height: 116px; margin-top: auto; padding: 12px 88px 26px 0; color: #1F3479; line-height: 1.35; } .review figcaption span { color: var(--goldtext); text-wrap: balance; }
 .review > img { position: absolute; right: 24px; bottom: 11px; width: 88px; height: auto; transform-origin: 60% 100%; animation: sway 5.5s ease-in-out infinite alternate; }
-.review:nth-child(3n) > img { animation-duration: 7s; animation-delay: -3s; } .review:nth-child(3n + 1) > img { animation-duration: 6.2s; animation-delay: -1.4s; } html:has(.hush[aria-pressed="true"]) .review > img { animation-play-state: paused; } @media (prefers-reduced-motion: reduce) { .review > img { animation: none !important; } }
+.review:nth-child(3n) > img { animation-duration: 7s; animation-delay: -3s; } .review:nth-child(3n + 1) > img { animation-duration: 6.2s; animation-delay: -1.4s; } @media (prefers-reduced-motion: reduce) { .review > img { animation: none !important; } }
 @keyframes sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
 .review.wide { align-items: center; justify-content: center; padding: 40px 150px; text-align: center; }
 .wide blockquote { font-size: clamp(1.5rem, 3.2vw, 2.125rem); line-height: 1.3; text-wrap: balance; } .wide figcaption { min-height: 0; padding: 14px 0 0; }
@@ -370,6 +370,6 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
   .turned > .phone { order: 0; }
   .nights img { left: 3.6%; }
 }
-@media (max-width: 400px) { .slim .top, .slim nav { gap: 12px; } .slim nav { font-size: 1rem; } .slim .wordmark { gap: 8px; font-size: 1.1875rem; } .slim .wordmark img { width: 32px; height: 32px; } }
-@media (max-width: 350px) { .top nav { display: none; } }
+@media (max-width: 400px) { footer nav, #get nav { gap: 0 16px; } .slim .top, .slim nav { gap: 12px; } .slim nav { font-size: 1rem; } .slim .wordmark { gap: 8px; font-size: 1.1875rem; } .slim .wordmark img { width: 32px; height: 32px; } }
+@media (max-width: 350px) { .top nav { display: none; } footer nav, #get nav { gap: 0 12px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
