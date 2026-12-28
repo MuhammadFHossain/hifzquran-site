@@ -8,13 +8,12 @@
     python3 tools/export_assets.py home            # the widgets of 5.1
     python3 tools/export_assets.py langs           # the pictures with words in them, in every language of the site
     python3 tools/export_assets.py langfilms       # the films in every language
-    python3 tools/export_assets.py icon            # the icon of 5.1, for src/img/5.1
+    python3 tools/export_assets.py icon            # the icon of 5.1, for src/img
     CAPTURES=/some/folder python3 tools/export_assets.py new    # everything of 5.1, from a folder of screens
 
 Every picture is a screen of the app, whole or cut along the edge of a printed
 page, never through a word. The store kit and the notes folder are only read.
-Pictures under 5.1 show what comes with 5.1: src/index.html uses them only in
-its 5.1 parts (see README, Two versions of the front page).
+The 51- pictures are the app's look from 5.1, and the ones on the site (see README, Two versions of the front page).
 
 A picture whose gold should catch the light also gets a small map of where the gold
 is (assets/mat/<name>.webp, white on black), found by its colour. The ink is never in it.
@@ -248,7 +247,7 @@ def icon():
     DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib. After it, take the share picture again (og-render.html)."""
     app = os.path.expanduser("~/hifz-wt-ramadan-1448/Icon"); sys.path.insert(0, app); sys.dont_write_bytecode = True
     import cream_icon as c
-    to = f"{OUT}/../../src/img/5.1"; full = Image.open(f"{app}/out-illum/cream/icon-1024.png").convert("RGB")
+    to = f"{OUT}/../../src/img"; full = Image.open(f"{app}/out-illum/cream/icon-1024.png").convert("RGB")
     full.resize((512, 512), Image.LANCZOS).save(f"{to}/app-icon.png", optimize=True); full.resize((180, 180), Image.LANCZOS).save(f"{to}/apple-touch-icon.png", optimize=True)
     c.ring(86, .22); ring = c.paint_ring("#26409A", "#FFF9EB", "#26409A", c.hand()); x0, y0, x1, y1 = ring.getbbox(); s, x, y = (y1 - y0) // 2, (x0 + x1) // 2, (y0 + y1) // 2
     ring = ring.crop((x - s, y - s, x + s, y + s)); ring.resize((128, 128), Image.LANCZOS).save(f"{to}/mark.webp", quality=92, method=6)

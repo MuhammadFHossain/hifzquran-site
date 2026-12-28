@@ -55,9 +55,9 @@
     "priceCurrency": "USD"
   },
   "screenshot": [
-    "https://quranpages.org/assets/shots/madina.webp",
-    "https://quranpages.org/assets/shots/book.webp",
-    "https://quranpages.org/assets/shots/id/repeat.webp"
+    "https://quranpages.org/assets/shots/51-m1.webp",
+    "https://quranpages.org/assets/shots/id/51-mulk.webp",
+    "https://quranpages.org/assets/shots/id/51-meaning.webp"
   ],
   "sameAs": [
     "https://apps.apple.com/app/quran-pages-read-repeat/id6792413377",
@@ -69,9 +69,10 @@
   }
 }
 </script>
-<link rel="stylesheet" href="../assets/styles.css?v=20261229">
+<link rel="stylesheet" href="../assets/styles.css?v=20261230">
 <link rel="preload" href="../assets/fonts/Alegreya.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="../assets/shots/book-bare.webp" as="image" fetchpriority="high">
+<link rel="preload" href="../assets/shots/51-m1-bare.webp" as="image" fetchpriority="high">
+<link rel="preload" href="../assets/shots/51-m2-bare.webp" as="image" fetchpriority="high" media="(min-width: 561px)">
 </head>
 <body class="front">
 <a class="skip" href="#film">Langsung ke isi</a>
@@ -104,12 +105,13 @@
     </div>
    </div>
    <div class="show">
-    <div class="book tilt" data-depth="0">
-      <picture><source media="(max-width: 560px)" srcset="../assets/shots/book-1.webp" width="820" height="1435">
-        <img src="../assets/shots/book.webp" data-paint="book" data-paint-s="book-1" data-mat="book" data-mat-s="book-1" srcset="../assets/shots/book-m.webp 900w, ../assets/shots/book.webp 1640w" sizes="(max-aspect-ratio: 27/20) 90vw, 920px" width="1640" height="1435" fetchpriority="high" alt="Dua halaman pertama Al-Qur’an di aplikasi, dihiasi lukisan emas dan biru: Al-Fatihah di kanan, dan awal Al-Baqarah di kiri">
-      </picture>
+    <!-- .bare is the same two pages before they are painted. It is only there while ../assets/site.js paints them. -->
+    <div class="book pair tilt" id="book" data-depth="0" data-prints="m c i">
+      <img class="verso" data-paint="51-m2" data-mat="51-m2" src="../assets/shots/51-m2.webp" width="800" height="1481" loading="lazy" alt="Awal Al-Baqarah di aplikasi, di halaman berhias lukisan">
+      <img class="recto" data-paint="51-m1" data-mat="51-m1" src="../assets/shots/51-m1.webp" width="800" height="1481" fetchpriority="high" alt="Al-Fatihah di aplikasi, di halaman berhias lukisan">
       <i class="bare"></i>
     </div>
+    <div class="prints" role="group" aria-label="Pilih mushaf"><button type="button" aria-pressed="true" data-name="Madinah">Madinah</button><button type="button" aria-pressed="false" data-name="Klasik">Klasik</button><button type="button" aria-pressed="false" data-name="Indopak">Indopak</button></div>
    </div>
   </div>
 </section>
@@ -117,8 +119,8 @@
 <!-- THE FILM: silent. It plays while it is on the screen, and its own buttons stop it -->
 <section class="leaf" id="film">
   <div class="wrap">
-    <h2>Lihat aplikasinya dalam 24 detik</h2>
-    <video class="film tall" controls muted playsinline preload="none" data-poster="../assets/shots/id/film-tall.webp" width="720" height="1560" aria-label="Film tanpa suara tentang aplikasi ini, 24 detik"><source src="../assets/shots/id/film-tall.mp4" type="video/mp4"></video>
+    <h2>Lihat aplikasinya dalam 30 detik</h2>
+    <video class="film wide" controls muted playsinline preload="none" data-poster="../assets/shots/id/51-film-wide.webp" data-poster-s="../assets/shots/id/51-film.webp" width="1200" height="900" aria-label="Film tanpa suara tentang aplikasi ini, 30 detik"><source media="(max-width: 560px)" src="../assets/shots/id/51-film.mp4" type="video/mp4"><source src="../assets/shots/id/51-film-wide.mp4" type="video/mp4"></video>
   </div>
 </section>
 
@@ -134,7 +136,8 @@
         <li>Pilih dari 31 qari.</li>
       </ul>
     </div>
-    <div class="phone tilt"><img src="../assets/shots/id/repeat.webp" width="720" height="1564" alt="Layar pengulangan untuk Al-Mulk ayat 1 sampai 4: setiap ayat tiga kali, lalu semuanya tiga kali" loading="lazy" decoding="async"></div>
+    <!-- The wash on the page is the app's own: it moves from ayah to ayah (assets/site.js). -->
+    <div class="phone tilt" id="again"><img data-mat="id/51-mulk" src="../assets/shots/id/51-mulk.webp" width="800" height="1738" alt="Halaman pertama Surah Al-Mulk di aplikasi. Ayat yang dibacakan ditandai, dan setiap ayat diulang tiga kali." loading="lazy" decoding="async"></div>
   </div>
 </section>
 
@@ -142,7 +145,7 @@
   <div class="wrap">
     <h2>Baca artinya</h2>
     <p class="first">24 terjemahan dalam 17 bahasa, dan tafsir ringkas untuk setiap ayat.</p>
-    <div class="screen tilt"><picture><source media="(max-width: 560px)" srcset="../assets/shots/id/meaning-s.webp" width="800" height="1210"><img src="../assets/shots/id/meaning.webp" width="2000" height="1500" alt="Surah Az-Zumar di iPad, dengan ayat 53 ditandai di halaman, serta terjemahan dan tafsirnya di sampingnya" loading="lazy" decoding="async"></picture></div>
+    <div class="screen tilt"><picture><source media="(max-width: 560px)" srcset="../assets/shots/id/51-meaning-s.webp" width="800" height="1346"><img data-mat="id/51-meaning" data-mat-s="" src="../assets/shots/id/51-meaning.webp" width="2000" height="1500" alt="Halaman 23 Al-Qur’an di iPad, dengan ayat 152 Al-Baqarah ditandai, serta terjemahan dan tafsirnya di halaman sebelahnya" loading="lazy" decoding="async"></picture></div>
   </div>
 </section>
 
@@ -175,11 +178,11 @@
       <p class="first">Di aplikasi, di widget, dan di Apple Watch.</p>
     </div>
     <div class="widgets">
-      <img src="../assets/shots/id/widget-day.webp" width="1048" height="1100" alt="Widget dengan waktu salat hari ini, dan Magrib sebagai salat berikutnya" loading="lazy" decoding="async">
-      <img src="../assets/shots/id/widget-next.webp" width="492" height="492" alt="Widget kecil dengan sisa waktu menuju Magrib" loading="lazy" decoding="async">
-      <img src="../assets/shots/id/widget-date.webp" width="492" height="492" alt="Widget kecil dengan tanggal Hijriah" loading="lazy" decoding="async">
+      <img src="../assets/shots/51-widget-day.webp" width="1048" height="489" alt="Widget dengan halaman di antara bunga: Zuhur pukul 13.17, dan waktu salat hari ini di bawah garis emas" loading="lazy" decoding="async">
+      <img src="../assets/shots/51-widget-next.webp" width="492" height="492" alt="Widget kecil: Zuhur pukul 13.17, lalu Asar dan Magrib" loading="lazy" decoding="async">
+      <img src="../assets/shots/51-widget-quran.webp" width="492" height="492" alt="Widget kecil yang membuka Al-Qur’an di bacaan terakhir Anda, dilukis seperti sampul biru dan emas" loading="lazy" decoding="async">
     </div>
-    <div class="phone tilt"><img src="../assets/shots/id/salah.webp" width="680" height="1477" alt="Halaman Salat: sisa waktu menuju salat berikutnya, jalur matahari, dan waktu salat hari ini" loading="lazy" decoding="async"></div>
+    <div class="phone tilt"><img data-mat="id/51-salah" src="../assets/shots/id/51-salah.webp" width="640" height="1391" alt="Halaman Salat pada sore hari: matahari di atas lengkungan bunga, sisa waktu menuju Magrib, dan waktu salat hari ini di bawahnya" loading="lazy" decoding="async"></div>
   </div>
 </section>
 
@@ -188,7 +191,7 @@
     <h2>Doa untuk setiap waktu</h2>
     <p class="first">73 doa, masing-masing dengan sumbernya.</p>
     <div class="phones">
-      <div class="phone tilt"><img data-mat="id/dua" src="../assets/shots/id/dua.webp" width="720" height="1564" alt="Halaman Doa pada petang hari: zikir petang paling atas" loading="lazy" decoding="async"></div>
+      <div class="phone tilt"><img data-mat="id/51-dua" src="../assets/shots/id/51-dua.webp" width="640" height="1391" alt="Halaman Doa pada pagi hari: zikir pagi paling atas, dalam bingkai bunga" loading="lazy" decoding="async"></div>
     </div>
   </div>
 </section>
@@ -197,23 +200,24 @@
 <section class="leaf" id="pen">
   <div class="wrap big">
     <figure>
-      <div class="duo tilt"><img data-mat="duo-spread" src="../assets/shots/duo-spread.webp" width="1920" height="1351" alt="iPhone Duo terbuka dengan dua halaman pertama Indopak: Al-Fatihah di kanan dan Al-Baqarah di kiri" loading="lazy" decoding="async"></div>
+      <div class="duo" id="fold"><img src="../assets/shots/id/51-duo.webp" width="1900" height="1337" alt="iPhone Duo terbuka dengan dua halaman berdampingan: akhir At-Tahrim di kanan dan awal Al-Mulk di kiri" loading="lazy" decoding="async"></div>
       <figcaption><h2>Dua halaman berdampingan</h2><p>Di iPhone Duo yang terbuka, atau iPad yang dimiringkan.</p></figcaption>
     </figure>
     <figure>
-      <div class="screen tilt"><img src="../assets/shots/pen.webp" width="1100" height="1467" alt="Halaman terakhir Al-Qur’an di iPad: ayat pertama Al-Ikhlas ditandai warna emas, tanda centang di samping An-Nas, dan pena di bagian bawah halaman" loading="lazy" decoding="async"></div>
+      <div class="screen tilt"><img data-mat="51-pen" src="../assets/shots/51-pen.webp" width="1100" height="1467" alt="Halaman terakhir Al-Qur’an di iPad: ayat pertama Al-Ikhlas ditandai warna emas, garis biru di bawah ayat pertama Al-Falaq, dan pena di bagian bawah halaman" loading="lazy" decoding="async"></div>
       <figcaption><h2>Tulis di halaman</h2><p>Di iPad, dengan Apple Pencil atau jari Anda.</p></figcaption>
     </figure>
   </div>
 </section>
 
+<!-- The same page twice, by day and by night. They stand still. -->
 <section class="leaf" id="night">
   <div class="wrap">
     <h2>Nyaman di mata saat malam</h2>
-    <picture class="nights">
-      <source media="(max-width: 560px)" srcset="../assets/shots/night-s.webp" width="800" height="1343">
-      <img src="../assets/shots/night.webp" srcset="../assets/shots/night-m.webp 1200w, ../assets/shots/night.webp 2100w" sizes="(max-width: 1500px) 80vw, 1160px" width="2100" height="1756" alt="Dua halaman pada malam hari, huruf terang dan tanda ayat emas di atas biru tua, dengan awal Surah Ar-Rahman di kanan" loading="lazy" decoding="async">
-    </picture>
+    <div class="sheets">
+      <img src="../assets/shots/51-day-m.webp" width="900" height="1955" alt="Halaman 354 Al-Qur’an, Surah An-Nur, pada siang hari: huruf gelap di atas kertas krem" loading="lazy" decoding="async">
+      <img src="../assets/shots/51-night-m.webp" width="900" height="1955" alt="Halaman yang sama pada malam hari: huruf terang di atas biru tua" loading="lazy" decoding="async">
+    </div>
   </div>
 </section>
 
@@ -381,7 +385,7 @@
   </div>
 </footer>
 
-<script src="../assets/garden.js?v=20261229" defer></script>
-<script src="../assets/site.js?v=20261229" defer></script>
+<script src="../assets/garden.js?v=20261230" defer></script>
+<script src="../assets/site.js?v=20261230" defer></script>
 </body>
 </html>

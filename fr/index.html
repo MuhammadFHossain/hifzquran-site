@@ -55,9 +55,9 @@
     "priceCurrency": "USD"
   },
   "screenshot": [
-    "https://quranpages.org/assets/shots/madina.webp",
-    "https://quranpages.org/assets/shots/book.webp",
-    "https://quranpages.org/assets/shots/fr/repeat.webp"
+    "https://quranpages.org/assets/shots/51-m1.webp",
+    "https://quranpages.org/assets/shots/fr/51-mulk.webp",
+    "https://quranpages.org/assets/shots/fr/51-meaning.webp"
   ],
   "sameAs": [
     "https://apps.apple.com/app/quran-pages-read-repeat/id6792413377",
@@ -69,9 +69,10 @@
   }
 }
 </script>
-<link rel="stylesheet" href="../assets/styles.css?v=20261229">
+<link rel="stylesheet" href="../assets/styles.css?v=20261230">
 <link rel="preload" href="../assets/fonts/Alegreya.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="../assets/shots/book-bare.webp" as="image" fetchpriority="high">
+<link rel="preload" href="../assets/shots/51-m1-bare.webp" as="image" fetchpriority="high">
+<link rel="preload" href="../assets/shots/51-m2-bare.webp" as="image" fetchpriority="high" media="(min-width: 561px)">
 </head>
 <body class="front">
 <a class="skip" href="#film">Aller au contenu</a>
@@ -104,12 +105,13 @@
     </div>
    </div>
    <div class="show">
-    <div class="book tilt" data-depth="0">
-      <picture><source media="(max-width: 560px)" srcset="../assets/shots/book-1.webp" width="820" height="1435">
-        <img src="../assets/shots/book.webp" data-paint="book" data-paint-s="book-1" data-mat="book" data-mat-s="book-1" srcset="../assets/shots/book-m.webp 900w, ../assets/shots/book.webp 1640w" sizes="(max-aspect-ratio: 27/20) 90vw, 920px" width="1640" height="1435" fetchpriority="high" alt="Les deux premières pages du Coran dans l’app, peintes d’or et de bleu : Al-Fatihah à droite, et le début d’Al-Baqarah à gauche">
-      </picture>
+    <!-- .bare is the same two pages before they are painted. It is only there while ../assets/site.js paints them. -->
+    <div class="book pair tilt" id="book" data-depth="0" data-prints="m c i">
+      <img class="verso" data-paint="51-m2" data-mat="51-m2" src="../assets/shots/51-m2.webp" width="800" height="1481" loading="lazy" alt="Le début d’Al-Baqarah dans l’app, sur une page peinte">
+      <img class="recto" data-paint="51-m1" data-mat="51-m1" src="../assets/shots/51-m1.webp" width="800" height="1481" fetchpriority="high" alt="Al-Fatihah dans l’app, sur une page peinte">
       <i class="bare"></i>
     </div>
+    <div class="prints" role="group" aria-label="Choisir une édition du Coran"><button type="button" aria-pressed="true" data-name="Médine">Médine</button><button type="button" aria-pressed="false" data-name="Classique">Classique</button><button type="button" aria-pressed="false" data-name="Indopak">Indopak</button></div>
    </div>
   </div>
 </section>
@@ -117,8 +119,8 @@
 <!-- THE FILM: silent. It plays while it is on the screen, and its own buttons stop it -->
 <section class="leaf" id="film">
   <div class="wrap">
-    <h2>L’app en 24 secondes</h2>
-    <video class="film tall" controls muted playsinline preload="none" data-poster="../assets/shots/fr/film-tall.webp" width="720" height="1560" aria-label="Une vidéo de l’app, sans son, 24 secondes"><source src="../assets/shots/fr/film-tall.mp4" type="video/mp4"></video>
+    <h2>L’app en 30 secondes</h2>
+    <video class="film wide" controls muted playsinline preload="none" data-poster="../assets/shots/fr/51-film-wide.webp" data-poster-s="../assets/shots/fr/51-film.webp" width="1200" height="900" aria-label="Une vidéo de l’app, sans son, 30 secondes"><source media="(max-width: 560px)" src="../assets/shots/fr/51-film.mp4" type="video/mp4"><source src="../assets/shots/fr/51-film-wide.mp4" type="video/mp4"></video>
   </div>
 </section>
 
@@ -134,7 +136,8 @@
         <li>Choisissez parmi 31 récitateurs.</li>
       </ul>
     </div>
-    <div class="phone tilt"><img src="../assets/shots/fr/repeat.webp" width="720" height="1564" alt="L’écran de répétition pour Al-Mulk, versets 1 à 4 : chaque verset trois fois seul, puis les quatre ensemble, trois fois" loading="lazy" decoding="async"></div>
+    <!-- The wash on the page is the app's own: it moves from ayah to ayah (assets/site.js). -->
+    <div class="phone tilt" id="again"><img data-mat="fr/51-mulk" src="../assets/shots/fr/51-mulk.webp" width="800" height="1738" alt="La première page de la sourate Al-Mulk dans l’app. Le verset récité est marqué, et chacun est répété trois fois." loading="lazy" decoding="async"></div>
   </div>
 </section>
 
@@ -142,7 +145,7 @@
   <div class="wrap">
     <h2>Lisez le sens</h2>
     <p class="first">24 traductions en 17 langues, et un tafsir court pour chaque verset.</p>
-    <div class="screen tilt"><picture><source media="(max-width: 560px)" srcset="../assets/shots/fr/meaning-s.webp" width="800" height="1157"><img src="../assets/shots/fr/meaning.webp" width="2000" height="1500" alt="La sourate Az-Zumar sur un iPad, avec le verset 53 marqué sur la page, et sa traduction et son tafsir à côté" loading="lazy" decoding="async"></picture></div>
+    <div class="screen tilt"><picture><source media="(max-width: 560px)" srcset="../assets/shots/fr/51-meaning-s.webp" width="800" height="1346"><img data-mat="fr/51-meaning" data-mat-s="" src="../assets/shots/fr/51-meaning.webp" width="2000" height="1500" alt="La page 23 du Coran sur un iPad, avec le verset 152 d’Al-Baqarah marqué, et sa traduction et son tafsir sur la page d’à côté" loading="lazy" decoding="async"></picture></div>
   </div>
 </section>
 
@@ -175,11 +178,11 @@
       <p class="first">Dans l’app, dans les widgets et sur Apple Watch.</p>
     </div>
     <div class="widgets">
-      <img src="../assets/shots/fr/widget-day.webp" width="1048" height="1100" alt="Un widget avec les horaires du jour, et Maghreb comme prochaine prière" loading="lazy" decoding="async">
-      <img src="../assets/shots/fr/widget-next.webp" width="492" height="492" alt="Un petit widget avec le temps qui reste avant Maghreb" loading="lazy" decoding="async">
-      <img src="../assets/shots/fr/widget-date.webp" width="492" height="492" alt="Un petit widget avec la date islamique" loading="lazy" decoding="async">
+      <img src="../assets/shots/51-widget-day.webp" width="1048" height="489" alt="Un widget avec une page entourée de fleurs : Dohr à 13:17, et les horaires du jour sous une ligne dorée" loading="lazy" decoding="async">
+      <img src="../assets/shots/51-widget-next.webp" width="492" height="492" alt="Un petit widget : Dohr à 13:17, puis Asr et Maghreb" loading="lazy" decoding="async">
+      <img src="../assets/shots/51-widget-quran.webp" width="492" height="492" alt="Un petit widget qui ouvre le Coran là où vous vous êtes arrêté, peint comme une couverture bleu et or" loading="lazy" decoding="async">
     </div>
-    <div class="phone tilt"><img src="../assets/shots/fr/salah.webp" width="680" height="1477" alt="La page Salât : le temps qui reste avant la prochaine prière, la course du soleil et les horaires du jour" loading="lazy" decoding="async"></div>
+    <div class="phone tilt"><img data-mat="fr/51-salah" src="../assets/shots/fr/51-salah.webp" width="640" height="1391" alt="La page Salât l’après-midi : le soleil sur un arc de fleurs, le temps qui reste avant Maghreb, et les horaires du jour en dessous" loading="lazy" decoding="async"></div>
   </div>
 </section>
 
@@ -188,7 +191,7 @@
     <h2>Des dou’as pour chaque moment de la journée</h2>
     <p class="first">73 dou’as, avec leur source.</p>
     <div class="phones">
-      <div class="phone tilt"><img data-mat="fr/dua" src="../assets/shots/fr/dua.webp" width="720" height="1564" alt="La page des dou’as le soir : les invocations du soir en premier" loading="lazy" decoding="async"></div>
+      <div class="phone tilt"><img data-mat="fr/51-dua" src="../assets/shots/fr/51-dua.webp" width="640" height="1391" alt="La page des dou’as le matin : les invocations du matin en premier, dans une bordure de fleurs" loading="lazy" decoding="async"></div>
     </div>
   </div>
 </section>
@@ -197,23 +200,24 @@
 <section class="leaf" id="pen">
   <div class="wrap big">
     <figure>
-      <div class="duo tilt"><img data-mat="duo-spread" src="../assets/shots/duo-spread.webp" width="1920" height="1351" alt="Un iPhone Duo ouvert, avec les deux premières pages indopak côte à côte : Al-Fatihah à droite et Al-Baqarah à gauche" loading="lazy" decoding="async"></div>
+      <div class="duo" id="fold"><img src="../assets/shots/fr/51-duo.webp" width="1900" height="1337" alt="Un iPhone Duo ouvert, avec deux pages côte à côte : la fin d’At-Tahrim à droite et le début d’Al-Mulk à gauche" loading="lazy" decoding="async"></div>
       <figcaption><h2>Deux pages côte à côte</h2><p>Sur un iPhone Duo ouvert, ou un iPad à l’horizontale.</p></figcaption>
     </figure>
     <figure>
-      <div class="screen tilt"><img src="../assets/shots/pen.webp" width="1100" height="1467" alt="La dernière page du Coran sur un iPad : le premier verset d’Al-Ikhlas marqué en doré, une coche à côté d’An-Nas, et les stylos en bas de la page" loading="lazy" decoding="async"></div>
+      <div class="screen tilt"><img data-mat="51-pen" src="../assets/shots/51-pen.webp" width="1100" height="1467" alt="La dernière page du Coran sur un iPad : le premier verset d’Al-Ikhlas marqué en doré, une ligne bleue sous le premier verset d’Al-Falaq, et les stylos en bas de la page" loading="lazy" decoding="async"></div>
       <figcaption><h2>Écrivez sur la page</h2><p>Sur iPad, avec l’Apple Pencil ou le doigt.</p></figcaption>
     </figure>
   </div>
 </section>
 
+<!-- The same page twice, by day and by night. They stand still. -->
 <section class="leaf" id="night">
   <div class="wrap">
     <h2>Doux pour les yeux la nuit</h2>
-    <picture class="nights">
-      <source media="(max-width: 560px)" srcset="../assets/shots/night-s.webp" width="800" height="1343">
-      <img src="../assets/shots/night.webp" srcset="../assets/shots/night-m.webp 1200w, ../assets/shots/night.webp 2100w" sizes="(max-width: 1500px) 80vw, 1160px" width="2100" height="1756" alt="Deux pages la nuit, lettres claires et marques de versets dorées sur bleu foncé, avec le début de la sourate Ar-Rahman à droite" loading="lazy" decoding="async">
-    </picture>
+    <div class="sheets">
+      <img src="../assets/shots/51-day-m.webp" width="900" height="1955" alt="La page 354 du Coran, dans An-Nur, le jour : lettres foncées sur papier crème" loading="lazy" decoding="async">
+      <img src="../assets/shots/51-night-m.webp" width="900" height="1955" alt="La même page la nuit : lettres claires sur bleu foncé" loading="lazy" decoding="async">
+    </div>
   </div>
 </section>
 
@@ -381,7 +385,7 @@
   </div>
 </footer>
 
-<script src="../assets/garden.js?v=20261229" defer></script>
-<script src="../assets/site.js?v=20261229" defer></script>
+<script src="../assets/garden.js?v=20261230" defer></script>
+<script src="../assets/site.js?v=20261230" defer></script>
 </body>
 </html>

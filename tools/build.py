@@ -27,7 +27,7 @@ another address and runs no script but the site's own files and the lines in
 the head, which it knows by their hash.
 
 The icon is new in 5.1 too, and all pages use it: its files and the share
-picture are copied from src/img/<version>/ to assets/img.
+picture are copied from src/img to assets/img.
 """
 import base64, datetime, glob, hashlib, html, json, os, re, shutil, sys
 
@@ -155,7 +155,7 @@ def build(want, src, name="index.html", lang="en"):
         src = src.replace("https://apps.apple.com/us/", "https://apps.apple.com/").replace("id=com.hifzquran.app", f"id=com.hifzquran.app&amp;hl={lang}")
         src = src.replace('<html lang="en">', f'<html lang="{lang}"' + (' dir="rtl"' if lang in RTL else "") + ">", 1).replace('href="/"', 'href="./"')
         src = re.sub(rf'({re.escape(SITE)})({re.escape("" if name == "index.html" else name)}")', rf"\1{lang}/\2", src)
-        if os.path.exists(f"{ROOT}/src/img/{'5.1' if '5.1' in want else 'now'}/{lang}/og.jpg"): src = src.replace("assets/img/og.jpg", f"assets/img/{lang}/og.jpg")
+        if os.path.exists(f"{ROOT}/src/img/{lang}/og.jpg"): src = src.replace("assets/img/og.jpg", f"assets/img/{lang}/og.jpg")
         src = re.sub(r'(["\s])(assets/|try/)', r"\1../\2", src)
         face = {"ar": "Amiri", "ur": "Nastaliq"}.get(lang)
         if face: src = src.replace('<link rel="preload" href="../assets/fonts/Alegreya.woff"', f'<link rel="preload" href="../assets/fonts/{face}.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="preload" href="../assets/fonts/Alegreya.woff"', 1)
@@ -198,5 +198,5 @@ if __name__ == "__main__":
     for path, text in out.items():
         os.makedirs(os.path.dirname(f"{ROOT}/{path}"), exist_ok=True)
         open(f"{ROOT}/{path}", "w", encoding="utf-8").write(text)
-    shutil.copytree(f"{ROOT}/src/img/{'5.1' if '5.1' in want else 'now'}", f"{ROOT}/assets/img", dirs_exist_ok=True)
+    shutil.copytree(f"{ROOT}/src/img", f"{ROOT}/assets/img", dirs_exist_ok=True)
     print("the pages are", " ".join(want))

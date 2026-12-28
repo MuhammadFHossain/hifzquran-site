@@ -11,17 +11,16 @@ How it looks is written down in `DESIGN.md`. Read that before changing anything 
 Edit the page in `src`, never the one beside it, then write the pages for the version that is live:
 
 ```
-python3 tools/build.py now        # 4.9 on iPhone, 5.0 on Android
+python3 tools/build.py now        # 4.9 on iPhone, 5.1 on Android (28 December 2026)
 python3 tools/build.py 5.1        # the day 5.1 is live on both stores
 python3 tools/build.py 5.1 try    # the same, with the section that opens the demo in /try/
 python3 tools/check_site.py       # must say "all clear"
 ```
 
-What 5.1 brings (the three painted prints to choose from, the new screens and widgets, the page that repeats, the
-Ramadan section, day and night side by side, the new film, the larger counts)
-stands in `src` between `<!--[5.1]-->` and `<!--[/5.1]-->` (the front page, and a few lines of Support), and its pictures are
-the `51-` files in `assets/shots`. The new icon came with 5.1 too: `tools/build.py` puts the icon and the share card of
-its version, from `src/img`, into `assets/img`. None of it is on the page until 5.1 is built. Before that day:
+Every picture and film of the app is of its new look, in both builds (the owner, 28 December: "please make sure its all
+updated app screenshots"), and so are the icon and the share cards in `src/img`. They are the `51-` files in `assets/shots`. What only 5.1 has (the Ramadan section, the
+larger counts, Spanish, the line about the Indopak) stands in `src` between `<!--[5.1]-->` and `<!--[/5.1]-->` (the front page, and a few lines of Support),
+and is not on the page until 5.1 is built. Before that day:
 
 1. The screens are the app's of 26 and 27 December 2026 (iPhone 132 and 139), with its new letter. To change one, take the store's new screens with
    `python3 tools/export_assets.py <name> mats`, and the widgets by their own names. The evening duas, the pen and
@@ -58,7 +57,7 @@ the new one. A part for some languages only stands between `<!--[ar ur]-->` and 
 - **Faces**: Amiri for Arabic and Noto Nastaliq for Urdu, as in the app. `--tall` in `styles.css` makes their lines higher.
 - **Screens and films**: `assets/shots/<language>` and `assets/mat/<language>`, from `tools/export_assets.py langs` and `langfilms`. A picture that is not
   there falls back to the English one. For 5.1 the widgets are still the English ones, and Spanish has no screens yet.
-- **Share cards**: `src/img/<version>/<language>/og.jpg`, from `og-render.html?ar`.
+- **Share cards**: `src/img/<language>/og.jpg`, from `og-render.html?ar`.
 
 ## Counts, and where they come from
 
@@ -78,7 +77,7 @@ Checked in the app's own files on 23 December 2026 (`~/Developer/HifzQuran`).
 ```
 src/*.html        the five pages, both versions. tools/build.py makes the ones below, and those in ar, ur, fr and id, from them
 src/words         every sentence in every language, and the two passages of the Quran in the app's translations
-src/img           the icon and the share card of each version (now, 5.1). Never change them in assets/img
+src/img           the icon and the share cards. Never change them in assets/img
 index.html        the front page
 privacy.html      Privacy, in the app's own words (both stores need its address)
 terms.html        Terms of Use, beside Apple's standard EULA and Google Play's terms

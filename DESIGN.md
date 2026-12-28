@@ -79,7 +79,7 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
 - **Corners are continuous**, like the corners of an iPhone and its widgets: no jump from straight to round. Set `--r` (across)
   and `--v` (down) on the thing and add it to the list in `styles.css`. Chrome draws a superellipse
   (`corner-shape: superellipse(1.38)` at 1.24 times the radius, within 0.2% of Apple's curve), Safari cuts Apple's own path
-  (`clip-path: shape()`), and an old browser gets the plain round corner. The vine turns on the same curve.
+  (`clip-path: shape()`), and an old browser gets the plain round corner. The vine turns tighter: half the side strip and 10 pixels (the owner, 28 December: "shaprper corners").
 - **The One ayah card** is the app's own card: its painted border and its rosette are cut out of the real screen
   (`tools/export_assets.py card`) and laid round the card as a `border-image`, its two buttons are inside it.
 - **Reviews** are cards of paper, all thirteen on the front page (the owner, 24 December: "put them all and nice cards"). Each has one
@@ -115,7 +115,7 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
    they are on the screen, both at the end, together: the garden grows, and the ayah is written out (the owner, 25 December: "write out
    this end"). A pen goes along every letter, word after word from the right, the dots and vowels last, in 2 seconds (3.2 was too slow for the owner). The map of its
    way is made from the letters themselves (`pen_order`), the finished ayah is the picture and not the drawing, and it is written once.
-3. **Nothing is tied to the scroll** except the vine, which grows ahead of you, and a picture that moves by at most 20 pixels
+3. **Nothing is tied to the scroll** except a picture that moves by at most 20 pixels
    more or less than the page. A thing that changes as you scroll is hard to look at.
 4. **One movement for a section at most**, and it shows what the app does: the chosen print is painted; the ayah that plays is
    marked; the pieces of the Ramadan picture are painted one after another; the folding phone opens, once, in its own time. Day and night stand still,
@@ -124,7 +124,8 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
    its line. Nothing grows, lifts, glows or opens.
 6. **The gold shines near the mouse**, a little (`assets/mat/` says where the gold is). On a phone the shine goes slowly over
    the screen. Headings and page edges do not shine.
-7. **Flowers** sway by a few pixels. They do not move away from the mouse.
+7. **The vine stands still** once it has grown, on the first screen, and so do its tiny flowers. The tall flowers lean together by 2 pixels,
+   once in 14 seconds. Before that the vine crept, every small flower rocked and gold points came and went, and the owner saw flicker (28 December).
 8. With Reduce Motion everything is there, whole, and nothing moves. The site has no button that stops the movement
    (the owner, 27 December: "dont give the opiton to sotp animations"). Without
    JavaScript or WebGL the finished paintings are there instead.

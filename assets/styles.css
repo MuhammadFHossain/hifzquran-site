@@ -241,7 +241,8 @@ html:not(.js) .prints, html:not(.js) .turner .cartouche { display: none; }
 .ar { font-family: UthmanicHafs, serif; }
 .ayah .ar { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.9; text-align: center; text-wrap: balance; }
 .ayah .en { margin-top: 12px; font-size: 1.25rem; line-height: calc(1.45 * var(--tall)); text-wrap: balance; }
-.turner { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 26px; padding-top: 22px; background: linear-gradient(90deg, transparent, #D9C79C 12%, #D9C79C 88%, transparent) 0 0 / 100% 1px no-repeat; }
+.turner { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 16px; margin-top: 26px; padding-top: 22px; background: linear-gradient(90deg, transparent, #D9C79C 12%, #D9C79C 88%, transparent) 0 0 / 100% 1px no-repeat; }
+[dir="rtl"] .turner { flex-direction: row; }      /* the Quran goes on to the left, in every language: Next stands there */
 .turner .cartouche { height: 48px; min-width: 124px; padding: 0 8px; border-width: 0 24px; border-image-width: 0 24px; font-size: 1.125rem; }
 .cartouche.blue { color: #FBF5E6; border-image-source: url("art/cartouche-blue.svg"); }
 

@@ -55,9 +55,9 @@
     "priceCurrency": "USD"
   },
   "screenshot": [
-    "https://quranpages.org/assets/shots/madina.webp",
-    "https://quranpages.org/assets/shots/book.webp",
-    "https://quranpages.org/assets/shots/ar/repeat.webp"
+    "https://quranpages.org/assets/shots/51-m1.webp",
+    "https://quranpages.org/assets/shots/ar/51-mulk.webp",
+    "https://quranpages.org/assets/shots/ar/51-meaning.webp"
   ],
   "sameAs": [
     "https://apps.apple.com/app/quran-pages-read-repeat/id6792413377",
@@ -69,10 +69,11 @@
   }
 }
 </script>
-<link rel="stylesheet" href="../assets/styles.css?v=20261229">
+<link rel="stylesheet" href="../assets/styles.css?v=20261230">
 <link rel="preload" href="../assets/fonts/Amiri.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/Alegreya.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="../assets/shots/book-bare.webp" as="image" fetchpriority="high">
+<link rel="preload" href="../assets/shots/51-m1-bare.webp" as="image" fetchpriority="high">
+<link rel="preload" href="../assets/shots/51-m2-bare.webp" as="image" fetchpriority="high" media="(min-width: 561px)">
 </head>
 <body class="front">
 <a class="skip" href="#film">الانتقال إلى المحتوى</a>
@@ -105,12 +106,13 @@
     </div>
    </div>
    <div class="show">
-    <div class="book tilt" data-depth="0">
-      <picture><source media="(max-width: 560px)" srcset="../assets/shots/book-1.webp" width="820" height="1435">
-        <img src="../assets/shots/book.webp" data-paint="book" data-paint-s="book-1" data-mat="book" data-mat-s="book-1" srcset="../assets/shots/book-m.webp 900w, ../assets/shots/book.webp 1640w" sizes="(max-aspect-ratio: 27/20) 90vw, 920px" width="1640" height="1435" fetchpriority="high" alt="أول صفحتين من المصحف في التطبيق، بزخارف ذهبية وزرقاء: الفاتحة على اليمين، وأول البقرة على اليسار">
-      </picture>
+    <!-- .bare is the same two pages before they are painted. It is only there while ../assets/site.js paints them. -->
+    <div class="book pair tilt" id="book" data-depth="0" data-prints="m c i">
+      <img class="verso" data-paint="51-m2" data-mat="51-m2" src="../assets/shots/51-m2.webp" width="800" height="1481" loading="lazy" alt="أول سورة البقرة في التطبيق، في صفحة مزخرفة بالذهب والأزرق">
+      <img class="recto" data-paint="51-m1" data-mat="51-m1" src="../assets/shots/51-m1.webp" width="800" height="1481" fetchpriority="high" alt="سورة الفاتحة في التطبيق، في صفحة مزخرفة بالذهب والأزرق">
       <i class="bare"></i>
     </div>
+    <div class="prints" role="group" aria-label="اختيار المصحف"><button type="button" aria-pressed="true" data-name="المدينة">المدينة</button><button type="button" aria-pressed="false" data-name="كلاسيكي">كلاسيكي</button><button type="button" aria-pressed="false" data-name="الهندي الباكستاني">الهندي الباكستاني</button></div>
    </div>
   </div>
 </section>
@@ -118,8 +120,8 @@
 <!-- THE FILM: silent. It plays while it is on the screen, and its own buttons stop it -->
 <section class="leaf" id="film">
   <div class="wrap">
-    <h2>التطبيق في 24 ثانية</h2>
-    <video class="film tall" controls muted playsinline preload="none" data-poster="../assets/shots/ar/film-tall.webp" width="720" height="1560" aria-label="فيلم صامت عن التطبيق، مدته 24 ثانية"><source src="../assets/shots/ar/film-tall.mp4" type="video/mp4"></video>
+    <h2>التطبيق في 30 ثانية</h2>
+    <video class="film wide" controls muted playsinline preload="none" data-poster="../assets/shots/ar/51-film-wide.webp" data-poster-s="../assets/shots/ar/51-film.webp" width="1200" height="900" aria-label="فيلم صامت عن التطبيق، مدته 30 ثانية"><source media="(max-width: 560px)" src="../assets/shots/ar/51-film.mp4" type="video/mp4"><source src="../assets/shots/ar/51-film-wide.mp4" type="video/mp4"></video>
   </div>
 </section>
 
@@ -135,7 +137,8 @@
         <li>الاستماع إلى 31 قارئًا.</li>
       </ul>
     </div>
-    <div class="phone tilt"><img src="../assets/shots/ar/repeat.webp" width="720" height="1564" alt="شاشة التكرار لسورة الملك، الآيات من 1 إلى 4: كل آية 3 مرات، ثم معًا 3 مرات" loading="lazy" decoding="async"></div>
+    <!-- The wash on the page is the app's own: it moves from ayah to ayah (assets/site.js). -->
+    <div class="phone tilt" id="again"><img data-mat="ar/51-mulk" src="../assets/shots/ar/51-mulk.webp" width="800" height="1738" alt="أول صفحة من سورة الملك في التطبيق. الآية التي تُتلى مظللة، وكل آية تتكرر 3 مرات." loading="lazy" decoding="async"></div>
   </div>
 </section>
 
@@ -143,7 +146,7 @@
   <div class="wrap">
     <h2>المعنى والتفسير</h2>
     <p class="first">تفسير مختصر لكل آية، و24 ترجمة بـ17 لغة.</p>
-    <div class="screen tilt"><picture><source media="(max-width: 560px)" srcset="../assets/shots/ar/meaning-s.webp" width="800" height="1135"><img src="../assets/shots/ar/meaning.webp" width="2000" height="1500" alt="سورة الزمر على iPad، والآية 53 مظللة على الصفحة، وتفسيرها بجانبها" loading="lazy" decoding="async"></picture></div>
+    <div class="screen tilt"><picture><source media="(max-width: 560px)" srcset="../assets/shots/ar/51-meaning-s.webp" width="800" height="1346"><img data-mat="ar/51-meaning" data-mat-s="" src="../assets/shots/ar/51-meaning.webp" width="2000" height="1500" alt="الصفحة 23 من المصحف على iPad، والآية 152 من سورة البقرة مظللة، وتفسيرها في الصفحة المجاورة" loading="lazy" decoding="async"></picture></div>
   </div>
 </section>
 
@@ -176,11 +179,11 @@
       <p class="first">في التطبيق والأدوات وعلى Apple Watch.</p>
     </div>
     <div class="widgets">
-      <img src="../assets/shots/ar/widget-day.webp" width="1048" height="1100" alt="أداة بمواقيت اليوم، والصلاة التالية هي المغرب" loading="lazy" decoding="async">
-      <img src="../assets/shots/ar/widget-next.webp" width="492" height="492" alt="أداة صغيرة بالوقت الباقي على المغرب" loading="lazy" decoding="async">
-      <img src="../assets/shots/ar/widget-date.webp" width="492" height="492" alt="أداة صغيرة بالتاريخ الهجري" loading="lazy" decoding="async">
+      <img src="../assets/shots/51-widget-day.webp" width="1048" height="489" alt="أداة فيها صفحة بين الزهور: الظهر 1:17، ومواقيت اليوم تحت خط ذهبي" loading="lazy" decoding="async">
+      <img src="../assets/shots/51-widget-next.webp" width="492" height="492" alt="أداة صغيرة: الظهر 1:17، ثم العصر والمغرب" loading="lazy" decoding="async">
+      <img src="../assets/shots/51-widget-quran.webp" width="492" height="492" alt="أداة صغيرة تفتح المصحف حيث توقفت، على شكل غلاف أزرق وذهبي" loading="lazy" decoding="async">
     </div>
-    <div class="phone tilt"><img src="../assets/shots/ar/salah.webp" width="680" height="1477" alt="صفحة الصلاة: الوقت الباقي على الفجر، ومسار الشمس، ومواقيت اليوم" loading="lazy" decoding="async"></div>
+    <div class="phone tilt"><img data-mat="ar/51-salah" src="../assets/shots/ar/51-salah.webp" width="640" height="1391" alt="صفحة الصلاة بعد العصر: الشمس على قوس من الزهور، والوقت الباقي على المغرب، ومواقيت اليوم تحته" loading="lazy" decoding="async"></div>
   </div>
 </section>
 
@@ -189,7 +192,7 @@
     <h2>أذكار اليوم والليلة</h2>
     <p class="first">73 دعاءً، مع مصدر كل دعاء.</p>
     <div class="phones">
-      <div class="phone tilt"><img data-mat="ar/dua" src="../assets/shots/ar/dua.webp" width="720" height="1564" alt="صفحة الدعاء في المساء، وأولها أذكار المساء" loading="lazy" decoding="async"></div>
+      <div class="phone tilt"><img data-mat="ar/51-dua" src="../assets/shots/ar/51-dua.webp" width="640" height="1391" alt="صفحة الدعاء في الصباح، وأولها أذكار الصباح، في إطار من الزهور" loading="lazy" decoding="async"></div>
     </div>
   </div>
 </section>
@@ -198,23 +201,24 @@
 <section class="leaf" id="pen">
   <div class="wrap big">
     <figure>
-      <div class="duo tilt"><img data-mat="duo-spread" src="../assets/shots/duo-spread.webp" width="1920" height="1351" alt="iPhone Duo مفتوح، وعليه أول صفحتين من المصحف الهندي الباكستاني: الفاتحة على اليمين والبقرة على اليسار" loading="lazy" decoding="async"></div>
+      <div class="duo" id="fold"><img src="../assets/shots/ar/51-duo.webp" width="1900" height="1337" alt="iPhone Duo مفتوح على صفحتين متجاورتين: آخر سورة التحريم على اليمين، وأول سورة الملك على اليسار" loading="lazy" decoding="async"></div>
       <figcaption><h2>صفحتان متجاورتان</h2><p>على iPhone Duo المفتوح، أو على iPad بالعرض.</p></figcaption>
     </figure>
     <figure>
-      <div class="screen tilt"><img src="../assets/shots/pen.webp" width="1100" height="1467" alt="آخر صفحة من المصحف على iPad: الآية الأولى من سورة الإخلاص مظللة بالذهبي، وعلامة بجانب سورة الناس، والأقلام أسفل الصفحة" loading="lazy" decoding="async"></div>
+      <div class="screen tilt"><img data-mat="51-pen" src="../assets/shots/51-pen.webp" width="1100" height="1467" alt="آخر صفحة من المصحف على iPad: الآية الأولى من سورة الإخلاص مظللة بالذهبي، وخط أزرق تحت الآية الأولى من سورة الفلق، والأقلام أسفل الصفحة" loading="lazy" decoding="async"></div>
       <figcaption><h2>الكتابة على الصفحة</h2><p>على iPad، باستخدام Apple Pencil أو الإصبع.</p></figcaption>
     </figure>
   </div>
 </section>
 
+<!-- The same page twice, by day and by night. They stand still. -->
 <section class="leaf" id="night">
   <div class="wrap">
     <h2>أريح للعين في الليل</h2>
-    <picture class="nights">
-      <source media="(max-width: 560px)" srcset="../assets/shots/night-s.webp" width="800" height="1343">
-      <img src="../assets/shots/night.webp" srcset="../assets/shots/night-m.webp 1200w, ../assets/shots/night.webp 2100w" sizes="(max-width: 1500px) 80vw, 1160px" width="2100" height="1756" alt="صفحتان في الليل: حروف فاتحة وعلامات آيات ذهبية على أزرق داكن، وأول سورة الرحمن على اليمين" loading="lazy" decoding="async">
-    </picture>
+    <div class="sheets">
+      <img src="../assets/shots/51-day-m.webp" width="900" height="1955" alt="الصفحة 354 من المصحف، من سورة النور، في النهار: حروف داكنة على ورق فاتح" loading="lazy" decoding="async">
+      <img src="../assets/shots/51-night-m.webp" width="900" height="1955" alt="الصفحة نفسها في الليل: حروف فاتحة على أزرق داكن" loading="lazy" decoding="async">
+    </div>
   </div>
 </section>
 
@@ -381,7 +385,7 @@
   </div>
 </footer>
 
-<script src="../assets/garden.js?v=20261229" defer></script>
-<script src="../assets/site.js?v=20261229" defer></script>
+<script src="../assets/garden.js?v=20261230" defer></script>
+<script src="../assets/site.js?v=20261230" defer></script>
 </body>
 </html>

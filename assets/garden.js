@@ -39,19 +39,19 @@ window.Garden = (function () {
 
   // the woven vine: s runs along it, d across it, N points across it
   var BEND = "uniform float eye, amp, w, tip, len;\n" +
-    "float bend(float s){ return 1.1 * sin(s / 118. - time * .62) + .5 * sin(s / 47. + time * .9); }\n";
+    "float bend(float s){ return 1.1 * sin(s / 118.) + .5 * sin(s / 47.); }\n";
   var VINE_V = HEAD + VIEW + "in vec2 a; in vec2 q; in vec2 m; out vec2 p, sd, N; void main(){ p = a; sd = q; N = m; gl_Position = place(a); }";
   var VINE_F = HEAD + GOLD + BEND + "in vec2 p, sd, N; out vec4 o; uniform sampler2D G;\n" +
     "void main(){\n" +
-    "  float s = sd.x, d = sd.y - bend(s), A = amp * (1. + .08 * sin(s / 31. + time * .5));\n" +
+    "  float s = sd.x, d = sd.y - bend(s), A = amp * (1. + .08 * sin(s / 31.));\n" +
     "  float sn = sin(PI * s / eye), sl = A * PI / eye * cos(PI * s / eye), k = 1. / sqrt(1. + sl * sl), px = fwidth(d) * .75, hw = w * .5;\n" +
     "  vec2 e = vec2(d - A * sn, d + A * sn) * k, c = smoothstep(hw + px, hw - px, abs(e)), ink = smoothstep(hw + .6 + px, hw + .6 - px, abs(e));\n" +
     "  float x = floor(s / eye + .5), at = smoothstep(eye * .24, eye * .14, abs(s - x * eye)); vec2 gap = smoothstep(hw + 1.5 + px, hw + 1.5 - px, abs(e)) * at;\n" +
     "  if (mod(x, 2.) < .5) { c.y *= 1. - gap.x; ink.y *= 1. - gap.x; } else { c.x *= 1. - gap.y; ink.x *= 1. - gap.y; }\n" +
     "  float on = c.x > c.y ? e.x : e.y, near = close(p, 230.), side = dot(N, normalize(P - p + 1e-3)) * on / hw;\n" +
-    "  vec3 leaf = texture(G, p / vec2(256., 208.)).rgb, H = facing(p);\n" +
+    "  vec3 leaf = texture(G, p / vec2(256., 208.)).rgb;\n" +
     "  float v = clamp(.52 + .42 * side - .2 * abs(on / hw), 0., 1.); vec3 g = mix(vec3(.50, .33, .10), vec3(1., .90, .62), v) * (.72 + .5 * leaf);\n" +
-    "  g += near * vec3(1., .86, .5) * .18 + (grains(p, 1.1, .5, H) * .9 + grains(p + .5, .7, .4, H) * .6) * vec3(1., .94, .74);\n" +
+    "  g += near * vec3(1., .86, .5) * .18;\n" +
     "  float C = max(c.x, c.y), I = max(ink.x, ink.y) * .8, live = smoothstep(tip, tip - 14., s) * step(s, len);\n" +
     "  float a = C + I * (1. - C); o = vec4(min(g, 1.) * C + vec3(.20, .12, .03) * I * (1. - C), a) * live;\n" +
     "}";
@@ -59,19 +59,17 @@ window.Garden = (function () {
   var TINY_V = HEAD + VIEW + "in vec2 a; in vec2 q; in vec2 m; out vec2 uv, l; void main(){ uv = q; l = m; gl_Position = place(a); }";
   var TINY_F = HEAD + "in vec2 uv, l; out vec4 o; uniform sampler2D F; void main(){ vec4 c = texture(F, uv); o = vec4(min(c.rgb * l.x, c.aaa), c.a) * l.y; }";
 
-  // the tall flowers: a cloth of points that sways, more the higher it is
-  var TALL_V = HEAD + VIEW + "in vec2 a; out vec2 uv, p; uniform vec4 rect; uniform float time, seed, rise, big;\n" +
+  // the tall flowers: a cloth of points. The whole plant leans as one, there and back in 14 seconds, more the higher it is
+  var TALL_V = HEAD + VIEW + "in vec2 a; out vec2 uv, p; uniform vec4 rect; uniform float time, big;\n" +
     "void main(){ uv = a; float h = 1. - a.y, k = pow(h, 1.35); vec2 q = rect.xy + a * rect.zw;\n" +
-    "  q.x += k * big * (.62 * sin(time * .55 + a.y * 3.1 + seed) + .38 * sin(time * .97 + a.x * 4. + a.y * 7.3 + seed * 2.));\n" +
-    "  q.y += h * big * .28 * cos(time * .7 + a.x * 5. + a.y * 5.1 + seed);\n" +
-    "  q.y = rect.y + rect.w + (q.y - rect.y - rect.w) * rise; p = q; gl_Position = place(q); }";
+    "  q.x += k * big * sin(time * .45); p = q; gl_Position = place(q); }";
   var TALL_F = HEAD + GOLD + "in vec2 uv, p; out vec4 o; uniform sampler2D F, T; uniform float grown; uniform vec2 clip;\n" +
     "void main(){ if (p.y < clip.x || p.y > clip.y) discard; vec4 c = texture(F, uv); if (c.a < .004) discard;\n" +
     "  float t = grown < 1. ? texture(T, uv).r : 0., show = grown < 1. ? smoothstep(t - .05, t, grown * 1.05) : 1.;\n" +
     "  vec3 u = c.rgb / c.a; float near = close(p, 260.); u *= 1. + .05 * near;\n" +
     // the wire stems are gold: a yellow brown that is neither petal nor leaf
     "  float hi = max(u.r, max(u.g, u.b)), lo = min(u.r, min(u.g, u.b)), warm = (u.g - u.b) / max(u.r - u.b, .01), g = smoothstep(.25, .45, (hi - lo) / max(hi, .01)) * smoothstep(.5, .62, warm) * smoothstep(1.02, .93, warm) * smoothstep(.3, .5, hi);\n" +
-    "  vec3 H = facing(p); u += g * (near * .14 * vec3(1., .86, .5) + (grains(p, 1.2, .45, H) + .6 * grains(p + .5, .8, .4, H)) * vec3(1., .94, .74));\n" +
+    "  u += g * near * .14 * vec3(1., .86, .5);\n" +
     "  o = vec4(min(u, 1.), 1.) * c.a * show; }";
 
   // the light on the gold of a picture
@@ -164,8 +162,8 @@ window.Garden = (function () {
     // while the page changes its height (a question opens) the vine keeps its number of turns and is only pulled longer
     v.n = Math.max(2, Math.round(v.end / (21 * scale))); if (vine && vine.scale === scale && Math.abs(v.n / vine.n - 1) < .35) v.n = vine.n; v.eye = v.end / v.n; v.items = dress(v, 3); return v;
   }
-  // the same sway as in BEND, for the flowers
-  function bend(s, t) { return 1.1 * Math.sin(s / 118 - t * .62) + .5 * Math.sin(s / 47 + t * .9); }
+  // the same line as in BEND, for the flowers
+  function bend(s) { return 1.1 * Math.sin(s / 118) + .5 * Math.sin(s / 47); }
 
   // ---- what is where, measured from the page ----
   function rectOf(el) { var r = el.getBoundingClientRect(), y = window.scrollY; return [r.left, r.top + y, r.right, r.bottom + y]; }
@@ -178,9 +176,9 @@ window.Garden = (function () {
     [].forEach.call(document.querySelectorAll(".garden img"), function (img, k) {
       var hold = img.parentNode.tagName === "PICTURE" ? img.parentNode : img, w = hold.offsetWidth, h = w * img.getAttribute("height") / img.getAttribute("width"), set = small && hold !== img && hold.querySelector("source"), src = set ? set.getAttribute("srcset") : img.getAttribute("src");
       var r = rectOf(img.closest(".leaf"));
-      tall.push({ src: src, x: k % 2 ? W - w : 0, y: r[3] - h, w: w, h: h, dir: k % 2 ? -1 : 1, seed: k * 1.7, clip: [r[1], r[3]], name: hold.dataset.grow && src.replace(/-[lr](-s)?\.webp.*/, ""), grow: hold.dataset.grow });
+      tall.push({ src: src, x: k % 2 ? W - w : 0, y: r[3] - h, w: w, h: h, dir: k % 2 ? -1 : 1, clip: [r[1], r[3]], name: hold.dataset.grow && src.replace(/-[lr](-s)?\.webp.*/, ""), grow: hold.dataset.grow });
     });
-    var i = wide / 2, r = parseFloat(css.getPropertyValue("--turn")) || 34;      // the turn of the pages: a wider one runs into the menu
+    var i = wide / 2, r = i + 10;      // tight, so that the logo and the menu stand clear of it
     vine = root.dataset.vine === "off" ? null : plant(new Path(i, i, W - i, docH - i, r), z, !vine ? 0 : vine.tip >= vine.end ? 1e6 : vine.tip);
     glints.forEach(function (g) { fit(g); });
   }
@@ -261,22 +259,22 @@ window.Garden = (function () {
     tall.forEach(function (q) {
       if (q.y > hi + H || q.y + q.h < lo - H) return; var tx = load(q.src, { alpha: true }); if (!tx.ready || q.y > hi || q.y + q.h < lo) return; if (q.grow && grew[q.name] === undefined) return;
       u = use("tall"); var grown = q.grow ? 1 - Math.pow(1 - grew[q.name], 1.5) : 1; bind(u, { F: tx, T: q.grow && tex[q.grow] && tex[q.grow].ready ? tex[q.grow] : tx });
-      set1(u, { view: view, P: P, time: t, rect: [q.x - q.dir * 6, q.y, q.w, q.h + 4], seed: q.seed, rise: 1 + clamp((q.y + q.h * .5 - sy - H / 2) / H, -1, 1) * .05, big: W <= 720 ? 3 : 6, grown: grown, clip: q.clip });
+      set1(u, { view: view, P: P, time: t, rect: [q.x - q.dir * 3, q.y, q.w, q.h + 4], big: q.dir * (W <= 720 ? 1.5 : 2.5), grown: grown, clip: q.clip });
       points("cloth"); gl.drawArrays(gl.TRIANGLES, 0, buf.cloth.n);
     });
     // the vine, then what grows on it
     if (!vine) return; v = vine; var p = v.path, want = p.b + clamp(sy + H * 1.15 - p.y0 - p.r, 0, 1e9); if (sy + H * 1.15 > p.y1 - p.r) want = p.L + 20;
-    if (s.still) v.tip = 1e6; else if (want > v.tip) v.tip += Math.min((want - v.tip) * (1 - Math.exp(-s.dt * 2.6)) + 40 * s.dt, want - v.tip);
+    if (s.still || (v.tip > p.b && v.tip >= want - 1)) v.tip = 1e6; else if (want > v.tip) v.tip += Math.min((want - v.tip) * (1 - Math.exp(-s.dt * 2.6)) + 40 * s.dt, want - v.tip);
     if (G.ready) { u = use("vine"); bind(u, { G: G }); set1(u, { view: view, P: P, time: t, eye: v.eye, amp: v.amp, w: v.w, tip: v.tip, len: v.end });
       [0, 1].forEach(function (f) { var d = strip(p, v.amp + 9, lo, hi, v.end, f); if (d.length < 24) return; points("line", new Float32Array(d), true); gl.drawArrays(gl.TRIANGLE_STRIP, 0, d.length / 6); }); }
     if (F.ready) {
       var d = [];
       for (var k = 0; k < v.items.length; k++) {
         var i = v.items[k]; if (i.s > v.tip) break; var q = p.at(i.s); if (q[1] < lo - 24 || q[1] > hi + 24) continue;
-        var grow = clamp((v.tip - i.s) / 70, 0, 1); grow = 1 - Math.pow(1 - grow, 3); var off = i.d + bend(i.s, t), h = Math.atan2(-q[2], q[3]);
+        var grow = clamp((v.tip - i.s) / 70, 0, 1); grow = 1 - Math.pow(1 - grow, 3); var off = i.d + bend(i.s), h = Math.atan2(-q[2], q[3]);
         for (var f = 0; f < (i.one ? 1 : 2); f++) {
           var X = q[0] + q[2] * off, Y = q[1] + q[3] * off; if (f) X = 2 * p.cx - X;
-          var dx = X - Lx, dy = Y - Ly, near = Math.exp(-(dx * dx + dy * dy) / 16000), a = h + i.a + (i.flower ? .22 : .1) * Math.sin(t * .8 + i.w), z = i.k * grow * (1 + .06 * near), c = Math.cos(a) * z, n = Math.sin(a) * z, m = f ? -1 : 1, b = i.b, li = 1 + near * .06;
+          var dx = X - Lx, dy = Y - Ly, near = Math.exp(-(dx * dx + dy * dy) / 16000), a = h + i.a, z = i.k * grow, c = Math.cos(a) * z, n = Math.sin(a) * z, m = f ? -1 : 1, b = i.b, li = 1 + near * .06;
           var ax = -b[7], ay = -b[8], bx = b[5] - b[7], by = b[6] - b[8], C = [[ax, ay, 0, 0], [bx, ay, 1, 0], [ax, by, 0, 1], [ax, by, 0, 1], [bx, ay, 1, 0], [bx, by, 1, 1]];
           for (var j = 0; j < 6; j++) { var e = C[j]; d.push(X + m * (e[0] * c - e[1] * n), Y + e[0] * n + e[1] * c, (b[3] + e[2] * b[5]) / 900, (b[4] + e[3] * b[6]) / 390, li, Math.min(1, grow * 1.6)); }
         }

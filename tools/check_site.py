@@ -129,7 +129,7 @@ for name, right in made.items():
     page = open(f"{SITE}/{name}", encoding="utf-8").read() if os.path.exists(f"{SITE}/{name}") else ""
     if page != right:
         fail(f"{name} is not what src makes: run tools/build.py " + " ".join(want))
-    if "now" in want and not name.endswith("privacy.html") and re.search(r"shots/(\w\w/)?51-|\b5\.1\b|\b101 duas|\b34\b|mp3quran|suhoor alarm for", page):
+    if "now" in want and not name.endswith("privacy.html") and re.search(r"51-ramadan|51-thirty|\b5\.1\b|\b101 duas|\b34\b|mp3quran|suhoor alarm for", page):
         fail(f"{name} speaks of 5.1 before it is live")
     if "now" in want and name.startswith("es/") and re.search(r"<(strong|em)>(Repetir|Vista|Ajustes)<|Indonesian and Spanish|Español, inglés", page):
         fail(f"{name} says the app is in Spanish before it is")
