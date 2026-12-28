@@ -31,13 +31,13 @@ SITE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 APP_REPO = os.path.expanduser("~/Developer/HifzQuran")
 APP_REFS = ("feature/ramadan-1448", "main")
 
-def app_json(name):
+def app_json(name, refs=APP_REFS):
     import subprocess
-    for ref in APP_REFS:
+    for ref in refs:
         r = subprocess.run(["git", "-C", APP_REPO, "show", f"{ref}:HifzQuran/Resources/{name}"], capture_output=True)
         if r.returncode == 0:
             return json.loads(r.stdout.decode("utf-8"))
-    raise SystemExit(f"cannot read {name} from {APP_REPO} ({', '.join(APP_REFS)})")
+    raise SystemExit(f"cannot read {name} from {APP_REPO} ({', '.join(refs)})")
 
 WORDS = r"\b(best|top[- ]rated)\b|#1\b"
 # Things that act like people or weather, and filler: DESIGN.md, Words.
@@ -111,7 +111,7 @@ for path in ours + [f"{SITE}/src/index.html"]:
         en = re.search(r'<p class="en">([^<]*)</p>', m)
         if ar != ayahs[place[surah, ayah]]["u"].strip():
             fail(f"{name}: the Arabic of {surah}:{ayah} is not the app's")
-        if (en and html.unescape(en[1])) != (told[lang][place[surah, ayah]] if lang in told else None):
+        if (en and html.unescape(en[1]).replace("\u2060", "").replace("\xa0", " ")) != (told[lang][place[surah, ayah]] if lang in told else None):
             fail(f"{name}: the translation of {surah}:{ayah} is not the app's")
         raw = raw.replace(m, "")
     if card and [(int(a), int(b)) for a, b, _ in card] != [(97, k) for k in range(1, 6)]:
@@ -137,9 +137,10 @@ if open(f"{SITE}/sitemap.xml", encoding="utf-8").read() != build.sitemap(made):
     fail("sitemap.xml is not the pages: run tools/build.py " + " ".join(want))
 
 # Privacy and Terms say what the app's own page says.
-here, app = json.load(open(f"{SITE}/src/legal.json", encoding="utf-8")), app_json("legal.json")
+LEGAL_REF = "dccc8023"      # what is in the stores today. The newer words name the Warsh pages: move this, and copy legal.json, the day 5.1 is out
+here, app = json.load(open(f"{SITE}/src/legal.json", encoding="utf-8")), app_json("legal.json", [LEGAL_REF])
 if {k: here.get(k) for k in app} != app:       # the site may have Spanish before the app
-    fail("src/legal.json is not the app's: copy HifzQuran/Resources/legal.json again")
+    fail(f"src/legal.json is not the app's at {LEGAL_REF}: copy HifzQuran/Resources/legal.json again")
 
 for name in ("styles.css", "site.js", "garden.js"):
     code = open(f"{SITE}/assets/{name}", encoding="utf-8").read()

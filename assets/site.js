@@ -258,6 +258,7 @@
     top.addEventListener("click", function (e) { e.preventDefault(); if (d.open && !d.classList.contains("shut")) { shut(); return; } clearTimeout(d.later); d.classList.add("shut"); d.open = true; d.offsetHeight; d.classList.remove("shut"); });
     document.addEventListener("pointerdown", function (e) { if (!d.contains(e.target)) shut(); }); d.addEventListener("focusout", function (e) { if (e.relatedTarget && !d.contains(e.relatedTarget)) shut(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && d.open) { shut(); top.focus(); } });
+    loaded(function () { if (document.fonts) { document.fonts.load("1em AmiriName", "ع"); document.fonts.load("1em NastaliqName", "و"); } });      // or the names change their letters as the menu opens
     all("a", d).forEach(function (a) { a.addEventListener("click", function () {
       try { localStorage.setItem("lang", a.lang); } catch (x) {}
       var at = all("main section[id], footer[id]").filter(function (s) { return s.getBoundingClientRect().top < H * .5; }).pop(); a.hash = at && at.id !== "top" ? at.id : "";

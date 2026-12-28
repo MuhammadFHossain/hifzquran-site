@@ -37,6 +37,7 @@ SITE = "https://quranpages.org/"
 PARTS = ("now", "5.1", "try", "no try", "with es", "no es")
 NAMES = {"en": "English", "ar": "العربية", "ur": "اردو", "fr": "Français", "id": "Bahasa Indonesia", "es": "Español"}
 RTL = ("ar", "ur")
+GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4.2" ry="9.4"/><path d="M2.6 12h18.8M4.1 7h15.8M4.1 17h15.8"/></svg>'      # a sign, not a word: whoever cannot read the page still finds the menu
 LANGUAGE = {"en": "Language", "ar": "اللغة", "ur": "زبان", "fr": "Langue", "id": "Bahasa", "es": "Idioma"}
 MONTHS = {"ar": "يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر", "ur": "جنوری فروری مارچ اپریل مئی جون جولائی اگست ستمبر اکتوبر نومبر دسمبر",
           "fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre", "id": "Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember",
@@ -69,7 +70,7 @@ def address(lang, name):
 def menu(lang, langs, name):
     up = "" if lang == "en" else "../"
     row = lambda l: f'<li><a href="{(up + address(l, name)) or "./"}" lang="{l}" hreflang="{l}"' + (' aria-current="true"' if l == lang else "") + f">{NAMES[l]}</a></li>"
-    return f'<details class="lang"><summary aria-label="{LANGUAGE[lang]}: {NAMES[lang]}"><span>{NAMES[lang].split()[-1]}</span></summary><div class="menu"><ul>' + "".join(map(row, langs)) + "</ul></div></details>"
+    return f'<details class="lang"><summary aria-label="{LANGUAGE[lang]}: {NAMES[lang]}">{GLOBE}</summary><div class="menu"><ul>' + "".join(map(row, langs)) + "</ul></div></details>"
 
 
 def words(part, lang):
@@ -146,8 +147,10 @@ def build(want, src, name="index.html", lang="en"):
         face = {"ar": "Amiri", "ur": "Nastaliq"}.get(lang)
         if face: src = src.replace('<link rel="preload" href="../assets/fonts/Alegreya.woff"', f'<link rel="preload" href="../assets/fonts/{face}.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="preload" href="../assets/fonts/Alegreya.woff"', 1)
     src = re.sub(r"<!--words (\w+)-->", lambda m: words(m[1], lang), src).replace("<!--languages-->", menu(lang, langs, name))
-    if lang in ("fr", "id", "es"):      # Al-Qur’an and the names of the surahs stay on one line
-        head, end, body = src.partition("</head>"); src = head + end + re.sub(r">[^<]+<", lambda m: re.sub(r"\b(A[a-z]{1,2}|El)-(?=[A-Z])", r"\1-&#8288;", m[0]), body)
+    keep = r"(?<=\bA[a-z])-(?=[A-Z])|(?<=\bA[a-z][a-z])-(?=[A-Z])|(?<=\bEl)-(?=[A-Z])|(?<=15)-(?=line)" + (r"|(?<=\w)-(?=(?:t-)?(?:il|elle|nous|vous|ci|là)s?\b|t-)" if lang == "fr" else "")
+    head, end, body = src.partition("</head>")      # 15-line, Al-Qur’an, the names of the surahs and a French question stay on one line
+    src = head + end + re.sub(r">[^<]+<", lambda m: re.sub(keep, "-&#8288;", m[0]).replace("Y a-", "Y\u00a0a-"), body)
+    src = re.sub(r"(\S) (97:(?:1|\{n\})|54:17)", "\\1\u00a0\\2", src)      # a surah and its number stay on one line
     if "<!--others-->" in src:
         others = [f'<link rel="alternate" hreflang="{l}" href="{SITE}{address(l, name)}">' for l in langs] + [f'<link rel="alternate" hreflang="x-default" href="{SITE}{address("en", name)}">']
         src = src.replace("<!--others-->", "\n".join(others + ([f"<script>{pick(langs)}</script>"] if lang == "en" else [])))
@@ -179,7 +182,7 @@ if __name__ == "__main__":
     try: out = pages(want)
     except Untold as e: sys.exit("no words yet in src/words for\n  " + "\n  ".join(e.args))
     out["sitemap.xml"] = sitemap(out)
-    if "es" not in want: shutil.rmtree(f"{ROOT}/es", ignore_errors=True)
+    if "es" not in want: [shutil.rmtree(f"{ROOT}/{d}", ignore_errors=True) for d in ("es", "assets/img/es")]
     for path, text in out.items():
         os.makedirs(os.path.dirname(f"{ROOT}/{path}"), exist_ok=True)
         open(f"{ROOT}/{path}", "w", encoding="utf-8").write(text)

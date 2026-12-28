@@ -60,7 +60,7 @@ body[data-print] { background-color: var(--ground); }
 @media (min-width: 1100px) { body { font-size: 1.1875rem; } }
 h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
 h1, h2, h3, b, strong, em, i { font-weight: 400; font-style: normal; }
-h1, h2, h3, .first { text-wrap: balance; }
+h1, h2, h3, .first, .ref, .questions summary { text-wrap: balance; }
 h1, h2, .first, .note, .ref, .lines li, .big p { text-box: trim-both cap alphabetic; }
 h1 { font-size: clamp(min(2.75rem, 11.8vw), 5.6vw, 4.75rem); line-height: calc(1.04 * var(--tall)); letter-spacing: -.02em; }
 h2 { font-size: clamp(2rem, 4.5vw, 3.75rem); line-height: calc(1.12 * var(--tall)); letter-spacing: -.015em; }
@@ -133,7 +133,7 @@ html { -webkit-tap-highlight-color: transparent; } a, summary { transition: opac
 .duo > img { width: 100%; --r: 6%; --v: 8.4%; }
 .wrap > .screen { max-width: min(1040px, var(--see) * 4 / 3); margin: var(--s2) auto 0; }
 .phones, .sheets { display: grid; grid-template-columns: repeat(2, minmax(0, min(300px, var(--phone)))); justify-content: center; align-items: center; gap: clamp(16px, 4vw, 56px); margin-top: var(--s2); }
-.phones .phone { width: 100%; }
+.phones .phone { width: 100%; } .phones > :only-child { grid-column: 1 / -1; justify-self: center; width: min(300px, var(--phone)); }
 .sheets { grid-template-columns: repeat(2, minmax(0, min(400px, var(--see) * .46))); }
 .sheets img { width: 100%; --r: 13.6%; --v: 6.3%; }
 .film { width: min(100%, 480px, var(--see) * .8); margin: var(--s2) auto 0; background: #EDE7D6; --r: 24px; --v: 24px; }
@@ -164,7 +164,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* ---- the menu of languages, each by its own name ---- */
 .lang { position: relative; }
-.lang > summary { display: flex; align-items: center; gap: 9px; padding: 10px 0; margin: -10px 0; white-space: nowrap; cursor: pointer; list-style: none; }
+.lang > summary { display: flex; align-items: center; gap: 8px; padding: 10px 0; margin: -10px 0; white-space: nowrap; cursor: pointer; list-style: none; }
+.lang > summary svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.25; }
 .lang > summary::after { content: ""; width: 7px; height: 7px; margin-top: -5px; border: solid; border-width: 0 1.25px 1.25px 0; transform: rotate(45deg); transition: transform .25s, margin .25s; }
 .lang[open]:not(.shut) > summary::after { transform: rotate(225deg); margin-top: 4px; }
 .menu { position: absolute; z-index: 6; top: calc(100% + 18px); inset-inline-end: -12px; width: 224px; padding: 14px 10px; background: #FFFAEE; color: #22271F; --r: 26px; --v: 26px; line-height: calc(1.4 * var(--tall)); transform-origin: 85% 0; transition: opacity .25s, transform .25s cubic-bezier(.2, 0, .1, 1); }
@@ -353,7 +354,7 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
   .hero { --side: max(44px, 5vw, env(safe-area-inset-left), env(safe-area-inset-right)); --rest: calc(var(--head) + 36px + 2 * var(--g) + var(--names)); --room: 100vw - 2 * var(--side) - var(--between) - 18.5rem; --between: clamp(32px, 4.5vw, 72px); }
   .hero .wrap { display: flex; justify-content: space-between; gap: var(--between); text-align: start; padding: 0 var(--side); } .hero :is(.wrap, .top) { max-width: calc(1440px + 2 * var(--side)); }
   .words { flex: 0 1 26rem; align-self: center; } .hero .stores { justify-content: start; } .hero .stores img { height: 44px; }
-  .hero h1 { font-size: clamp(1.75rem, 2.7vw, 2.625rem); }
+  .hero h1 { font-size: clamp(1.75rem, 2.7vw, 2.625rem); } .hero :is(.first, .stores) { margin-top: calc(var(--g) * 1.3); }
   .hero .garden > * { width: min(11vw, 22svh); }
 }
 @media (max-width: 560px), (max-height: 460px) { .prints button { --tip: 17px; height: 44px; padding: 0 2px; font-size: 1.0625rem; } }
@@ -395,16 +396,20 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
   .nights img { left: 3.6%; }
 }
 @media (max-width: 400px) { footer nav, #get nav { gap: 0 16px; } .slim .wordmark { gap: 8px; font-size: 1.1875rem; } .slim .wordmark img { width: 32px; height: 32px; } }
-@media (max-width: 350px) { .front .top { gap: 8px; } .front .wordmark { gap: 8px; font-size: 1.25rem; } .lang > summary { gap: 7px; } footer nav, #get nav { gap: 0 12px; } }
+@media (max-width: 350px) { .front .top { gap: 8px; } .front .wordmark { gap: 8px; font-size: 1.25rem; } footer nav, #get nav { gap: 0 12px; } }
 /* ---- other languages: how wide the title is, in its own letters' height ---- */
 html[lang="fr"] { --h1: 11.6; } html[lang="id"] { --h1: 12; } html[lang="es"] { --h1: 10.6; } html[lang="ar"] { --h1: 11; } html[lang="ur"] { --h1: 9.4; }
 /* Arabic and Urdu letters are joined: nothing is put between them. They stand taller, so the lines have more room */
 html[lang="ar"] { --at: .57566; --face: Alegreya, Amiri, serif; --tall: 1.13; } html[lang="ur"] { --at: .48117; --face: Alegreya, Nastaliq, serif; --tall: 1.36; }
-[dir="rtl"] :is(h1, h2, h3, .names button, .names a) { letter-spacing: 0; } [dir="rtl"] :is(h1, h2, .first, .note, .ref, .lines li, .big p) { text-box: normal; }
+[dir="rtl"] :is(h1, h2, h3, .names button, .names a) { letter-spacing: 0; } 
+/* What stands above a Latin capital and hangs below the line is part of the letter here, so every gap of the page is the same in all languages */
+@supports (text-box: trim-both cap alphabetic) { [lang="ar"] :is(h1, h2, .first, .note, .ref, .lines li, .big p) { padding-block: .16em .4em; } [lang="ur"] :is(h1, h2, .first, .note, .ref, .lines li, .big p) { padding-block: .52em .42em; } }
+@supports not (text-box: trim-both cap alphabetic) { [dir="rtl"] :is(h1, h2) + .first { margin-top: calc(var(--s1) * .5); } }
 [lang="ar"] :is(h1, h2, h3) { line-height: 1.45; } [lang="ur"] :is(h1, h2, h3) { line-height: 1.8; }
-[dir="rtl"] .review:not(.wide) bdi { text-align: right; } [lang="ur"] .hero + .leaf { padding-top: calc(var(--s2) + 16px); } [lang="ur"] #get h2 { line-height: 1.5; } [lang="ur"] #get h2 + * { margin-top: 6px; } [lang="ur"] #get :is(.en, .ref, .note) { margin-top: 0; }
-:is([lang="fr"], [lang="id"], [lang="es"]) .hero { --more: 8px; } [lang="ar"] .hero { --more: 10px; } [lang="ur"] .hero { --more: 27px; } @media (min-width: 720px) and (max-aspect-ratio: 27/20) { [lang="ar"] .hero { --more: 26px; } [lang="ur"] .hero { --more: 42px; } }
+.review:not(.wide) bdi { text-align: left; } [dir="rtl"] .review:not(.wide) bdi { text-align: right; } [lang="ur"] #get :is(.en, .ref, .note) { margin-top: calc(var(--s1) * .3); } @media (max-width: 560px) { [lang="ur"] #get h2 { font-size: min(2rem, 7.4vw); white-space: nowrap; } [lang="ur"] #get h2 + * { margin-top: 4px; } }
+@media (max-width: 560px) { :is([lang="fr"], [lang="es"]) :is(#get, footer) nav { gap: 0 16px; } }
+@media (max-width: 400px) { [lang="id"] :is(#get, footer) nav { gap: 0 14px; font-size: 1rem; } :is([lang="fr"], [lang="es"]) :is(#get, footer) nav { gap: 0 11px; font-size: .9375rem; } } @media (max-width: 350px) { :is([lang="fr"], [lang="es"]) :is(#get, footer) nav { max-width: 13em; } [lang="id"] :is(#get, footer) nav { gap: 0 10px; } }
+:is([lang="fr"], [lang="id"]) .hero { --more: 12px; } [lang="es"] .hero { --more: 28px; } [lang="ar"] .hero { --more: 14px; } [lang="ar"] .hero:has(.pair) { --more: 28px; } [lang="ur"] .hero { --more: 48px; } @media (min-width: 720px) and (max-aspect-ratio: 27/20) { [lang="ar"] .hero { --more: 30px; } [lang="ur"] .hero { --more: 48px; } }
 @media (max-width: 720px) { :is([lang="fr"], [lang="id"], [lang="es"]) .turner .cartouche { padding: 0 2px; border-width: 0 16px; border-image-width: 0 16px; font-size: 1rem; } }
 @media (max-width: 350px) { [lang="id"] .turner .cartouche { border-width: 0 12px; border-image-width: 0 12px; font-size: .9375rem; } }
-[dir="rtl"] .hero .first { margin-top: 4px; } [dir="rtl"] :is(h1, h2) + * { margin-top: calc(var(--s1) * .5); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

@@ -32,7 +32,7 @@ its version, from `src/img`, into `assets/img`. None of it is on the page until 
 2. Both films are from the store's recordings of 27 December. To make one again: `tools/site_film.py iphone` or `ipad`, then `tools/export_assets.py films`.
 3. Read every line against the app that ships, the counts below, and the size of the app on Support
    (203.6 MB for 4.9). Privacy and Terms are the app's own words: copy `HifzQuran/Resources/legal.json` to `src` again if
-   it has changed, and never edit them here. "Every line of the Indopak was checked against the printed book"
+   it has changed (and move `LEGAL_REF` in `tools/check_site.py`), and never edit them here. "Every line of the Indopak was checked against the printed book"
    has to be true that day.
 4. Change the date in `sitemap.xml`.
 
