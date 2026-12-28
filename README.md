@@ -126,6 +126,8 @@ Steamcore (United States, 10 November), Abu Dihyah (Malaysia, 31 October),
 ImmortalChef (Canada, 26 October), Izza_chockly (India, 24 October),
 runnerboy67 (Canada, 5 October) and ناقد اسطوري (Saudi Arabia, 9 September).
 Google Play shows no country on a review, so that one names the store instead.
+Looked at again on 27 December: nothing new on either store. The one written review that is not here is a
+1-star one on Google Play (8 December, Indonesian, "it can't be opened").
 
 Where to read them: App Store Connect's `GET /v1/apps/6792413377/customerReviews`
 has every storefront first; Apple's public feed shows one storefront's reviews a
