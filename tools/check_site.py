@@ -10,10 +10,10 @@
    blue": the owner found nobody knows the word).
 3. The Quran shown on the site is the app's own text: the footer's Al-Qamar
    54:17 and the One ayah card's Al-Qadr 97:1 to 5, letter for letter against
-   ayahs.json, and their English against Saheeh International
-   (tr_en-saheeh.json), both in the app. No other Quran words are typed.
+   ayahs.json, and their translation in each language against the one the app
+   has (TRANSLATION below). No other Quran words are typed.
    Our own words do not make things act like people (SLOP below).
-4. The five pages are what tools/build.py makes from src, today's pages name
+4. The pages in every language are what tools/build.py makes from src, today's pages name
    nothing of 5.1, and nothing in them breaks their own security rule.
    Privacy and Terms are the app's own words (legal.json), and may name what 5.1 uses.
 5. The garden may move, but nothing enters on scroll: no reveal, no slide or
@@ -27,10 +27,9 @@ Exits 1 on any failure.
 import glob, html, json, os, re, sys
 
 SITE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-# The app's text, read from its 4.0 branch in the app's repo (git show, so no
-# checkout of it is needed; the 4.0 worktree may be gone after a merge).
+# The app's text, read from the newest branch in the app's repo (git show, so no checkout of it is needed).
 APP_REPO = os.path.expanduser("~/Developer/HifzQuran")
-APP_REFS = ("feature/illuminated", "main", "feature/ramadan-1448")
+APP_REFS = ("feature/ramadan-1448", "main")
 
 def app_json(name):
     import subprocess
@@ -44,6 +43,10 @@ WORDS = r"\b(best|top[- ]rated)\b|#1\b"
 # Things that act like people or weather, and filler: DESIGN.md, Words.
 SLOP = (r"\b(quietly|gently|simply|effortless\w*|seamless\w*|whisper\w*|elevat\w*|catch(es)? the light|(goes|stays?) quiet"
         r"|turns? dark|comes? down|wander\w*|breathes?|comes? alive|the app (knows|remembers|waits|understands))\b")
+
+
+TRANSLATION = {"en": "tr_en-saheeh", "ur": "tr_ur-junagarhi", "fr": "tr_fr-rashid", "id": "tr_id-kemenag", "es": "tr_es-garcia"}      # Arabic pages have none
+FOLDERS = [l for l in ("ar", "ur", "fr", "id", "es") if os.path.isdir(f"{SITE}/{l}")]
 
 
 def visible(text):
@@ -62,9 +65,11 @@ def fail(msg):
     failed = True
     print("FAIL", msg)
 
-pages = sorted(glob.glob(f"{SITE}/*.html")) + [f"{SITE}/src/index.html", f"{SITE}/README.md"]
-for path in pages:
-    name = os.path.basename(path)
+ours = sorted(glob.glob(f"{SITE}/*.html")) + [p for l in FOLDERS for p in sorted(glob.glob(f"{SITE}/{l}/*.html"))]
+for path in glob.glob(f"{SITE}/src/words/*.json"):
+    if "—" in open(path, encoding="utf-8").read(): fail(f"{os.path.basename(path)}: an em dash")
+for path in ours + [f"{SITE}/src/index.html", f"{SITE}/README.md"]:
+    name = os.path.relpath(path, SITE)
     raw = open(path, encoding="utf-8").read()
     if "—" in raw:
         fail(f"{name}: an em dash")
@@ -91,21 +96,23 @@ for name in ("ayah.svg", "ayah-2.svg"):
 
 # The Quran words: the footer's ayah, and the card of Al-Qadr, which is typed.
 ayahs = app_json("ayahs.json")
-saheeh = app_json("tr_en-saheeh.json")["verses"]
+told = {l: app_json(TRANSLATION[l] + ".json")["verses"] for l in ["en", *FOLDERS] if l in TRANSLATION}
 place = {(d["s"], d["a"]): k for k, d in enumerate(ayahs)}
-for path in sorted(glob.glob(f"{SITE}/*.html")) + [f"{SITE}/src/index.html"]:
-    name = os.path.relpath(path, SITE)
+for path in ours + [f"{SITE}/src/index.html"]:
+    name = os.path.relpath(path, SITE); lang = name[:2] if name[2:3] == "/" else "en"
     raw = open(path, encoding="utf-8").read()
+    if name.endswith("index.html") and not (len(re.findall('class="foot-ayah"', raw)) == 1 and len(re.findall("data-ayah=", raw)) == 5):
+        fail(f"{name}: an ayah is missing")
     typed = [((54, 17), m) for m in re.findall(r'<figure class="foot-ayah">.*?</figure>', raw, flags=re.S)]
     card = re.findall(r'<div class="ayah[^"]*" data-ayah="(\d+):(\d+)">(.*?)</div>', raw, flags=re.S)
     typed += [((int(a), int(b)), m) for a, b, m in card]
     for (surah, ayah), m in typed:
         ar = re.search(r'<p class="ar"[^>]*>([^<]*)</p>|<picture lang="ar".*? alt="([^"]*)"', m); ar = ar.group(1) or ar.group(2)
-        en = re.search(r'<p class="en">([^<]*)</p>', m).group(1)
+        en = re.search(r'<p class="en">([^<]*)</p>', m)
         if ar != ayahs[place[surah, ayah]]["u"].strip():
             fail(f"{name}: the Arabic of {surah}:{ayah} is not the app's")
-        if html.unescape(en) != saheeh[place[surah, ayah]]:
-            fail(f"{name}: the English of {surah}:{ayah} is not Saheeh's")
+        if (en and html.unescape(en[1])) != (told[lang][place[surah, ayah]] if lang in told else None):
+            fail(f"{name}: the translation of {surah}:{ayah} is not the app's")
         raw = raw.replace(m, "")
     if card and [(int(a), int(b)) for a, b, _ in card] != [(97, k) for k in range(1, 6)]:
         fail(f"{name}: the One ayah card is not Al-Qadr, 1 to 5, in order")
@@ -115,18 +122,23 @@ for path in sorted(glob.glob(f"{SITE}/*.html")) + [f"{SITE}/src/index.html"]:
 # The pages are the ones their sources make, and says nothing before its day.
 import build
 want = re.search(r"Made by tools/build\.py (.*?) from", open(f"{SITE}/index.html", encoding="utf-8").read()).group(1).split()
-for path in sorted(glob.glob(f"{SITE}/src/*.html")):
-    name = os.path.basename(path)
-    page = open(f"{SITE}/{name}", encoding="utf-8").read()
-    if page != build.build(want, open(path, encoding="utf-8").read(), name):
-        fail(f"{name} is not what src/{name} makes: run tools/build.py " + " ".join(want))
-    if "now" in want and name != "privacy.html" and re.search(r"shots/51-|\b5\.1\b|\b101 duas|\b34\b|mp3quran|suhoor alarm for", page):
+made = build.pages(want)
+if {os.path.relpath(p, SITE) for p in ours} != set(made) | {"og-render.html"}:
+    fail("a page too many or too few: run tools/build.py " + " ".join(want))
+for name, right in made.items():
+    page = open(f"{SITE}/{name}", encoding="utf-8").read() if os.path.exists(f"{SITE}/{name}") else ""
+    if page != right:
+        fail(f"{name} is not what src makes: run tools/build.py " + " ".join(want))
+    if "now" in want and not name.endswith("privacy.html") and re.search(r"shots/(\w\w/)?51-|\b5\.1\b|\b101 duas|\b34\b|mp3quran|suhoor alarm for", page):
         fail(f"{name} speaks of 5.1 before it is live")
     if re.search(r"""\sstyle=["']|\son[a-z]+=["']""", page):
         fail(f"{name}: a style or a script inside a tag, which the page's own security rule stops")
+if open(f"{SITE}/sitemap.xml", encoding="utf-8").read() != build.sitemap(made):
+    fail("sitemap.xml is not the pages: run tools/build.py " + " ".join(want))
 
 # Privacy and Terms say what the app's own page says.
-if json.load(open(f"{SITE}/src/legal.json", encoding="utf-8")) != app_json("legal.json"):
+here, app = json.load(open(f"{SITE}/src/legal.json", encoding="utf-8")), app_json("legal.json")
+if {k: here.get(k) for k in app} != app:       # the site may have Spanish before the app
     fail("src/legal.json is not the app's: copy HifzQuran/Resources/legal.json again")
 
 for name in ("styles.css", "site.js", "garden.js"):
@@ -137,14 +149,16 @@ for name in ("styles.css", "site.js", "garden.js"):
     if name == "styles.css" and "prefers-reduced-motion" not in code:
         fail("styles.css: nothing rests with Reduce Motion")
 
-for path in sorted(glob.glob(f"{SITE}/*.html")) + [f"{SITE}/src/index.html"]:
-    raw = re.sub(r"<!--(?!\[).*?-->", " ", open(path, encoding="utf-8").read(), flags=re.S)
+asks = {(n, x) for x_ in (made, build.pages(["5.1", "es"])) for n, x in x_.items()}      # what is live, and what comes next
+for name, raw in sorted(asks):
     urls = re.findall(r'(?:src|href|poster|content)="([^"]+)"', raw)
     urls += [u.split()[0] for s in re.findall(r'(?:srcset|imagesrcset)="([^"]+)"', raw) for u in s.split(",")]
     for u in urls:
-        u = u.replace("https://quranpages.org/", "/").split("?")[0].split("#")[0]
-        if re.match(r"/?(assets/|\w+\.html$)", u) and not os.path.exists(f"{SITE}/{u.lstrip('/')}"):
-            fail(f"{os.path.basename(path)}: {u} is not here")
+        if re.match(r"https?://(?!quranpages\.org/)|mailto:|#", u): continue
+        u = u.split("?")[0].split("#")[0]
+        at = SITE + u.removeprefix("https://quranpages.org") if u.startswith(("https://quranpages.org/", "/")) else f"{SITE}/{os.path.dirname(name)}/{u}"
+        if re.search(r"assets/|\.html$|/$", u) and not os.path.exists(at) and "/es" not in at:
+            fail(f"{name}: {u} is not here")
 
 print("site check:", "FAILED" if failed else "all clear")
 sys.exit(1 if failed else 0)

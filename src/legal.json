@@ -529,5 +529,111 @@
     "Tulis kepada kami di contact@bluetomatostudio.com."
    ]
   ]
+ },
+ "es": {
+  "privacy": [
+   [
+    "Qué recopilamos",
+    "Quran Pages no recopila nada sobre ti. No hay que crear una cuenta, y la app no tiene publicidad ni rastreadores."
+   ],
+   [
+    "Qué se queda en tu teléfono",
+    "Tu lugar en la lectura, lo que has leído, las oraciones que has marcado, tus marcadores y notas, lo que escribes con el lápiz y los nombres que le das, las recitaciones descargadas, los ajustes de oración y tu plan de Ramadán se guardan en tu teléfono o iPad, donde solo tú puedes verlos. El Apple Watch recibe los ajustes de oración desde tu iPhone.",
+    "Si eliminas la app, se elimina todo esto. Si haces copias de seguridad del teléfono, la copia puede incluirlo."
+   ],
+   [
+    "Tu ubicación",
+    "La app pide tu ubicación solo cuando tocas “Usar mi ubicación”. Después la vuelve a comprobar cada vez que abres la app, hasta que elijas una ciudad de la lista.",
+    "Tu teléfono calcula con ella los horarios de oración y la qibla. Para mostrar el nombre de tu ciudad, consulta los mapas de Apple, o los de Google en la mayoría de los teléfonos Android."
+   ],
+   [
+    "Avisos, alarmas y fotos",
+    "La app pide permiso para enviar avisos o poner alarmas cuando activas uno, y para acceder a Fotos cuando guardas una imagen. Puede añadir una imagen, pero no puede ver las que tienes. No usa el micrófono ni la cámara.",
+    "El dorado brilla cuando inclinas el teléfono. La inclinación se lee en el teléfono y no se guarda."
+   ],
+   [
+    "Internet",
+    "El Corán, las traducciones, el tafsir y las súplicas están en la app y no necesitan internet. Las recitaciones vienen de everyayah.com, islamhouse.com y mp3quran.net; la mayoría de las súplicas en audio, de hisnmuslim.com; y algunos adhan, de quranpages.org. Como cualquier sitio web, pueden ver la dirección de internet de tu teléfono y qué grabación pidió.",
+    "La ventana que pide una calificación pertenece a la App Store o a Google Play. No le dice a la app qué eliges."
+   ],
+   [
+    "Nuestro sitio web",
+    "quranpages.org no tiene publicidad ni rastreadores. GitHub, donde está alojado, puede guardar durante un tiempo la dirección de internet de quienes lo visitan para proteger el sitio."
+   ],
+   [
+    "Si nos escribes",
+    "Usamos tu dirección y tu mensaje solo para responderte y resolver el problema. Los eliminamos si lo pides."
+   ],
+   [
+    "Menores",
+    "La app es adecuada para todas las edades. Tampoco recopila nada sobre los menores."
+   ],
+   [
+    "Tus derechos",
+    "Leyes como el RGPD en Europa y la CCPA en California te permiten ver, corregir o eliminar lo que una empresa tiene sobre ti. Nosotros no tenemos nada que venga de la app. Si nos has escrito, pídelo y lo haremos en el plazo de un mes. También puedes reclamar ante la autoridad de protección de datos de donde vives.",
+    "No vendemos ni compartimos información personal."
+   ],
+   [
+    "Cambios",
+    "Cuando este texto cambia, también cambia la fecha de arriba. Si una traducción difiere del inglés, vale el texto en inglés."
+   ],
+   [
+    "Quiénes somos",
+    "Quran Pages es una app de Blue Tomato Studio LLC. Escríbenos a contact@bluetomatostudio.com."
+   ]
+  ],
+  "terms": [
+   [
+    "Aceptación de estas condiciones",
+    "Quran Pages es una app de Blue Tomato Studio LLC. Al usar la app o quranpages.org, aceptas estas condiciones."
+   ],
+   [
+    "Precio",
+    "La app es gratuita y lo seguirá siendo. No tiene publicidad, ni suscripción, ni nada que comprar."
+   ],
+   [
+    "Uso de la app",
+    "Úsala para ti, en tus propios dispositivos y dentro de la ley. No la copies, no la vendas, no la desarmes ni extraigas su contenido, salvo que la ley lo permita."
+   ],
+   [
+    "Aprender el Corán",
+    "La app te ayuda a practicar. No puede oírte ni corregir tu recitación, así que recita ante un maestro. Nada de lo que contiene es un dictamen religioso. Para un dictamen, pregunta a un sabio."
+   ],
+   [
+    "El texto del Corán",
+    "Ponemos mucho cuidado en que cada página sea igual al mushaf impreso. Si alguna vez encuentras una diferencia, guíate por el mushaf impreso y escríbenos enseguida. Las traducciones y el tafsir son obra de sus traductores y sabios."
+   ],
+   [
+    "Horarios de oración",
+    "La app calcula los horarios de oración, la qibla y la fecha islámica. Tu mezquita puede seguir otros horarios: consúltala, sobre todo cuando ayunas. Una brújula puede fallar cerca del metal.",
+    "Un teléfono puede omitir un adhan o una alarma, por ejemplo cuando le queda poca batería. No dependas solo de la app. No somos responsables de un acto de adoración omitido, adelantado o retrasado por su causa."
+   ],
+   [
+    "Qué es de quién",
+    "Lo que escribes y guardas es tuyo, y hacer una copia de seguridad depende de ti. El nombre, el diseño y las imágenes de la app son nuestros. El texto del Corán, las tipografías, las traducciones, el tafsir y las grabaciones pertenecen a las personas nombradas en “Agradecimientos y fuentes”, con sus propias condiciones.",
+    "Apple, iPhone, iPad, Apple Watch y App Store son marcas de Apple Inc. Android y Google Play son marcas de Google LLC."
+   ],
+   [
+    "Si algo sale mal",
+    "Ofrecemos la app y el sitio web tal como están, sin ninguna garantía. Hasta donde la ley lo permite, no respondemos de pérdidas o daños por usarlos, y nunca por más de lo que pagaste, que es nada.",
+    "Si alguien nos reclama porque incumpliste estas condiciones, tú cubres el costo, hasta donde la ley lo permite. Nada de esto quita los derechos que la ley te da."
+   ],
+   [
+    "Cambios",
+    "Podemos cambiar o retirar la app, y podemos cambiar estas condiciones. La fecha de arriba es la del último cambio. Si incumples las condiciones, ya no puedes usar la app. Si una traducción difiere del inglés, vale el texto en inglés."
+   ],
+   [
+    "La ley",
+    "Se aplica la ley de California y deciden sus tribunales. Si vives en otro país, conservas la protección de su ley y puedes acudir a sus tribunales. Escríbenos primero, para que podamos arreglarlo."
+   ],
+   [
+    "App Store y Google Play",
+    "En la App Store se aplica también la licencia estándar de Apple para las apps. En Google Play se aplican también las condiciones de Google. Estas condiciones son entre tú y nosotros. Apple y Google no son responsables de la app, pero Apple puede hacer cumplir estas condiciones."
+   ],
+   [
+    "Contacto",
+    "Escríbenos a contact@bluetomatostudio.com."
+   ]
+  ]
  }
 }

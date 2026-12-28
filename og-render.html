@@ -4,9 +4,14 @@
 <meta charset="utf-8">
 <!-- The share card: the top of the site, small. To make it again, serve this folder,
      open this page in a window of 1200 by 630, wait until the flowers are there, and save a
-     picture of it as src/img/<version>/og.jpg at quality 88, then run tools/build.py. -->
+     picture of it as src/img/<version>/og.jpg at quality 88, then run tools/build.py.
+     In another language: og-render.html?ar, saved as src/img/<version>/ar/og.jpg. -->
 <style>
   @font-face { font-family: Alegreya; src: url("assets/fonts/Alegreya.woff") format("woff"); }
+  @font-face { font-family: Amiri; src: url("assets/fonts/Amiri.woff2"); } @font-face { font-family: Nastaliq; src: url("assets/fonts/Nastaliq.woff2"); }
+  :lang(ar) body { font-family: Alegreya, Amiri; } :lang(ur) body { font-family: Alegreya, Nastaliq; } [dir="rtl"] h1 { letter-spacing: 0; }
+  :lang(ar) .words { top: 122px; } :lang(ar) h1 { font-size: 88px; line-height: 1.35; margin: 26px 0 18px; } :lang(ur) .words { top: 122px; } :lang(ur) h1 { font-size: 72px; line-height: 1.9; margin: 22px 0 6px; } :lang(es) .words { top: 150px; } :lang(ur) p { line-height: 2; } :lang(fr) h1 { font-size: 80px; } :lang(id) h1 { font-size: 78px; } :lang(es) h1 { font-size: 86px; }
+  [dir="rtl"] .words { left: auto; right: 112px; } [dir="rtl"] .book { right: auto; left: 100px; }
   * { margin: 0; box-sizing: border-box; }
   body { position: relative; isolation: isolate; width: 1200px; height: 630px; overflow: hidden; color: #FBF5E6; font: 25px/1.45 Alegreya; --gut: 40px; }
   .leaf { height: 630px; background: url("assets/art/ground.webp") 0 0 / 512px, #1F3479; background-blend-mode: soft-light; }
@@ -15,6 +20,7 @@
   .words { position: absolute; z-index: 1; left: 112px; top: 104px; width: 480px; }
   .wm { display: flex; align-items: center; gap: 14px; font-size: 28px; }
   h1 { font-size: 88px; font-weight: 400; line-height: 1.04; text-wrap: balance; letter-spacing: -.02em; margin: 26px 0 20px; }
+  .words p { text-wrap: balance; }
   .book { position: absolute; z-index: 1; right: 100px; top: 100px; width: 484px; border-radius: 10px; box-shadow: 0 22px 44px -18px rgba(20, 16, 8, .6); }
 </style>
 </head>
@@ -28,6 +34,12 @@
   </div>
   <script src="assets/garden.js"></script>
   <script>
+    var l = location.search.slice(1);
+    if (l) fetch("src/words/" + l + ".json").then(function (r) { return r.json(); }).then(function (w) {
+      document.documentElement.lang = l; if (l === "ar" || l === "ur") document.documentElement.dir = "rtl";
+      document.querySelector("h1").textContent = w["Read the Quran every day"].replace("Al-", "Al-\u2060");
+      for (var k in w) if (k.startsWith("<b>On the same pages")) document.querySelector(".words p").innerHTML = w[k].match(/<b>(.*?)<\/b>/)[1];
+    });
     Garden.start(function () { Garden.measure(); setInterval(function () { Garden.frame({ time: 3, dt: 0, light: [560, 470], wind: [0, 0], look: 0, tilt: [0, 0], still: true, n: 0 }); }, 300); });
   </script>
 </body>

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quran Pages · Read the Quran every day</title>
 <link rel="canonical" href="https://quranpages.org/">
+<!--others-->
 <meta name="description" content="Read the Quran on the same pages as the printed book. Repeat any ayah, read the tafsir, and see prayer times for your city. Free forever, no ads, no account.">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon-64.png">
@@ -38,7 +39,7 @@
   "description": "Read the Quran on the same pages as the printed book. Repeat any ayah, read the tafsir, and see prayer times for your city.",
   "applicationCategory": "ReferenceApplication",
   "operatingSystem": "iOS 17 or later, Android 8.0 or later",
-  "inLanguage": ["en", "ar", "ur", "fr", "id"],
+  "inLanguage": ["en", "ar", "ur", "fr", "id"<!--[with es]-->, "es"<!--[/with es]-->],
   "image": "https://quranpages.org/assets/img/app-icon.png",
   "offers": {
     "@type": "Offer",
@@ -67,7 +68,7 @@
   }
 }
 </script>
-<link rel="stylesheet" href="assets/styles.css?v=20261224">
+<link rel="stylesheet" href="assets/styles.css?v=20261227">
 <link rel="preload" href="assets/fonts/Alegreya.woff" as="font" type="font/woff" crossorigin>
 <!--[now]-->
 <link rel="preload" href="assets/shots/book-bare.webp" as="image" fetchpriority="high">
@@ -95,6 +96,7 @@
       <a href="#reviews">Reviews</a>
       <a href="#questions">Questions</a>
       <a href="#get">Download</a>
+      <!--languages-->
     </nav>
   </header>
   <div class="wrap">
@@ -132,8 +134,14 @@
 <section class="leaf" id="film">
   <div class="wrap">
 <!--[now]-->
+<!--[en]-->
     <h2>See the app in 35 seconds</h2>
     <video class="film" controls muted playsinline preload="none" data-poster="assets/shots/film.webp" width="864" height="1080" aria-label="A silent film of the app, 35 seconds long: the pages, the Repeat sheet, prayer times and duas"><source src="assets/shots/film.mp4" type="video/mp4"></video>
+<!--[/en]-->
+<!--[ar ur fr id es]-->
+    <h2>See the app in 24 seconds</h2>
+    <video class="film tall" controls muted playsinline preload="none" data-poster="assets/shots/film-tall.webp" width="720" height="1560" aria-label="A silent film of the app, 24 seconds long"><source src="assets/shots/film-tall.mp4" type="video/mp4"></video>
+<!--[/ar ur fr id es]-->
 <!--[/now]-->
 <!--[5.1]-->
     <h2>See the app in 30 seconds</h2>
@@ -193,7 +201,7 @@
   <div class="wrap">
     <h2>One ayah at a time</h2>
     <p class="first">Choose how much to read each day, from one ayah to a whole juz.</p>
-    <div class="one" id="one">
+    <div class="one" id="one" data-ref="Al-Qadr 97:{n}, Saheeh International" data-again="Again">
       <span class="rosette" aria-hidden="true"><span class="says" id="one-number">1</span></span>
       <div class="ayat">
         <div class="ayah on" data-ayah="97:1"><p class="ar" lang="ar" dir="rtl">إِنَّآ أَنزَلۡنَٰهُ فِي لَيۡلَةِ ٱلۡقَدۡرِ</p><p class="en">Indeed, We sent it [i.e., the Qur’ān] down during the Night of Decree.</p></div>
@@ -260,11 +268,15 @@
     <div class="phones">
 <!--[now]-->
       <div class="phone tilt"><img data-mat="dua" src="assets/shots/dua.webp" width="720" height="1564" alt="The Dua page on an iPhone at 7 in the morning: 24 morning duas first, under a painted heading" loading="lazy" decoding="async"></div>
+<!--[en]-->
       <div class="phone tilt"><img data-mat="dua-evening" src="assets/shots/dua-evening.webp" width="720" height="1600" alt="The same page on an Android phone in the evening: 23 evening duas first" loading="lazy" decoding="async"></div>
+<!--[/en]-->
 <!--[/now]-->
 <!--[5.1]-->
       <div class="phone tilt"><img data-mat="51-dua" src="assets/shots/51-dua.webp" width="640" height="1391" alt="The Dua page in the morning: the morning duas first, under a gold heading, in a border of flowers" loading="lazy" decoding="async"></div>
+<!--[en]-->
       <div class="phone tilt"><img data-mat="51-dua-evening" src="assets/shots/51-dua-evening.webp" width="640" height="1391" alt="The same page in the evening: the evening duas first, under a blue heading" loading="lazy" decoding="async"></div>
+<!--[/en]-->
 <!--[/5.1]-->
     </div>
   </div>
@@ -322,6 +334,9 @@
 <section class="leaf" id="reviews">
   <div class="wrap">
     <h2>Reviews</h2>
+<!--[ar ur fr id es]-->
+    <p class="first">Translated</p>
+<!--[/ar ur fr id es]-->
     <div class="cards" tabindex="0" role="group" aria-label="Reviews">
       <figure class="review wide">
         <img src="assets/art/sprig-a.webp" alt="" width="364" height="448" loading="lazy">
@@ -329,7 +344,7 @@
           <blockquote>
             <p>The most lively Quran app I have seen.</p>
           </blockquote>
-          <figcaption>Samir Ahmed <span>Google Play, November 2026</span></figcaption>
+          <figcaption><bdi>Samir Ahmed</bdi> <span>Google Play, November 2026</span></figcaption>
         </div>
         <img src="assets/art/sprig-b.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
@@ -338,14 +353,14 @@
           <p class="r-title">Best Quran app for the iPhone Duo</p>
           <p>Most polished Quran app created, I prefer the indo pak script and this makes it very easy to use with the Duo!</p>
         </blockquote>
-        <figcaption>ImmortalChef <span>Canada, October 2026</span></figcaption>
+        <figcaption><bdi>ImmortalChef</bdi> <span>Canada, October 2026</span></figcaption>
         <img src="assets/art/sprig-1.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
         <blockquote>
           <p>Alhamdulillah. The app has everything I was looking for reciting the Qur'an. In addition the aesthetics are very pleasant. May Allah reward your endeavour.</p>
         </blockquote>
-        <figcaption>Kazi Mohammad Zakaria <span>Google Play, November 2026</span></figcaption>
+        <figcaption><bdi>Kazi Mohammad Zakaria</bdi> <span>Google Play, November 2026</span></figcaption>
         <img src="assets/art/sprig-2.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
@@ -353,7 +368,7 @@
           <p class="r-title">Amazing App</p>
           <p>Undoubtedly one of the best Quran apps. The experience on duo is one of the finest. The animations, the clarity, the scripture, etc  everything is perfect. May God bless you</p>
         </blockquote>
-        <figcaption>hammadkhan97 <span>Malaysia, November 2026</span></figcaption>
+        <figcaption><bdi>hammadkhan97</bdi> <span>Malaysia, November 2026</span></figcaption>
         <img src="assets/art/sprig-3.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
@@ -361,19 +376,29 @@
           <p class="r-title">Best Quran App</p>
           <p>The best well thought out Quran app I ever used. I have used multiple different ones over the last few years but this one is clean, and the UI is very nice. May Allah bless the maker of this app</p>
         </blockquote>
-        <figcaption>runnerboy67 <span>Canada, October 2026</span></figcaption>
+        <figcaption><bdi>runnerboy67</bdi> <span>Canada, October 2026</span></figcaption>
         <img src="assets/art/sprig-4.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
+<!--[en ar]-->
         <blockquote lang="ar" dir="rtl">
           <p class="r-title">تطبيق رائع جدا</p>
           <p>تطبيق مرة حلو يخليك تحفظ جد وشكر خاص للمطور🫡</p>
         </blockquote>
+<!--[/en ar]-->
+<!--[en]-->
         <div class="r-more">
           <p class="r-label">In English</p>
           <p class="r-title">A really great app</p>
           <p>A very nice app. It really makes you memorize. Special thanks to the developer.</p>
         </div>
+<!--[/en]-->
+<!--[ur fr id es]-->
+        <blockquote>
+          <p class="r-title">A really great app</p>
+          <p>A very nice app. It really makes you memorize. Special thanks to the developer.</p>
+        </blockquote>
+<!--[/ur fr id es]-->
         <figcaption><bdi lang="ar">ناقد اسطوري</bdi> <span>Saudi Arabia, September 2026</span></figcaption>
         <img src="assets/art/sprig-5.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
@@ -386,7 +411,7 @@
           <p class="r-label">Our answer</p>
           <p>Kanz ul Iman has been in the app since version 4.8.</p>
         </div>
-        <figcaption>owaisraza12 <span>Pakistan, November 2026</span></figcaption>
+        <figcaption><bdi>owaisraza12</bdi> <span>Pakistan, November 2026</span></figcaption>
         <img src="assets/art/sprig-6.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
@@ -394,7 +419,7 @@
           <p class="r-title">Free app</p>
           <p>Loved the app, let allah give a place in heaven who made this app for free</p>
         </blockquote>
-        <figcaption>Izza_chockly <span>India, October 2026</span></figcaption>
+        <figcaption><bdi>Izza_chockly</bdi> <span>India, October 2026</span></figcaption>
         <img src="assets/art/sprig-7.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
@@ -402,19 +427,29 @@
           <p class="r-title">Helpful</p>
           <p>It’s super helpful for me and it’s also really easy and clear.<br>⭐️⭐️⭐️⭐️⭐️☪️💖</p>
         </blockquote>
-        <figcaption>Al Quran Memorizer💖 <span>United States, November 2026</span></figcaption>
+        <figcaption><bdi>Al Quran Memorizer💖</bdi> <span>United States, November 2026</span></figcaption>
         <img src="assets/art/sprig-8.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
+<!--[en id]-->
         <blockquote lang="id">
           <p class="r-title">Quran</p>
           <p>Sangat bagus audio y</p>
         </blockquote>
+<!--[/en id]-->
+<!--[en]-->
         <div class="r-more">
           <p class="r-label">In English</p>
           <p>The audio is very good.</p>
         </div>
-        <figcaption>Wabunnn <span>Japan, November 2026</span></figcaption>
+<!--[/en]-->
+<!--[ar ur fr es]-->
+        <blockquote>
+          <p class="r-title">Quran</p>
+          <p>The audio is very good.</p>
+        </blockquote>
+<!--[/ar ur fr es]-->
+        <figcaption><bdi>Wabunnn</bdi> <span>Japan, November 2026</span></figcaption>
         <img src="assets/art/sprig-9.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
@@ -422,7 +457,7 @@
           <p class="r-title">Most lively Quran app I have seen</p>
           <p>and it’s free!</p>
         </blockquote>
-        <figcaption>Steamcore <span>United States, November 2026</span></figcaption>
+        <figcaption><bdi>Steamcore</bdi> <span>United States, November 2026</span></figcaption>
         <img src="assets/art/sprig-10.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
@@ -430,7 +465,7 @@
           <p class="r-title">So good</p>
           <p>Thanks to the developer, May Allah bless you</p>
         </blockquote>
-        <figcaption>Abu Dihyah <span>Malaysia, October 2026</span></figcaption>
+        <figcaption><bdi>Abu Dihyah</bdi> <span>Malaysia, October 2026</span></figcaption>
         <img src="assets/art/sprig-11.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
@@ -438,7 +473,7 @@
           <p class="r-title">Masallah</p>
           <p>Tabarakallah</p>
         </blockquote>
-        <figcaption>Abdul571 <span>Germany, November 2026</span></figcaption>
+        <figcaption><bdi>Abdul571</bdi> <span>Germany, November 2026</span></figcaption>
         <img src="assets/art/sprig-12.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
     </div>
@@ -452,7 +487,7 @@
       <details><summary>Is it the same as my printed Quran?</summary><p>Yes. The Madina pages match the printed one line for line, and the Indopak pages follow the 15-line print.<!--[5.1]--> Every line of the Indopak was checked against the printed book.<!--[/5.1]--></p></details>
       <details><summary>Do I need the internet?</summary><p>Only to listen, and you can save recitations on your phone. The pages, translations, tafsir and duas are already in the app.</p></details>
       <details><summary>Which phones and tablets does it work on?</summary><p>iPhone and iPad with iOS 17 or later, and Android phones and tablets with Android 8 or later.</p></details>
-      <details><summary>Which languages is the app in?</summary><p>English, Arabic, Urdu, French and Indonesian.</p></details>
+      <details><summary>Which languages is the app in?</summary><p><!--[no es]-->English, Arabic, Urdu, French and Indonesian.<!--[/no es]--><!--[with es]-->English, Arabic, Urdu, French, Indonesian and Spanish.<!--[/with es]--></p></details>
       <details><summary>Do you collect information about me?</summary><p>No. The app cannot use the microphone either. Read the <a href="privacy.html">privacy policy</a>.</p></details>
     </div>
     <a class="more" href="support.html">More answers</a>
@@ -486,11 +521,11 @@
       <a href="terms.html">Terms</a>
       <a href="mailto:contact@bluetomatostudio.com">Contact</a>
     </nav>
-    <p class="note">© 2026 Blue Tomato Studio LLC</p>
+    <p class="note" dir="ltr">© 2026 Blue Tomato Studio LLC</p>
   </div>
 </footer>
 
-<script src="assets/garden.js?v=20261224" defer></script>
-<script src="assets/site.js?v=20261224" defer></script>
+<script src="assets/garden.js?v=20261227" defer></script>
+<script src="assets/site.js?v=20261227" defer></script>
 </body>
 </html>

@@ -3,10 +3,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0XMkMZxBL3I0Utwb2qglHbD6WHKp87gyO0waZJ2V0h0='; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SxoIWsAMbb84FETmhk9lyummd7X9+o4ENuhmZASFnwo=' 'sha256-0XMkMZxBL3I0Utwb2qglHbD6WHKp87gyO0waZJ2V0h0='; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quran Pages · Read the Quran every day</title>
 <link rel="canonical" href="https://quranpages.org/">
+<link rel="alternate" hreflang="en" href="https://quranpages.org/">
+<link rel="alternate" hreflang="ar" href="https://quranpages.org/ar/">
+<link rel="alternate" hreflang="ur" href="https://quranpages.org/ur/">
+<link rel="alternate" hreflang="fr" href="https://quranpages.org/fr/">
+<link rel="alternate" hreflang="id" href="https://quranpages.org/id/">
+<link rel="alternate" hreflang="x-default" href="https://quranpages.org/">
+<script>(function(){try{if(document.referrer.indexOf(location.origin+"/")===0)return;var L=["en","ar","ur","fr","id"],Z={"Asia/Riyadh":"ar","Asia/Dubai":"ar","Asia/Kuwait":"ar","Asia/Qatar":"ar","Asia/Bahrain":"ar","Asia/Muscat":"ar","Asia/Aden":"ar","Asia/Baghdad":"ar","Asia/Amman":"ar","Asia/Damascus":"ar","Asia/Beirut":"ar","Asia/Hebron":"ar","Asia/Gaza":"ar","Africa/Cairo":"ar","Africa/Tripoli":"ar","Africa/Tunis":"ar","Africa/Algiers":"ar","Africa/Casablanca":"ar","Africa/El_Aaiun":"ar","Africa/Khartoum":"ar","Africa/Nouakchott":"ar","Asia/Karachi":"ur","Europe/Paris":"fr","Europe/Monaco":"fr","Africa/Dakar":"fr","Africa/Abidjan":"fr","Africa/Bamako":"fr","Africa/Conakry":"fr","Africa/Niamey":"fr","Africa/Ouagadougou":"fr","Africa/Lome":"fr","Africa/Porto-Novo":"fr","Africa/Douala":"fr","Africa/Libreville":"fr","Africa/Ndjamena":"fr","Africa/Brazzaville":"fr","Africa/Kinshasa":"fr","Africa/Lubumbashi":"fr","Africa/Djibouti":"fr","Indian/Comoro":"fr","Indian/Antananarivo":"fr","Indian/Reunion":"fr","Indian/Mayotte":"fr","America/Martinique":"fr","America/Guadeloupe":"fr","America/Cayenne":"fr","Pacific/Noumea":"fr","Pacific/Tahiti":"fr","Asia/Jakarta":"id","Asia/Pontianak":"id","Asia/Makassar":"id","Asia/Jayapura":"id"},mine=(navigator.languages||[navigator.language]).map(function(x){return x.slice(0,2).toLowerCase().replace("in","id")}),z=Intl.DateTimeFormat().resolvedOptions().timeZone,to=localStorage.getItem("lang")||(L.indexOf(mine[0])>0?mine[0]:Z[z]||(mine[0]!=="en"&&mine.filter(function(x){return L.indexOf(x)>-1})[0]));if(L.indexOf(to)>0)location.replace(new URL(to+"/"+location.pathname.split("/").pop(),location.href).href+location.search+location.hash)}catch(e){}})();</script>
 <meta name="description" content="Read the Quran on the same pages as the printed book. Repeat any ayah, read the tafsir, and see prayer times for your city. Free forever, no ads, no account.">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon-64.png">
@@ -62,7 +69,7 @@
   }
 }
 </script>
-<link rel="stylesheet" href="assets/styles.css?v=20261224">
+<link rel="stylesheet" href="assets/styles.css?v=20261227">
 <link rel="preload" href="assets/fonts/Alegreya.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/shots/book-bare.webp" as="image" fetchpriority="high">
 </head>
@@ -84,6 +91,7 @@
       <a href="#reviews">Reviews</a>
       <a href="#questions">Questions</a>
       <a href="#get">Download</a>
+      <details class="lang"><summary aria-label="Language: English"><span>English</span></summary><div class="menu"><ul><li><a href="./" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="ur/" lang="ur" hreflang="ur">اردو</a></li><li><a href="fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="id/" lang="id" hreflang="id">Bahasa Indonesia</a></li></ul></div></details>
     </nav>
   </header>
   <div class="wrap">
@@ -144,7 +152,7 @@
   <div class="wrap">
     <h2>One ayah at a time</h2>
     <p class="first">Choose how much to read each day, from one ayah to a whole juz.</p>
-    <div class="one" id="one">
+    <div class="one" id="one" data-ref="Al-Qadr 97:{n}, Saheeh International" data-again="Again">
       <span class="rosette" aria-hidden="true"><span class="says" id="one-number">1</span></span>
       <div class="ayat">
         <div class="ayah on" data-ayah="97:1"><p class="ar" lang="ar" dir="rtl">إِنَّآ أَنزَلۡنَٰهُ فِي لَيۡلَةِ ٱلۡقَدۡرِ</p><p class="en">Indeed, We sent it [i.e., the Qur’ān] down during the Night of Decree.</p></div>
@@ -221,7 +229,7 @@
           <blockquote>
             <p>The most lively Quran app I have seen.</p>
           </blockquote>
-          <figcaption>Samir Ahmed <span>Google Play, November 2026</span></figcaption>
+          <figcaption><bdi>Samir Ahmed</bdi> <span>Google Play, November 2026</span></figcaption>
         </div>
         <img src="assets/art/sprig-b.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
@@ -230,14 +238,14 @@
           <p class="r-title">Best Quran app for the iPhone Duo</p>
           <p>Most polished Quran app created, I prefer the indo pak script and this makes it very easy to use with the Duo!</p>
         </blockquote>
-        <figcaption>ImmortalChef <span>Canada, October 2026</span></figcaption>
+        <figcaption><bdi>ImmortalChef</bdi> <span>Canada, October 2026</span></figcaption>
         <img src="assets/art/sprig-1.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
         <blockquote>
           <p>Alhamdulillah. The app has everything I was looking for reciting the Qur'an. In addition the aesthetics are very pleasant. May Allah reward your endeavour.</p>
         </blockquote>
-        <figcaption>Kazi Mohammad Zakaria <span>Google Play, November 2026</span></figcaption>
+        <figcaption><bdi>Kazi Mohammad Zakaria</bdi> <span>Google Play, November 2026</span></figcaption>
         <img src="assets/art/sprig-2.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
@@ -245,7 +253,7 @@
           <p class="r-title">Amazing App</p>
           <p>Undoubtedly one of the best Quran apps. The experience on duo is one of the finest. The animations, the clarity, the scripture, etc  everything is perfect. May God bless you</p>
         </blockquote>
-        <figcaption>hammadkhan97 <span>Malaysia, November 2026</span></figcaption>
+        <figcaption><bdi>hammadkhan97</bdi> <span>Malaysia, November 2026</span></figcaption>
         <img src="assets/art/sprig-3.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
@@ -253,7 +261,7 @@
           <p class="r-title">Best Quran App</p>
           <p>The best well thought out Quran app I ever used. I have used multiple different ones over the last few years but this one is clean, and the UI is very nice. May Allah bless the maker of this app</p>
         </blockquote>
-        <figcaption>runnerboy67 <span>Canada, October 2026</span></figcaption>
+        <figcaption><bdi>runnerboy67</bdi> <span>Canada, October 2026</span></figcaption>
         <img src="assets/art/sprig-4.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
@@ -278,7 +286,7 @@
           <p class="r-label">Our answer</p>
           <p>Kanz ul Iman has been in the app since version 4.8.</p>
         </div>
-        <figcaption>owaisraza12 <span>Pakistan, November 2026</span></figcaption>
+        <figcaption><bdi>owaisraza12</bdi> <span>Pakistan, November 2026</span></figcaption>
         <img src="assets/art/sprig-6.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
@@ -286,7 +294,7 @@
           <p class="r-title">Free app</p>
           <p>Loved the app, let allah give a place in heaven who made this app for free</p>
         </blockquote>
-        <figcaption>Izza_chockly <span>India, October 2026</span></figcaption>
+        <figcaption><bdi>Izza_chockly</bdi> <span>India, October 2026</span></figcaption>
         <img src="assets/art/sprig-7.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
@@ -294,7 +302,7 @@
           <p class="r-title">Helpful</p>
           <p>It’s super helpful for me and it’s also really easy and clear.<br>⭐️⭐️⭐️⭐️⭐️☪️💖</p>
         </blockquote>
-        <figcaption>Al Quran Memorizer💖 <span>United States, November 2026</span></figcaption>
+        <figcaption><bdi>Al Quran Memorizer💖</bdi> <span>United States, November 2026</span></figcaption>
         <img src="assets/art/sprig-8.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
@@ -306,7 +314,7 @@
           <p class="r-label">In English</p>
           <p>The audio is very good.</p>
         </div>
-        <figcaption>Wabunnn <span>Japan, November 2026</span></figcaption>
+        <figcaption><bdi>Wabunnn</bdi> <span>Japan, November 2026</span></figcaption>
         <img src="assets/art/sprig-9.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
@@ -314,7 +322,7 @@
           <p class="r-title">Most lively Quran app I have seen</p>
           <p>and it’s free!</p>
         </blockquote>
-        <figcaption>Steamcore <span>United States, November 2026</span></figcaption>
+        <figcaption><bdi>Steamcore</bdi> <span>United States, November 2026</span></figcaption>
         <img src="assets/art/sprig-10.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
@@ -322,7 +330,7 @@
           <p class="r-title">So good</p>
           <p>Thanks to the developer, May Allah bless you</p>
         </blockquote>
-        <figcaption>Abu Dihyah <span>Malaysia, October 2026</span></figcaption>
+        <figcaption><bdi>Abu Dihyah</bdi> <span>Malaysia, October 2026</span></figcaption>
         <img src="assets/art/sprig-11.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
       <figure class="review">
@@ -330,7 +338,7 @@
           <p class="r-title">Masallah</p>
           <p>Tabarakallah</p>
         </blockquote>
-        <figcaption>Abdul571 <span>Germany, November 2026</span></figcaption>
+        <figcaption><bdi>Abdul571</bdi> <span>Germany, November 2026</span></figcaption>
         <img src="assets/art/sprig-12.webp" alt="" width="364" height="448" loading="lazy">
       </figure>
     </div>
@@ -378,11 +386,11 @@
       <a href="terms.html">Terms</a>
       <a href="mailto:contact@bluetomatostudio.com">Contact</a>
     </nav>
-    <p class="note">© 2026 Blue Tomato Studio LLC</p>
+    <p class="note" dir="ltr">© 2026 Blue Tomato Studio LLC</p>
   </div>
 </footer>
 
-<script src="assets/garden.js?v=20261224" defer></script>
-<script src="assets/site.js?v=20261224" defer></script>
+<script src="assets/garden.js?v=20261227" defer></script>
+<script src="assets/site.js?v=20261227" defer></script>
 </body>
 </html>

@@ -13,6 +13,7 @@ Edit the page in `src`, never the one beside it, then write the pages for the ve
 ```
 python3 tools/build.py now        # 4.9 on iPhone, 5.0 on Android
 python3 tools/build.py 5.1        # the day 5.1 is live on both stores
+python3 tools/build.py 5.1 es     # the same, with Spanish: the day the app has Spanish (5.2)
 python3 tools/build.py 5.1 try    # the same, with the section that opens the demo in /try/
 python3 tools/check_site.py       # must say "all clear"
 ```
@@ -41,6 +42,25 @@ Change the number, in the five pages in `src`, on any edit to either file.
 Every page carries a security rule (`tools/build.py` writes it): nothing is taken from another address, and no
 script runs but our own. A `style=""` or `onclick=""` in a page does not work for that reason.
 
+## Languages
+
+The site is in the languages of the app: English at the top, and `ar/ ur/ fr/ id/` (and `es/`, built with `es`) with the same
+four pages each. `src/*.html` is English and the only page to edit. `src/words/<language>.json` has every English
+sentence with its translation. Change an English sentence, and `tools/build.py` stops and names it until all five files have
+the new one. A part for some languages only stands between `<!--[ar ur]-->` and `<!--[/ar ur]-->`.
+
+- **Which one opens** (`COUNTRY` and `pick` in `tools/build.py`): the language chosen here before; else the phone's own, if it is ours and not
+  English; else the language of the country, by the phone's time zone; else English. It happens on the English addresses only, for somebody who comes
+  from outside the site. Nothing is sent anywhere. The menu is plain links and works without the script.
+- **Words**: the glossary and rules are the app's (`Design/l10n/glossary.md`, `Design/LOCALIZATION.md` in the app's repo). A button of the app has the
+  exact name it has in the app. Arabic gives the reader no masculine command. One fresh reader went through each language on 27 December 2026; no
+  native speaker has yet.
+- **The Quran**: `src/words/quran.json`, the app's own translations (Junagarhi, Rachid Maach, Kementerian Agama RI, Isa García). Arabic pages have the Arabic alone.
+- **Faces**: Amiri for Arabic and Noto Nastaliq for Urdu, as in the app. `--tall` in `styles.css` makes their lines higher.
+- **Screens and films**: `assets/shots/<language>` and `assets/mat/<language>`, from `tools/export_assets.py langs` and `langfilms`. A picture that is not
+  there falls back to the English one. For 5.1 the widgets are still the English ones, and Spanish has no screens yet.
+- **Share cards**: `src/img/<version>/<language>/og.jpg`, from `og-render.html?ar`.
+
 ## Counts, and where they come from
 
 Checked in the app's own files on 23 December 2026 (`~/Developer/HifzQuran`).
@@ -57,7 +77,8 @@ Checked in the app's own files on 23 December 2026 (`~/Developer/HifzQuran`).
 ## The files
 
 ```
-src/*.html        the five pages, both versions. tools/build.py makes the ones below from them
+src/*.html        the five pages, both versions. tools/build.py makes the ones below, and those in ar, ur, fr and id, from them
+src/words         every sentence in every language, and the two passages of the Quran in the app's translations
 src/img           the icon and the share card of each version (now, 5.1). Never change them in assets/img
 index.html        the front page
 privacy.html      Privacy, in the app's own words (both stores need its address)
@@ -89,7 +110,7 @@ tools/
                     `ayah` the ayah at the foot from the app's page font, and the way of the pen that writes it,
                     `icon` the 5.1 icon with the app's own painter
   site_film.py      films the store's 5.1 film again with its titles smaller and in one colour
-  subset_fonts.py   cuts Alegreya down to the letters used
+  subset_fonts.py   cuts Alegreya, Amiri and Noto Nastaliq down to the letters used
   shoot_site.py     photographs the site with Chrome
 ```
 

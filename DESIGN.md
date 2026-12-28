@@ -42,6 +42,10 @@ ends with the print's own mark. Only the card of Al-Qadr under "One ayah at a ti
 
 The films on the page have their titles in Alegreya as well, upright and in one colour (`tools/site_film.py`).
 
+Arabic is in Amiri and Urdu in Noto Nastaliq, never bold, their lines higher by `--tall`. Arabic and Urdu pages run from the right: the words
+stand right, the book left, and pieces come in from the right. The book itself, its pages and the way they turn are the same in every language.
+The name of the site stays Quran Pages in Latin letters.
+
 ## Space
 
 Three gaps, and no others between things on the front page:

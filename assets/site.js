@@ -10,6 +10,7 @@
    With Reduce Motion everything is there, whole and at rest. ?theme=dark or ?theme=light is read in each page's head. */
 "use strict";
 (function () {
+  var HERE = document.currentScript.src.replace(/site\.js.*/, "");      // assets/, from whichever folder the page is in
   var root = document.documentElement, calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   function $(s, e) { return (e || document).querySelector(s); }
   function all(s, e) { return [].slice.call((e || document).querySelectorAll(s)); }
@@ -82,7 +83,7 @@
   var bare = $(".bare"), PAINT = 2.2;
   function onPhone() { return window.matchMedia("(max-width: 560px)").matches; }
   function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
-  function draw(list) { return Promise.all(list.map(function (i) { return new Promise(function (ok) { Garden.paint(i, i.currentSrc || i.src, "assets/shots/" + (onPhone() && i.dataset.paintS || i.dataset.paint) + "-time.webp", PAINT, ok); }); })); }
+  function draw(list) { return Promise.all(list.map(function (i) { return new Promise(function (ok) { Garden.paint(i, i.currentSrc || i.src, HERE + "shots/" + (onPhone() && i.dataset.paintS || i.dataset.paint) + "-time.webp", PAINT, ok); }); })); }
   function pages() { return all("img[data-paint]").filter(function (i) { return i.offsetWidth; }); }
   // the first time: as soon as the garden can paint
   function first() { if (!bare || bare.hidden || bare.classList.contains("gone")) return; if (still() || !painted) { bare.hidden = true; return; } var b = bare; draw(pages()).then(function () { b.hidden = true; }); }
@@ -95,14 +96,14 @@
   (function () {
     var el = $("#book[data-prints]"); if (!el) return; var prints = el.dataset.prints.split(" "), names = all(".prints button"), left = $(".verso", el), right = $(".recto", el), shown = prints[0], want = shown, busy = false;
     function sides() { return left.offsetWidth ? [1, 2] : [1]; }      // the pages that are seen
-    function src(p, k, more) { return "assets/shots/51-" + p + k + (more || "") + ".webp"; }
+    function src(p, k, more) { return HERE + "shots/51-" + p + k + (more || "") + ".webp"; }
     function put(i, p, k) { i.dataset.paint = i.dataset.mat = "51-" + p + k; i.src = src(p, k); return i.offsetWidth && i.decode().catch(function () {}); }
     // each page is fetched once and kept, so that a press never waits for the internet a second time
     var kept = {}; function have(u) { return kept[u] = kept[u] || new Promise(function (ok) { var i = new Image(); i.onload = function () { i.decode().then(function () { ok(i); }, function () { ok(i); }); }; i.onerror = function () { delete kept[u]; ok(null); }; i.src = u; }); }
-    var reels = {}; function reel(k) { var v = reels[k]; if (!v) { v = reels[k] = document.createElement("video"); v.muted = v.playsInline = true; v.preload = "auto"; v.src = "assets/shots/51-c" + k + "-pour.mp4"; } return v; }
+    var reels = {}; function reel(k) { var v = reels[k]; if (!v) { v = reels[k] = document.createElement("video"); v.muted = v.playsInline = true; v.preload = "auto"; v.src = HERE + "shots/51-c" + k + "-pour.mp4"; } return v; }
     function ahead() { prints.forEach(function (p) { sides().forEach(function (k) { have(src(p, k)); if (done[p] || still()) return; have(src(p, k, "-bare")); if (p === "c") reel(k); else have(src(p, k, "-time")); }); }); }
     function mark() { names.forEach(function (b, k) { b.setAttribute("aria-pressed", String(prints[k] === want)); }); }
-    function gold(p) { if (painted) [[right, 1], [left, 2]].forEach(function (q) { Garden.light(q[0], p && "assets/mat/51-" + p + q[1] + ".webp"); }); }
+    function gold(p) { if (painted) [[right, 1], [left, 2]].forEach(function (q) { Garden.light(q[0], p && HERE + "mat/51-" + p + q[1] + ".webp"); }); }
     // The first time a print is chosen it is painted while its page turns, as in the app: Indopak stem by stem, Classic poured round
     // its words (AROUND leaves them out, and is made with tools/export_assets.py). Gives page 1 and page 2 as canvases: the bare page,
     // where the words are from the start, and on it what is painted by now. Gives nothing when they are not here in time
@@ -178,8 +179,9 @@
   // ---- the ayah that repeats: each three times, then together, as the app plays them ----
   (function () {
     var el = $("#again"); if (!el) return;
-    // where ayat 1 to 5 of Al-Mulk stand on this screen of 1320 by 2868
-    var AYAT = [[[301, 559, 1246, 711]], [[73, 559, 301, 711], [73, 711, 1246, 864]], [[73, 864, 1246, 1017], [463, 1017, 1246, 1169]], [[73, 1017, 463, 1169], [463, 1169, 1246, 1322]], [[73, 1169, 463, 1322], [73, 1322, 1246, 1475], [1024, 1475, 1246, 1627]]];
+    // where ayat 1 to 5 of Al-Mulk stand on this screen of 1320 by 2868. The Urdu one is the Indopak page
+    var AYAT = root.lang === "ur" ? [[[60, 565, 1262, 720], [1050, 720, 1262, 871]], [[60, 720, 1050, 871], [706, 871, 1262, 1027]], [[60, 871, 706, 1027], [60, 1027, 1262, 1182], [963, 1182, 1262, 1337]], [[60, 1182, 963, 1337], [780, 1337, 1262, 1492]], [[60, 1337, 780, 1492], [60, 1492, 1262, 1647]]]
+      : [[[301, 559, 1246, 711]], [[73, 559, 301, 711], [73, 711, 1246, 864]], [[73, 864, 1246, 1017], [463, 1017, 1246, 1169]], [[73, 1017, 463, 1169], [463, 1169, 1246, 1322]], [[73, 1169, 463, 1322], [73, 1322, 1246, 1475], [1024, 1475, 1246, 1627]]];
     var PLAN = [[0], [1], [0, 1], [2], [0, 1, 2]], TIMES = 3, plan = 0, play = 0, part = 0, since = 0, page = el.appendChild(document.createElement("span")), marks = AYAT.map(function (r) { return r.map(function (q) { var i = document.createElement("i"); i.style.cssText = "left:" + q[0] / 13.2 + "%;top:" + q[1] / 28.68 + "%;width:" + (q[2] - q[0]) / 13.2 + "%;height:" + (q[3] - q[1]) / 28.68 + "%"; page.append(i); return i; }); });
     function paint() { var set = PLAN[plan], on = set[part]; marks.forEach(function (m, k) { m.forEach(function (i) { i.classList.toggle("on", k === on); }); }); }
     paint();
@@ -189,15 +191,16 @@
 
   // ---- one ayah at a time ----
   (function () {
-    var el = $("#one"); if (!el) return; var ayat = all(".ayah", el), ref = $("#one-ref"), number = $("#one-number"), at = 0, back = $("#one-back"), next = $("#one-next");
-    function go1(k) { k = clamp(k, 0, ayat.length); if (k === ayat.length) k = 0; at = k; ayat.forEach(function (a, j) { a.classList.toggle("on", j === k); a.setAttribute("aria-hidden", String(j !== k)); }); say(ref, "Al-Qadr 97:" + (k + 1) + ", Saheeh\u00a0International"); say(number, String(k + 1)); back.disabled = !k; say(next.firstElementChild, k === ayat.length - 1 ? "Again" : "Next"); }
+    var el = $("#one"); if (!el) return; var ayat = all(".ayah", el), ref = $("#one-ref"), number = $("#one-number"), at = 0, back = $("#one-back"), next = $("#one-next"), more = next.textContent;
+    function digit(k) { return root.lang === "ar" ? String.fromCharCode(0x660 + k) : String(k); }
+    function go1(k) { k = clamp(k, 0, ayat.length); if (k === ayat.length) k = 0; at = k; ayat.forEach(function (a, j) { a.classList.toggle("on", j === k); a.setAttribute("aria-hidden", String(j !== k)); }); say(ref, el.dataset.ref.replace("{n}", digit(k + 1))); say(number, digit(k + 1)); back.disabled = !k; say(next.firstElementChild, k === ayat.length - 1 ? el.dataset.again : more); }
     back.addEventListener("click", function () { go1(at - 1); }); next.addEventListener("click", function () { go1(at + 1); }); go1(0);
   })();
 
   // ---- Ramadan: the pieces of 17 days, painted one after another once the screen is there ----
   (function () {
     var el = $("#thirty"), DAYS = 17; if (!el) return; var bits = [], done = 0, next = 0;
-    loaded(function () { for (var k = 0; k < DAYS; k++) { var i = document.createElement("i"); i.style.backgroundPosition = k % 6 * 20 + "% " + Math.floor(k / 6) * 25 + "%"; i.style.setProperty("--ox", 20 + k * 37 % 60 + "%"); i.style.setProperty("--oy", 20 + k * 53 % 60 + "%"); el.append(i); bits.push(i); } go(); });
+    loaded(function () { for (var k = 0; k < DAYS; k++) { var i = document.createElement("i"); i.style.backgroundPosition = (root.dir === "rtl" ? 5 - k % 6 : k % 6) * 20 + "% " + Math.floor(k / 6) * 25 + "%"; i.style.setProperty("--ox", 20 + k * 37 % 60 + "%"); i.style.setProperty("--oy", 20 + k * 53 % 60 + "%"); el.append(i); bits.push(i); } go(); });
     hooks.push(function (t, y, rest) { if (done === DAYS || !bits.length) return; if (rest) { for (; done < DAYS; done++) bits[done].classList.add("done"); return; } var r = el.getBoundingClientRect(); if (t > next && r.top < H * .8 && r.bottom > 0) { bits[done++].classList.add("done"); next = t + .16; } });
   })();
 
@@ -248,8 +251,21 @@
     e.preventDefault(); going(true); document.startViewTransition(function () { going(false); location.hash = a.hash; to.scrollIntoView(); });
   });
 
+  // ---- the languages: the choice is kept for the next visit, and the other page opens at the same place ----
+  (function () {
+    var d = $(".lang"), top = d && $("summary", d); if (!d) return;
+    function shut() { if (!d.open || d.classList.contains("shut")) return; d.classList.add("shut"); d.later = setTimeout(function () { d.open = false; }, still() ? 0 : 160); }
+    top.addEventListener("click", function (e) { e.preventDefault(); if (d.open && !d.classList.contains("shut")) { shut(); return; } clearTimeout(d.later); d.classList.add("shut"); d.open = true; d.offsetHeight; d.classList.remove("shut"); });
+    document.addEventListener("pointerdown", function (e) { if (!d.contains(e.target)) shut(); }); d.addEventListener("focusout", function (e) { if (e.relatedTarget && !d.contains(e.relatedTarget)) shut(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && d.open) { shut(); top.focus(); } });
+    all("a", d).forEach(function (a) { a.addEventListener("click", function () {
+      try { localStorage.setItem("lang", a.lang); } catch (x) {}
+      var at = all("main section[id], footer[id]").filter(function (s) { return s.getBoundingClientRect().top < H * .5; }).pop(); a.hash = at && at.id !== "top" ? at.id : "";
+    }); });
+  })();
+
   // ---- a question: the space opens and the words come into it. Closing, the words go first ----
-  all("details").forEach(function (d) {
+  all("details:not(.lang)").forEach(function (d) {
     var top = $("summary", d), open = d.open; d.classList.toggle("shut", !open);
     top.addEventListener("click", function (e) {
       e.preventDefault(); open = !open;
@@ -263,7 +279,7 @@
   // ---- begin ----
   measure(); light = [W * .7, H * .35]; state.light = light; if (window.ResizeObserver) new ResizeObserver(later).observe(document.body);
   // the garden comes when the words and the first picture are there
-  function plant() { Garden.start(function (ok) { painted = ok; if (!ok) { root.classList.remove("gl"); return; } Garden.wake = go; all("img[data-mat]").forEach(function (i) { var m = i.dataset.matS != null && onPhone() ? i.dataset.matS : i.dataset.mat; if (m) Garden.light(i, "assets/mat/" + m + ".webp"); }); measure(); first(); }); }
+  function plant() { Garden.start(function (ok) { painted = ok; if (!ok) { root.classList.remove("gl"); return; } Garden.wake = go; all("img[data-mat]").forEach(function (i) { var m = i.dataset.matS != null && onPhone() ? i.dataset.matS : i.dataset.mat; if (m) Garden.light(i, HERE + "mat/" + m + ".webp"); }); measure(); first(); }); }
   function soon() { (window.requestIdleCallback || setTimeout)(plant, { timeout: 1200 }); }
   loaded(soon);
 })();

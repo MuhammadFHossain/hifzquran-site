@@ -6,6 +6,8 @@
     python3 tools/export_assets.py paint           # the opening pages before they are painted, and the order of the painting
     python3 tools/export_assets.py widgets         # the widgets of the version before 5.1
     python3 tools/export_assets.py home            # the widgets of 5.1
+    python3 tools/export_assets.py langs           # the pictures with words in them, in every language of the site
+    python3 tools/export_assets.py langfilms       # the films in every language
     python3 tools/export_assets.py icon            # the icon of 5.1, for src/img/5.1
     CAPTURES=/some/folder python3 tools/export_assets.py new    # everything of 5.1, from a folder of screens
 
@@ -253,6 +255,32 @@ def icon():
     for n in (32, 64): ring.resize((n, n), Image.LANCZOS).save(f"{to}/favicon-{n}.png", optimize=True)
 
 
+# ---- the other languages: the same places in their own screens. A picture that is not here has no words of the app in it,
+# or was only taken in English; tools/build.py then leaves the page the English one ----
+def of_language(l):
+    foot = {"ar": 1520, "ur": 1439, "fr": 1548, "id": 1615}[l]      # between two lines of the meaning
+    all_ = {"repeat": (f"shots/{l}/02_repeat.png", None, 720), "salah": (f"shots/{l}/06_salah.png", None, 680), "dua": (f"shots/{l}/08_dua.png", None, 720),
+            "meaning": (f"shots/{l}/ipad/pad_meaning.png", None, 2000), "meaning-s": (f"shots/{l}/duo-inner/pad_meaning.png", (1560, 90, 2568, foot), 800),
+            "51-mulk": (f"video51/raw/{l}/iphone/mul0.png", None, 800), "51-ramadan": (f"store51/rawe/{l}/ram12.png", None, 800), "51-salah": (f"store51/rawe/{l}/salah.png", None, 640),
+            "51-dua": (f"store51/rawe/{l}/dua.png", None, 640), "51-duo": (f"video51/raw/{l}/duo/mul0.png", None, 1900), "51-meaning": (f"store51/rawe/ipad/{l}/wmean.png", None, 2000),
+            "51-meaning-s": (f"store51/rawe/duoi/{l}/wmean.png", (274, 40, 1410, 1952), 800)}
+    if l == "ur": all_ |= {"51-meaning-s": ("store51/rawe/ur/one152.png", (0, 300, 1320, 1290), 800), "51-meaning": ("store51/rawe/ipad/ur/one255.png", None, 2000), "51-day-m": ("video51/raw/ur/iphone/nurlight.png", None, 900), "51-night-m": ("video51/raw/ur/iphone/nurnight.png", None, 900)}
+    return all_
+
+
+def langs(which=("ar", "ur", "fr", "id")):
+    for l in which:
+        for d in ("shots", "mat"): os.makedirs(f"{OUT}/../{d}/{l}", exist_ok=True)
+        for name, (src, cut, w) in of_language(l).items():
+            im = Image.open(f"{KIT}/{src}").convert("RGB"); im = im.crop(cut) if cut else im
+            if name in ISLAND: ImageDraw.Draw(im).rounded_rectangle((471, 42, 849, 153), 56, fill=(0, 0, 0))
+            im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS); im.save(f"{OUT}/{l}/{name}.webp", quality=72, method=6); print(kb(f"{OUT}/{l}/{name}.webp"), im.size)
+            if name in GLINT: gold(im, min(im.width, 640 if im.width < 1300 else 1100)).convert("RGB").save(f"{OUT}/../mat/{l}/{name}.webp", quality=50, method=6)
+        left, right = (114, 1620, 624, 2130), (696, 1620, 1206, 2130)
+        if l in ("ar", "ur"): left, right = right, left                # the Home Screen is read from the right
+        WIDGETS[l] = (f"{KIT}/shots/{l}/09_widgets_paper.png", 103, {f"{l}/widget-day": (114, 402, 1206, 1548), f"{l}/widget-next": left, f"{l}/widget-date": right}); widgets(l)
+
+
 def kb(p): return f"{os.path.relpath(p, OUT)} {os.path.getsize(p) // 1024} KB"
 
 if __name__ == "__main__":
@@ -273,10 +301,16 @@ if __name__ == "__main__":
     if "card" in want: card()
     if "icon" in want: icon()
     if "ayah" in want: ayah()
-    if "films" in want:
-        for name, (src, w, at) in FILMS.items():
+    if "langs" in want: langs([l for l in want if l in ("ar", "ur", "fr", "id")] or ("ar", "ur", "fr", "id"))
+    films = dict(FILMS) if "films" in want else {}
+    if "langfilms" in want:
+        films |= {f"{l}/film-tall": (f"{FILMED}/p1-{l}.mkv", 720, 12.6) for l in ("ar", "ur", "fr", "id")}
+        films |= {f"{l}/51-film{e}": (f"{FILMED}/{d}-{l}.mkv", w, at) for l in ("ar", "ur", "fr", "id") for e, d, w, at in (("", "iphone", 720, 1.95), ("-wide", "ipad", 1200, 1.6))}
+    if films:
+        for name, (src, w, at) in films.items():
+            if "tall" in want and "tall" not in name: continue
             if not os.path.exists(src): print("not filmed:", src); continue
-            size, light = f"scale={w}:-2:flags=lanczos,format=yuv420p", f"-an -c:v libx264 -preset slow -crf 25 -maxrate 3200k -bufsize 6400k -movflags +faststart"
+            size, light = f"scale={w}:-2:flags=lanczos,format=yuv420p", f"-an -c:v libx264 -preset slow -crf {28 if '/' in name else 25} -maxrate 3200k -bufsize 6400k -movflags +faststart"
             subprocess.run(["nice", "ffmpeg", "-v", "error", "-y", "-i", src, "-vf", size, *light.split(), f"{OUT}/{name}.mp4"], check=True)
             subprocess.run(["nice", "ffmpeg", "-v", "error", "-y", "-ss", str(at), "-i", src, "-frames:v", "1", "-vf", size, f"{OUT}/{name}.png"], check=True)
             Image.open(f"{OUT}/{name}.png").save(f"{OUT}/{name}.webp", quality=80, method=6); os.remove(f"{OUT}/{name}.png")

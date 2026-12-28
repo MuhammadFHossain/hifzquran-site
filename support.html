@@ -3,10 +3,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0XMkMZxBL3I0Utwb2qglHbD6WHKp87gyO0waZJ2V0h0='; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SxoIWsAMbb84FETmhk9lyummd7X9+o4ENuhmZASFnwo=' 'sha256-0XMkMZxBL3I0Utwb2qglHbD6WHKp87gyO0waZJ2V0h0='; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Support · Quran Pages</title>
 <link rel="canonical" href="https://quranpages.org/support.html">
+<link rel="alternate" hreflang="en" href="https://quranpages.org/support.html">
+<link rel="alternate" hreflang="ar" href="https://quranpages.org/ar/support.html">
+<link rel="alternate" hreflang="ur" href="https://quranpages.org/ur/support.html">
+<link rel="alternate" hreflang="fr" href="https://quranpages.org/fr/support.html">
+<link rel="alternate" hreflang="id" href="https://quranpages.org/id/support.html">
+<link rel="alternate" hreflang="x-default" href="https://quranpages.org/support.html">
+<script>(function(){try{if(document.referrer.indexOf(location.origin+"/")===0)return;var L=["en","ar","ur","fr","id"],Z={"Asia/Riyadh":"ar","Asia/Dubai":"ar","Asia/Kuwait":"ar","Asia/Qatar":"ar","Asia/Bahrain":"ar","Asia/Muscat":"ar","Asia/Aden":"ar","Asia/Baghdad":"ar","Asia/Amman":"ar","Asia/Damascus":"ar","Asia/Beirut":"ar","Asia/Hebron":"ar","Asia/Gaza":"ar","Africa/Cairo":"ar","Africa/Tripoli":"ar","Africa/Tunis":"ar","Africa/Algiers":"ar","Africa/Casablanca":"ar","Africa/El_Aaiun":"ar","Africa/Khartoum":"ar","Africa/Nouakchott":"ar","Asia/Karachi":"ur","Europe/Paris":"fr","Europe/Monaco":"fr","Africa/Dakar":"fr","Africa/Abidjan":"fr","Africa/Bamako":"fr","Africa/Conakry":"fr","Africa/Niamey":"fr","Africa/Ouagadougou":"fr","Africa/Lome":"fr","Africa/Porto-Novo":"fr","Africa/Douala":"fr","Africa/Libreville":"fr","Africa/Ndjamena":"fr","Africa/Brazzaville":"fr","Africa/Kinshasa":"fr","Africa/Lubumbashi":"fr","Africa/Djibouti":"fr","Indian/Comoro":"fr","Indian/Antananarivo":"fr","Indian/Reunion":"fr","Indian/Mayotte":"fr","America/Martinique":"fr","America/Guadeloupe":"fr","America/Cayenne":"fr","Pacific/Noumea":"fr","Pacific/Tahiti":"fr","Asia/Jakarta":"id","Asia/Pontianak":"id","Asia/Makassar":"id","Asia/Jayapura":"id"},mine=(navigator.languages||[navigator.language]).map(function(x){return x.slice(0,2).toLowerCase().replace("in","id")}),z=Intl.DateTimeFormat().resolvedOptions().timeZone,to=localStorage.getItem("lang")||(L.indexOf(mine[0])>0?mine[0]:Z[z]||(mine[0]!=="en"&&mine.filter(function(x){return L.indexOf(x)>-1})[0]));if(L.indexOf(to)>0)location.replace(new URL(to+"/"+location.pathname.split("/").pop(),location.href).href+location.search+location.hash)}catch(e){}})();</script>
 <meta property="og:url" content="https://quranpages.org/support.html">
 <meta name="description" content="Help with Quran Pages on iPhone, iPad and Android: repeating an ayah, the tafsir, translations, reciters, prayer times and widgets.">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
@@ -22,7 +29,7 @@
 <meta name="apple-itunes-app" content="app-id=6792413377">
 <script>(function(){var r=document.documentElement,t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")r.classList.add(t);r.classList.add("js");if(window.WebGL2RenderingContext&&window.createImageBitmap){r.classList.add("gl");setTimeout(function(){if(!r.classList.contains("live"))r.classList.remove("gl")},5000)}})();</script>
 <link rel="preload" href="assets/fonts/Alegreya.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/styles.css?v=20261224">
+<link rel="stylesheet" href="assets/styles.css?v=20261227">
 </head>
 <body>
 
@@ -32,6 +39,7 @@
     <nav aria-label="Main">
     <a href="privacy.html">Privacy</a>
     <a href="terms.html">Terms</a>
+    <details class="lang"><summary aria-label="Language: English"><span>English</span></summary><div class="menu"><ul><li><a href="support.html" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="ar/support.html" lang="ar" hreflang="ar">العربية</a></li><li><a href="ur/support.html" lang="ur" hreflang="ur">اردو</a></li><li><a href="fr/support.html" lang="fr" hreflang="fr">Français</a></li><li><a href="id/support.html" lang="id" hreflang="id">Bahasa Indonesia</a></li></ul></div></details>
     </nav>
   </div>
 </header>
@@ -103,11 +111,11 @@
       <a href="terms.html">Terms</a>
       <a href="mailto:contact@bluetomatostudio.com">Contact</a>
     </nav>
-    <p class="note">© 2026 Blue Tomato Studio LLC</p>
+    <p class="note" dir="ltr">© 2026 Blue Tomato Studio LLC</p>
   </div>
 </footer>
 
-<script src="assets/garden.js?v=20261224" defer></script>
-<script src="assets/site.js?v=20261224" defer></script>
+<script src="assets/garden.js?v=20261227" defer></script>
+<script src="assets/site.js?v=20261227" defer></script>
 </body>
 </html>
