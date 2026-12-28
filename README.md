@@ -102,6 +102,9 @@ assets/fonts      Alegreya (OFL), as the app has it, and the mushaf's own typed 
 adhans/           the eight adhans the app fetches when someone chooses one. Copied as they
                   are from the app's Site/adhans. The app refuses a file that is changed by
                   one byte, so never edit or re-encode one here
+prints/           the Warsh print, which the app fetches when someone chooses it (5.2). Copied as it
+                  is from the app's Site/prints, and refused in the same way if a byte changes.
+                  Once 5.2 is out, nothing in warsh-1 changes: new files go in warsh-2
 tools/
   build.py          writes the five pages, and puts the icon of that version in assets/img
   check_site.py     words, movement, the ayah, and that the pages are what src says
