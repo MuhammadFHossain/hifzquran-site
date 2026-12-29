@@ -256,28 +256,35 @@ def icon():
 
 # ---- the other languages: the same places in their own screens. A picture that is not here has no words of the app in it,
 # or was only taken in English; tools/build.py then leaves the page the English one ----
+LANGS = ("ar", "ur", "fr", "id", "es")
+
+
 def of_language(l):
-    foot = {"ar": 1520, "ur": 1439, "fr": 1548, "id": 1615}[l]      # between two lines of the meaning
-    all_ = {"repeat": (f"shots/{l}/02_repeat.png", None, 720), "salah": (f"shots/{l}/06_salah.png", None, 680), "dua": (f"shots/{l}/08_dua.png", None, 720),
-            "meaning": (f"shots/{l}/ipad/pad_meaning.png", None, 2000), "meaning-s": (f"shots/{l}/duo-inner/pad_meaning.png", (1560, 90, 2568, foot), 800),
-            "51-mulk": (f"video51/raw/{l}/iphone/mul0.png", None, 800), "51-ramadan": (f"store51/rawe/{l}/ram12.png", None, 800), "51-salah": (f"store51/rawe/{l}/salah.png", None, 640),
-            "51-dua": (f"store51/rawe/{l}/dua.png", None, 640), "51-duo": (f"video51/raw/{l}/duo/mul0.png", None, 1900), "51-meaning": (f"store51/rawe/ipad/{l}/wmean.png", None, 2000),
-            "51-meaning-s": (f"store51/rawe/duoi/{l}/wmean.png", (274, 40, 1410, 1952), 800)}
-    if l == "ur": all_ |= {"51-meaning-s": ("store51/rawe/ur/one152.png", (0, 300, 1320, 1290), 800), "51-meaning": ("store51/rawe/ipad/ur/one255.png", None, 2000), "51-day-m": ("video51/raw/ur/iphone/nurlight.png", None, 900), "51-night-m": ("video51/raw/ur/iphone/nurnight.png", None, 900)}
+    kit = f"{KIT}/store51/raw52" if l == "es" else f"{KIT}/store51/rawe"        # Spanish was taken a day later
+    all_ = {"51-mulk": (f"{KIT}/video51/raw/{l}/iphone/mul0.png", None, 800), "51-ramadan": (f"{kit}/{l}/ram12.png", None, 800), "51-salah": (f"{kit}/{l}/salah.png", None, 640),
+            "51-dua": (f"{kit}/{l}/dua.png", None, 640), "51-duo": (f"{KIT}/video51/raw/{l}/duo/mul0.png", None, 1900), "51-meaning": (f"{kit}/ipad/{l}/wmean.png", None, 2000),
+            "51-meaning-s": (f"{kit}/duoi/{l}/wmean.png", (274, 40, 1410, 1952), 800), "51-pen": (f"{MINE}/{l}/pen.png", None, 1100)}
+    if l == "es": all_ |= {"51-meaning": (f"{MINE}/es/meaning.png", None, 2000)}
+    if l == "ur": all_ |= {"51-meaning-s": (f"{kit}/ur/one152.png", (0, 300, 1320, 1290), 800), "51-meaning": (f"{kit}/ipad/ur/one255.png", None, 2000), "51-day-m": (f"{KIT}/video51/raw/ur/iphone/nurlight.png", None, 900), "51-night-m": (f"{KIT}/video51/raw/ur/iphone/nurnight.png", None, 900)}
     return all_
 
 
-def langs(which=("ar", "ur", "fr", "id")):
+def langs(which=LANGS):
     for l in which:
         for d in ("shots", "mat"): os.makedirs(f"{OUT}/../{d}/{l}", exist_ok=True)
         for name, (src, cut, w) in of_language(l).items():
-            im = Image.open(f"{KIT}/{src}").convert("RGB"); im = im.crop(cut) if cut else im
+            if not os.path.exists(src): print("not taken yet:", src); continue
+            im = Image.open(src).convert("RGB"); im = im.crop(cut) if cut else im
+            if name == "51-pen":        # what was written on the English page: the same page of the app, in the same place, letter for letter
+                for box in ((1375, 590, 1860, 700), (1240, 1290, 1860, 1330), (415, 1465, 515, 1565)): im.paste(Image.open(f"{MINE}/pen.png").convert("RGB").crop(box), box)
             if name in ISLAND: ImageDraw.Draw(im).rounded_rectangle((471, 42, 849, 153), 56, fill=(0, 0, 0))
             im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS); im.save(f"{OUT}/{l}/{name}.webp", quality=72, method=6); print(kb(f"{OUT}/{l}/{name}.webp"), im.size)
+            if name in INK: ImageDraw.Draw(im).rectangle(INK[name], fill=(0, 0, 0))
             if name in GLINT: gold(im, min(im.width, 640 if im.width < 1300 else 1100)).convert("RGB").save(f"{OUT}/../mat/{l}/{name}.webp", quality=50, method=6)
-        left, right = (114, 1620, 624, 2130), (696, 1620, 1206, 2130)
-        if l in ("ar", "ur"): left, right = right, left                # the Home Screen is read from the right
-        WIDGETS[l] = (f"{KIT}/shots/{l}/09_widgets_paper.png", 103, {f"{l}/widget-day": (114, 402, 1206, 1548), f"{l}/widget-next": left, f"{l}/widget-date": right}); widgets(l)
+        for k, box in (("day", (48, 360, 1140, 870)), ("next", (48, 360, 558, 870)), ("quran", (114, 984, 624, 1494))):
+            if l in ("ar", "ur"): box = (1320 - box[2], box[1], 1320 - box[0], box[3])       # their screens are read from the right
+            src = f"{MINE}/{l}/widget-{dict(day='medium', next='small').get(k, k)}.png"
+            if os.path.exists(src): WIDGETS[l + k] = (src, 102, {f"{l}/51-widget-{k}": box}); widgets(l + k)
 
 
 def kb(p): return f"{os.path.relpath(p, OUT)} {os.path.getsize(p) // 1024} KB"
@@ -300,11 +307,10 @@ if __name__ == "__main__":
     if "card" in want: card()
     if "icon" in want: icon()
     if "ayah" in want: ayah()
-    if "langs" in want: langs([l for l in want if l in ("ar", "ur", "fr", "id")] or ("ar", "ur", "fr", "id"))
+    if "langs" in want: langs([l for l in want if l in LANGS] or LANGS)
     films = dict(FILMS) if "films" in want else {}
     if "langfilms" in want:
-        films |= {f"{l}/film-tall": (f"{FILMED}/p1-{l}.mkv", 720, 12.6) for l in ("ar", "ur", "fr", "id")}
-        films |= {f"{l}/51-film{e}": (f"{FILMED}/{d}-{l}.mkv", w, at) for l in ("ar", "ur", "fr", "id") for e, d, w, at in (("", "iphone", 720, 1.95), ("-wide", "ipad", 1200, 1.6))}
+        films |= {f"{l}/51-film{e}": (f"{FILMED}/{d}-{l}.mkv", w, at) for l in [l for l in want if l in LANGS] or LANGS for e, d, w, at in (("", "iphone", 720, 1.95), ("-wide", "ipad", 1200, 1.6))}
     if films:
         for name, (src, w, at) in films.items():
             if "tall" in want and "tall" not in name: continue

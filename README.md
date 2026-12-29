@@ -43,7 +43,7 @@ script runs but our own. A `style=""` or `onclick=""` in a page does not work fo
 ## Languages
 
 The site is in the languages of the app: English at the top, and `ar/ ur/ fr/ id/ es/` with the same
-four pages each. The app has Spanish from 5.1: built with `now`, the Spanish pages name its buttons in English. `src/*.html` is English and the only page to edit. `src/words/<language>.json` has every English
+four pages each. The app has Spanish from 5.1: built with `now`, the Spanish pages show the Spanish app (the owner, 28 December: "now do the spanish pictures") and still name its buttons in English in Support. `src/*.html` is English and the only page to edit. `src/words/<language>.json` has every English
 sentence with its translation. Change an English sentence, and `tools/build.py` stops and names it until all five files have
 the new one. A part for some languages only stands between `<!--[ar ur]-->` and `<!--[/ar ur]-->`.
 
@@ -56,7 +56,8 @@ the new one. A part for some languages only stands between `<!--[ar ur]-->` and 
 - **The Quran**: `src/words/quran.json`, the app's own translations (Junagarhi, Rachid Maach, Kementerian Agama RI, Isa García). Arabic pages have the Arabic alone.
 - **Faces**: Amiri for Arabic and Noto Nastaliq for Urdu, as in the app. `--tall` in `styles.css` makes their lines higher.
 - **Screens and films**: `assets/shots/<language>` and `assets/mat/<language>`, from `tools/export_assets.py langs` and `langfilms`. A picture that is not
-  there falls back to the English one. For 5.1 the widgets are still the English ones, and Spanish has no screens yet.
+  there falls back to the English one. The widgets, the pen page and the Spanish iPad page were taken for
+  the site (`MINE`, one folder for each language). `python3 tools/export_assets.py langs` cuts all of them, `langs es` one language.
 - **Share cards**: `src/img/<language>/og.jpg`, from `og-render.html?ar`.
 
 ## Counts, and where they come from
