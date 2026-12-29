@@ -139,7 +139,7 @@ if open(f"{SITE}/sitemap.xml", encoding="utf-8").read() != build.sitemap(made):
     fail("sitemap.xml is not the pages: run tools/build.py " + " ".join(want))
 
 # Privacy and Terms say what the app's own page says.
-LEGAL_REF = "dccc8023"      # what is in the stores today. The newer words name the Warsh pages: move this, and copy legal.json, the day 5.1 is out
+LEGAL_REF = "b10de31a"      # the words in 5.1 (144), Warsh pages named
 here, app = json.load(open(f"{SITE}/src/legal.json", encoding="utf-8")), app_json("legal.json", [LEGAL_REF])
 if {k: here.get(k) for k in app} != app:       # the site may have Spanish before the app
     fail(f"src/legal.json is not the app's at {LEGAL_REF}: copy HifzQuran/Resources/legal.json again")

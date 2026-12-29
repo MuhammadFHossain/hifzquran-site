@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Made by tools/build.py now from src/index.html and src/words/ar.json. Edit that, not this. -->
+<!-- Made by tools/build.py 5.1 from src/index.html and src/words/ar.json. Edit that, not this. -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -134,7 +134,7 @@
         <li>اختيار آية واحدة أو عدة آيات.</li>
         <li>تحديد عدد مرات تكرار كل آية.</li>
         <li>وقفة بعد كل آية لقراءتها بنفسك.</li>
-        <li>الاستماع إلى 31 قارئًا.</li>
+        <li>الاستماع إلى 35 قارئًا.</li>
       </ul>
     </div>
     <!-- The wash on the page is the app's own: it moves from ayah to ayah (assets/site.js). -->
@@ -170,6 +170,19 @@
   </div>
 </section>
 
+<!-- RAMADAN: the app's own screen on day 18. Its first 17 pieces are painted one after another when it is on the screen (assets/site.js) -->
+<section class="leaf" id="ramadan">
+  <div class="wrap duet turned">
+    <div>
+      <h2>ختمة كاملة في رمضان</h2>
+      <ul class="lines">
+        <li>قراءة جزء كل يوم أو الاستماع إليه.</li>
+        <li>منبّه للسحور.</li>
+      </ul>
+    </div>
+    <div class="phone tilt"><img src="../assets/shots/ar/51-ramadan.webp" width="800" height="1738" alt="صفحة رمضاني في التطبيق: جزء كل يوم، ومنبّه السحور، ولوحة من 30 قطعة" loading="lazy" decoding="async"><span class="thirty" id="thirty"></span></div>
+  </div>
+</section>
 
 <!-- SALAH: the page, and the widgets cut whole out of a real Home Screen -->
 <section class="leaf" id="salah">
@@ -190,7 +203,7 @@
 <section class="leaf" id="dua">
   <div class="wrap">
     <h2>أذكار اليوم والليلة</h2>
-    <p class="first">73 دعاءً، مع مصدر كل دعاء.</p>
+    <p class="first">101 دعاء، مع مصدر كل دعاء.</p>
     <div class="phones">
       <div class="phone tilt"><img data-mat="ar/51-dua" src="../assets/shots/ar/51-dua.webp" width="640" height="1391" alt="صفحة الدعاء في الصباح، وأولها أذكار الصباح، في إطار من الزهور" loading="lazy" decoding="async"></div>
     </div>
@@ -345,10 +358,10 @@
   <div class="wrap">
     <h2>أسئلة شائعة</h2>
     <div class="questions">
-      <details><summary>هل هو مطابق لمصحفي المطبوع؟</summary><p>نعم. صفحات مصحف المدينة تطابق المطبوع سطرًا بسطر، وصفحات المصحف الهندي الباكستاني على طبعة 15 سطرًا.</p></details>
+      <details><summary>هل هو مطابق لمصحفي المطبوع؟</summary><p>نعم. صفحات مصحف المدينة تطابق المطبوع سطرًا بسطر، وصفحات المصحف الهندي الباكستاني على طبعة 15 سطرًا، وقد روجع كل سطر منها على المصحف المطبوع. وفيه أيضًا مصحف برواية ورش عن نافع، بزخارفه الخاصة وبصوت إبراهيم الدوسري، وتنزيله صغير.</p></details>
       <details><summary>هل أحتاج إلى الإنترنت؟</summary><p>للاستماع فقط، ويمكنك تنزيل التلاوات على هاتفك. أما الصفحات والترجمات والتفسير والأدعية فهي في التطبيق.</p></details>
       <details><summary>على أي الهواتف والأجهزة اللوحية يعمل؟</summary><p>على iPhone وiPad بنظام iOS 17 أو أحدث، وعلى هواتف Android وأجهزته اللوحية بنظام Android 8 أو أحدث.</p></details>
-      <details><summary>ما لغات التطبيق؟</summary><p>العربية والإنجليزية والأردية والفرنسية والإندونيسية.</p></details>
+      <details><summary>ما لغات التطبيق؟</summary><p>العربية والإنجليزية والأردية والفرنسية والإندونيسية والإسبانية.</p></details>
       <details><summary>هل تجمعون معلومات عني؟</summary><p>لا. ولا يمكن للتطبيق استخدام الميكروفون أيضًا. التفاصيل في <a href="privacy.html">سياسة الخصوصية</a>.</p></details>
     </div>
     <a class="more" href="support.html">إجابات أخرى</a>
