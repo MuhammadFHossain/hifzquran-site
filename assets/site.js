@@ -221,13 +221,13 @@
       function clear() { mark(); bar(0); open(false); chips.classList.remove("on"); finger.classList.remove("on"); count(0, 3, 0); }
       function at(k) { return [ENDS[k][0] / 1320, ENDS[k][1] / 2868]; }
       function side(x) { return turned ? 1 - x : x; }
-      // each step, and the seconds until the next
+      // each step, and the seconds until the next, divided by PACE
       function show() {
         function tap(place, then, wait) { return [[function () { point(place[0], place[1]); }, 1.3], [function () { press(); then(); }, wait]]; }
         return [[clear, 1.6]].concat(tap(at(0), function () { mark(one[0]); bar(1); count(0, 3, 0); }, 1.8), tap(at(1), function () { mark(both); bar(2); count(1, 3, 0); }, 2), tap([side(.21), .947], function () { open(true); finger.classList.remove("on"); }, 2.2),
           tap([side(.427), CHIP], function () { chips.classList.add("on"); count(1, 5, 0); }, 1.8), tap([.5, .933], function () { open(false); finger.classList.remove("on"); }, .1), plays(0), plays(1), [[function () {}, 1.6]]);
       }
-      var CHIP = .372, COL = 100, steps = show(), i = 0, next = 0, seen = false, here = false;
+      var PACE = 1.5, CHIP = .372, COL = 100, steps = show(), i = 0, next = 0, seen = false, here = false;
       el.addEventListener("click", function (e) {
         var r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 1320, y = (e.clientY - r.top) / r.height * 2868; if (!here || sheet.classList.contains("on")) return;
         AYAT.forEach(function (a, k) { if (a.some(function (q) { return x > q[0] && x < q[2] && y > q[1] && y < q[3]; })) { if (still()) { play(k, 5); return; } finger.classList.remove("on"); steps = [[function () { pick(k); }, 1.4]].concat(plays(k), [[function () {}, 1.6]]); i = 0; next = T; } });
@@ -240,7 +240,7 @@
       new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; }, { threshold: .5 }).observe(el);
       hooks.push(function (t, y, rest) {
         if (!here) return; if (rest) { if (!top) play(0, 5); return; } if (!seen || t < next) return;
-        if (i >= steps.length) { steps = show(); i = 0; } next = t + steps[i][1]; steps[i++][0]();
+        if (i >= steps.length) { steps = show(); i = 0; } next = t + steps[i][1] / PACE; steps[i++][0]();
       });
     })();
 
