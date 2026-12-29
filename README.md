@@ -26,7 +26,9 @@ and is not on the page until 5.1 is built. Before that day:
    `python3 tools/export_assets.py <name> mats`, and the widgets by their own names. The evening duas, the pen and
    the widgets were taken for the site: their screens are in the folder `MINE` names. Those taken by hand are in `NEW` and
    need `CAPTURES=<folder>`; `51-m1` is newer than those (its painted page is from iPhone 116, without the stray gold
-   line in al-Fatihah's circle), so do not make it again from an older folder. If the reader's screen moves, `AYAT` in `site.js` says where ayat 1 to 5 of Al-Mulk stand on it.
+   line in al-Fatihah's circle), so do not make it again from an older folder. The steps of repeating (`51-mulk`, `51-bars`, `51-sheet`) are real
+   screens of iPhone 144 in every language: `repeat-tools/take.sh`, then `pack.py`, in the folder of `MINE`, then `python3 tools/export_assets.py steps`.
+   If the reader's screen moves, `AYAT` and `ENDS` in `site.js` say where ayat 1 to 5 of Al-Mulk stand on it.
 2. Both films are from the store's recordings of 27 December. To make one again: `tools/site_film.py iphone` or `ipad`, then `tools/export_assets.py films`.
 3. Read every line against the app that ships, the counts below, and the size of the app on Support
    (203.6 MB for 4.9). Privacy and Terms are the app's own words: copy `HifzQuran/Resources/legal.json` to `src` again if
@@ -50,6 +52,8 @@ the new one. A part for some languages only stands between `<!--[ar ur]-->` and 
 - **Which one opens** (`COUNTRY` and `pick` in `tools/build.py`): the language chosen here before; else the phone's own, if it is ours and not
   English; else the language of the country, by the phone's time zone; else English. It happens on the English addresses only, for somebody who comes
   from outside the site. Nothing is sent anywhere. The menu is plain links and works without the script.
+- **Changing the language**: `site.js` fetches the same page in the other language and changes the words in place (`tell`). The first screen must be
+  built the same way in every language (the same elements in the same order); what is below it is taken over whole. If that ever fails, the link opens as any other.
 - **Words**: the glossary and rules are the app's (`Design/l10n/glossary.md`, `Design/LOCALIZATION.md` in the app's repo). A button of the app has the
   exact name it has in the app. Arabic gives the reader no masculine command. One fresh reader went through each language on 27 December 2026; no
   native speaker has yet.
@@ -95,8 +99,9 @@ assets/mat        where the gold is in a picture, so that the light finds it
 assets/shots      screens of the app, and the films. An opening page also has a -bare copy (the ground and the
                   words) and a -time copy (when each stroke is painted; black under the words),
                   and Classic has -pour, the film of its marbling
-assets/img        the icon, the share card and the two official store badges. Google's comes from
-                  play.google.com/intl/en_us/badges, with its empty margin cut off
+assets/img        the icon, the share card and the two official store badges, one pair for each language. Google's come from
+                  play.google.com/intl/en_us/badges, with their empty margin cut off, and Apple's from toolbox.marketingtools.apple.com
+                  (ar-ar, ur-in, fr-fr, id-id, es-es). Never redrawn
 assets/fonts      Alegreya (OFL), as the app has it, and the mushaf's own typed face for the One ayah card (KFGQPC)
 adhans/           the eight adhans the app fetches when someone chooses one. Copied as they
                   are from the app's Site/adhans. The app refuses a file that is changed by

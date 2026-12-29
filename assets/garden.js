@@ -157,26 +157,30 @@ window.Garden = (function () {
     put(0, 0, BIG[2], 0, 1.12, true); put(v.end, 0, BIG[5], 0, 1.12, true);
     out.sort(function (a, b) { return a.s - b.s; }); return out;
   }
+  // same: the page is another one now, and the vine that is seen must not move: its turns keep their length, and there are more or fewer of them
+  var same = false;
   function plant(path, scale, tip) {
     var v = { path: path, end: path.L, scale: scale, amp: 4 * scale, w: 1.02 * Math.sqrt(scale), tip: tip };
     // while the page changes its height (a question opens) the vine keeps its number of turns and is only pulled longer
-    v.n = Math.max(2, Math.round(v.end / (21 * scale))); if (vine && vine.scale === scale && Math.abs(v.n / vine.n - 1) < .35) v.n = vine.n; v.eye = v.end / v.n; v.items = dress(v, 3); return v;
+    v.n = Math.max(2, Math.round(v.end / (21 * scale))); if (vine && vine.scale === scale && Math.abs(v.n / vine.n - 1) < .35) v.n = same ? Math.round(v.end / vine.eye) : vine.n; same = false; v.eye = v.end / v.n; v.items = dress(v, 3); return v;
   }
   // the same line as in BEND, for the flowers
   function bend(s) { return 1.1 * Math.sin(s / 118) + .5 * Math.sin(s / 47); }
 
   // ---- what is where, measured from the page ----
   function rectOf(el) { var r = el.getBoundingClientRect(), y = window.scrollY; return [r.left, r.top + y, r.right, r.bottom + y]; }
+  // an address is kept as it was first read: the page may have moved to another folder since (site.js, the languages)
+  function from(el, name) { var k = "at-" + name; return el[k] || (el[k] = new URL(el.getAttribute(name), document.baseURI).href); }
   function measure() {
-    W = root.clientWidth; H = window.innerHeight; docH = Math.max(document.body.scrollHeight, root.scrollHeight);
+    glints = glints.filter(function (g) { return g.img.isConnected; }); W = root.clientWidth; H = window.innerHeight; docH = Math.max(document.body.scrollHeight, root.scrollHeight);
     CH = Math.min(docH, Math.ceil(H * 1.25)); dpr = Math.min(window.devicePixelRatio || 1, 2) * quality;
     cv.style.height = CH + "px"; var w = Math.round(W * dpr), h = Math.round(CH * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     var small = W <= 720, z = small ? .82 : clamp(W / 860, 1.15, 1.7), css = getComputedStyle(document.body), wide = parseFloat(css.getPropertyValue("--gut")) || 14;
     tall = [];
     [].forEach.call(document.querySelectorAll(".garden img"), function (img, k) {
-      var hold = img.parentNode.tagName === "PICTURE" ? img.parentNode : img, w = hold.offsetWidth, h = w * img.getAttribute("height") / img.getAttribute("width"), set = small && hold !== img && hold.querySelector("source"), src = set ? set.getAttribute("srcset") : img.getAttribute("src");
+      var hold = img.parentNode.tagName === "PICTURE" ? img.parentNode : img, w = hold.offsetWidth, h = w * img.getAttribute("height") / img.getAttribute("width"), set = small && hold !== img && hold.querySelector("source"), src = set ? from(set, "srcset") : from(img, "src");
       var r = rectOf(img.closest(".leaf"));
-      tall.push({ src: src, x: k % 2 ? W - w : 0, y: r[3] - h, w: w, h: h, dir: k % 2 ? -1 : 1, clip: [r[1], r[3]], name: hold.dataset.grow && src.replace(/-[lr](-s)?\.webp.*/, ""), grow: hold.dataset.grow });
+      tall.push({ src: src, x: k % 2 ? W - w : 0, y: r[3] - h, w: w, h: h, dir: k % 2 ? -1 : 1, clip: [r[1], r[3]], name: hold.dataset.grow && src.replace(/-[lr](-s)?\.webp.*/, ""), grow: hold.dataset.grow && from(hold, "data-grow") });
     });
     var i = wide / 2, r = i + 10;      // tight, so that the logo and the menu stand clear of it
     vine = root.dataset.vine === "off" ? null : plant(new Path(i, i, W - i, docH - i, r), z, !vine ? 0 : vine.tip >= vine.end ? 1e6 : vine.tip);
@@ -214,7 +218,7 @@ window.Garden = (function () {
   // the still garden comes back: the browser took the canvas away, or a flower could not be fetched
   function stop() { root.classList.remove("gl", "live"); cv.remove(); glints.forEach(function (g) { g.c.remove(); if (g.paint) g.paint.done(); }); gl = null; }
   function grow() {
-    if (!root.classList.contains("gl")) [].forEach.call(document.querySelectorAll(".garden [data-grow] img"), function (i) { grew[i.getAttribute("src").replace(/-[lr](-s)?\.webp.*/, "")] = 1; });      // it came late, and the still flowers are there: they do not grow again
+    if (!root.classList.contains("gl")) [].forEach.call(document.querySelectorAll(".garden [data-grow] img"), function (i) { grew[from(i, "src").replace(/-[lr](-s)?\.webp.*/, "")] = 1; });      // it came late, and the still flowers are there: they do not grow again
     // the cloth: 14 by 20 little squares
     var v = [], X = 14, Y = 20; for (var y = 0; y < Y; y++) for (var x = 0; x < X; x++) [[0, 0], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]].forEach(function (c) { v.push((x + c[0]) / X, (y + c[1]) / Y, 0, 0, 0, 0); });
     points("cloth", new Float32Array(v)); buf.cloth.n = v.length / 6;
@@ -283,5 +287,5 @@ window.Garden = (function () {
     }
   }
 
-  return { start: start, measure: measure, frame: frame, light: light, paint: paint, coarse: function (q) { quality = q === 1 ? 1 : quality * q; measure(); }, base: document.currentScript.src.replace(/garden\.js.*/, "art/") };
+  return { start: start, measure: measure, same: function () { same = true; }, frame: frame, light: light, paint: paint, coarse: function (q) { quality = q === 1 ? 1 : quality * q; measure(); }, base: document.currentScript.src.replace(/garden\.js.*/, "art/") };
 })();

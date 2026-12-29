@@ -117,8 +117,10 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
    way is made from the letters themselves (`pen_order`), the finished ayah is the picture and not the drawing, and it is written once.
 3. **Nothing is tied to the scroll** except a picture that moves by at most 20 pixels
    more or less than the page. A thing that changes as you scroll is hard to look at.
-4. **One movement for a section at most**, and it shows what the app does: the chosen print is painted; the ayah that plays is
-   marked; the pieces of the Ramadan picture are painted one after another; the folding phone opens, once, in its own time. Day and night stand still,
+4. **One movement for a section at most**, and it shows what the app does: the chosen print is painted; two ayat are
+   repeated, step by step, on the app's own screens (a tap, another tap, 5 times is chosen, each ayah plays 5 times), and a gold bead beside
+   the phone fills for each time. The whole round is 28 seconds, 1.5 for each play: 19 was "way too
+   fast" for the owner and 42 "so slow" (29 December). `PACE` in site.js is the one number to change; the pieces of the Ramadan picture are painted one after another; the folding phone opens, once, in its own time. Day and night stand still,
    side by side.
 5. **Hover** does one small thing. A picture leans by about one degree, a button or badge gets a little lighter, a link gets
    its line. Nothing grows, lifts, glows or opens.
@@ -137,7 +139,10 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
    page turns: Classic is poured and combed as in the app, Indopak grows stem by stem, and the words are there from the start. The frame of
    the chosen name opens from its middle. A question: the space opens, then the words are there; closing, the words go first.
    A word that becomes another word (`say` in `site.js`). A link to another page or to a far place (`::view-transition`): the
-   old words go, then the new ones come, and the ground and the vine stay. A new control is not finished until it has been looked at frame by frame.
+   old words go, then the new ones come, and the ground and the vine stay. The menu of languages is a paper that unrolls from under the
+   globe, with its gold line, and the names come one after another; it rolls up the same way. Another language (the owner, 29 December: "never
+   ever have instant transitions"): the star goes to the chosen name, the paper rolls up, the old words go and the new ones come. The book, the
+   vine, the flowers and the chosen print stay, and nothing is painted a second time. A new control is not finished until it has been looked at frame by frame.
 10. It must be smooth: about 1ms of script a picture. A slow machine gets fewer points in the canvas, never fewer flowers.
 
 In `/try/` only the app's own movements belong.

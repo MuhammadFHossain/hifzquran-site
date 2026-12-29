@@ -45,7 +45,7 @@ PICTURES = {
     "pen": (f"{KIT}/shots/ipad/pad_pen.png", None, 1100),
     # 5.1 in its new letter: the store and video sessions' own screens (iPhone 132). The pen, the evening duas and the
     # widgets (WIDGETS) were taken for the site from iPhone 139
-    "51-mulk": (f"{KIT}/video51/raw/en/iphone/mul0.png", None, 800), "51-ramadan": (f"{KIT}/store51/rawe/ram12.png", None, 800),
+    "51-mulk": (f"{MINE}/en/repeat/idle.png", None, 800), "51-ramadan": (f"{KIT}/store51/rawe/ram12.png", None, 800),
     "51-salah": (f"{KIT}/store51/rawe/salah.png", None, 640), "51-dua": (f"{KIT}/store51/rawe/dua.png", None, 640), "51-dua-evening": (f"{MINE}/dua-evening.png", None, 640),
     "51-meaning": (f"{KIT}/store51/rawe/ipad/wmean.png", None, 2000), "51-pen": (f"{MINE}/pen.png", None, 1100), "51-meaning-s": (f"{KIT}/store51/rawe/duoi/wmean.png", (274, 40, 1410, 1952), 800),
     "51-duo": (f"{KIT}/video51/raw/en/duo/mul0.png", None, 1900),
@@ -261,7 +261,7 @@ LANGS = ("ar", "ur", "fr", "id", "es")
 
 def of_language(l):
     kit = f"{KIT}/store51/raw52" if l == "es" else f"{KIT}/store51/rawe"        # Spanish was taken a day later
-    all_ = {"51-mulk": (f"{KIT}/video51/raw/{l}/iphone/mul0.png", None, 800), "51-ramadan": (f"{kit}/{l}/ram12.png", None, 800), "51-salah": (f"{kit}/{l}/salah.png", None, 640),
+    all_ = {"51-mulk": (f"{MINE}/{l}/repeat/idle.png", None, 800), "51-ramadan": (f"{kit}/{l}/ram12.png", None, 800), "51-salah": (f"{kit}/{l}/salah.png", None, 640),
             "51-dua": (f"{kit}/{l}/dua.png", None, 640), "51-duo": (f"{KIT}/video51/raw/{l}/duo/mul0.png", None, 1900), "51-meaning": (f"{kit}/ipad/{l}/wmean.png", None, 2000),
             "51-meaning-s": (f"{kit}/duoi/{l}/wmean.png", (274, 40, 1410, 1952), 800), "51-pen": (f"{MINE}/{l}/pen.png", None, 1100)}
     if l == "es": all_ |= {"51-meaning": (f"{MINE}/es/meaning.png", None, 2000)}
@@ -287,12 +287,34 @@ def langs(which=LANGS):
             if os.path.exists(src): WIDGETS[l + k] = (src, 102, {f"{l}/51-widget-{k}": box}); widgets(l + k)
 
 
+# ---- repeating, step by step (the site's #repeat): the app's own bar under each other, and its Repeat sheet. In MINE/<language>/repeat:
+# idle.png (nothing picked), bars.png (32 bars of 1320 by 160, from y 2640: ayah 1 and ayat 1 to 2 picked for 3 times, then each of
+# ayat 1 to 5 picked for 5 times and its five plays), sheet3.png and sheet5.png (the sheet with 3 chosen and with 5) ----
+SHEET, CHIPS = 186, (978, 1158)        # where the sheet begins, and its row of numbers
+
+
+def steps():
+    for l in ("en", *LANGS):
+        to = f"{OUT}/{l}" if l != "en" else OUT; mat = to.replace("/shots", "/mat"); src = f"{MINE}/{l}/repeat"; small = lambda im: im.resize((800, round(im.height * 800 / 1320)), Image.LANCZOS)
+        if not os.path.exists(src): print("not taken yet:", src); continue
+        page, bars, three, five = (Image.open(f"{src}/{n}.png").convert("RGB") for n in ("idle", "bars", "sheet3", "sheet5"))
+        ImageDraw.Draw(page).rounded_rectangle((471, 42, 849, 153), 56, fill=(0, 0, 0)); page = small(page); page.save(f"{to}/51-mulk.webp", quality=72, method=6)
+        gold(page, 640).convert("RGB").save(f"{mat}/51-mulk.webp", quality=50, method=6)
+        assert bars.size == (1320, 160 * 32), bars.size; rows = [bars.crop((0, 160 * k, 1320, 160 * k + 160)).resize((800, 97), Image.LANCZOS) for k in range(32)]; w = Image.new("RGB", (800, 97 * 18)); x = 432 if l in ("ar", "ur") else 0
+        for k, im in enumerate([rows[1], rows[4]]): w.paste(im, (0, 97 * k))          # a whole bar, picked and playing; then only the names, two by two
+        for k, im in enumerate(rows): w.paste(im.crop((x, 0, x + 368, 97)), (k % 2 * 432, 97 * (2 + k // 2)))
+        w.save(f"{to}/51-bars.webp", quality=60, method=6)
+        both = Image.new("RGB", (1320, 2868 - SHEET + CHIPS[1] - CHIPS[0])); both.paste(three.crop((0, SHEET, 1320, 2868)), (0, 0)); both.paste(five.crop((0, CHIPS[0], 1320, CHIPS[1])), (0, 2868 - SHEET))
+        small(both).save(f"{to}/51-sheet.webp", quality=70, method=6); print(*(kb(f"{to}/51-{n}.webp") for n in ("mulk", "bars", "sheet")))
+
+
 def kb(p): return f"{os.path.relpath(p, OUT)} {os.path.getsize(p) // 1024} KB"
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     want = sys.argv[1:] or list(PICTURES)
     if "new" in want: new()
+    if "steps" in want: steps()
     for k in WIDGETS:
         if (k or "widgets") in want: widgets(k)
     if "paint" in want or "new" in want: paint()

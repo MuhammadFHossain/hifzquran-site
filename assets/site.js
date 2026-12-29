@@ -3,7 +3,7 @@
    The flowers sway. A picture moves a few pixels with the scroll, and leans a little under
    the mouse. The gold in it shines a little nearer the mouse, or with the tilt of a phone.
    Then a few parts have one movement that shows what the app does: the opening pages are
-   painted, the ayah that plays is marked, the pieces of the Ramadan picture are painted, the
+   painted, an ayah is repeated step by step, the pieces of the Ramadan picture are painted, the
    folding phone opens, and the ayah at the foot is written out. Words never move, and nothing else enters on scroll. Whatever a click changes takes
    0.25, 0.4 or 0.6 seconds, and the old goes before the new comes.
 
@@ -20,15 +20,6 @@
   // new words in the same place: the old ones go first
   function say(el, words) { clearTimeout(el.say); if (calm.matches) { el.textContent = words; return; } if (el.textContent === words) { el.classList.remove("gone"); return; } el.classList.add("gone"); el.say = setTimeout(function () { el.textContent = words; el.classList.remove("gone"); }, 160); }
   if (/Android/i.test(navigator.userAgent)) root.classList.add("android");
-
-  // the mushaf's own face is large: it is fetched when words set in it come near
-  (function () {
-    var ar = all(".ar"); if (!ar.length) return;
-    function show() { ar.forEach(function (a) { a.classList.add("ready"); }); measure(); }
-    if (!window.IntersectionObserver || !document.fonts) { show(); return; }
-    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); document.fonts.load("40px UthmanicHafs", ar[0].textContent).then(show, show); } }, { rootMargin: "1200px 0px" });
-    ar.forEach(function (a) { io.observe(a.parentNode); });
-  })();
 
   // What is further down waits until the first screen is there, and people who save data get no film and no pages ahead of time.
   var saving = !!(navigator.connection && navigator.connection.saveData); function loaded(f) { if (document.readyState === "complete") f(); else window.addEventListener("load", f); }
@@ -176,71 +167,148 @@
     if (!saving) loaded(ahead);
   })();
 
-  // ---- the ayah that repeats: each three times, then together, as the app plays them ----
-  (function () {
-    var el = $("#again"); if (!el) return;
-    // where ayat 1 to 5 of Al-Mulk stand on this screen of 1320 by 2868. The Urdu one is the Indopak page
-    var AYAT = root.lang === "ur" ? [[[60, 565, 1262, 720], [1050, 720, 1262, 871]], [[60, 720, 1050, 871], [706, 871, 1262, 1027]], [[60, 871, 706, 1027], [60, 1027, 1262, 1182], [963, 1182, 1262, 1337]], [[60, 1182, 963, 1337], [780, 1337, 1262, 1492]], [[60, 1337, 780, 1492], [60, 1492, 1262, 1647]]]
-      : [[[301, 559, 1246, 711]], [[73, 559, 301, 711], [73, 711, 1246, 864]], [[73, 864, 1246, 1017], [463, 1017, 1246, 1169]], [[73, 1017, 463, 1169], [463, 1169, 1246, 1322]], [[73, 1169, 463, 1322], [73, 1322, 1246, 1475], [1024, 1475, 1246, 1627]]];
-    var PLAN = [[0], [1], [0, 1], [2], [0, 1, 2]], TIMES = 3, plan = 0, play = 0, part = 0, since = 0, page = el.appendChild(document.createElement("span")), marks = AYAT.map(function (r) { return r.map(function (q) { var i = document.createElement("i"); i.style.cssText = "left:" + q[0] / 13.2 + "%;top:" + q[1] / 28.68 + "%;width:" + (q[2] - q[0]) / 13.2 + "%;height:" + (q[3] - q[1]) / 28.68 + "%"; page.append(i); return i; }); });
-    function paint() { var set = PLAN[plan], on = set[part]; marks.forEach(function (m, k) { m.forEach(function (i) { i.classList.toggle("on", k === on); }); }); }
-    paint();
-    el.addEventListener("click", function (e) { var r = page.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 1320, y = (e.clientY - r.top) / r.height * 2868; AYAT.forEach(function (a, k) { if (a.some(function (q) { return x > q[0] && x < q[2] && y > q[1] && y < q[3]; })) { PLAN = [[k]].concat(k ? [Array.from({ length: k + 1 }, function (_, j) { return j; })] : [[1], [0, 1]]); plan = play = part = 0; since = T; paint(); } }); });
-    hooks.push(function (t, y, rest) { if (rest || t - since < 1.35 || !el.offsetParent) return; since = t; if (++part >= PLAN[plan].length) { part = 0; if (++play >= TIMES) { play = 0; plan = (plan + 1) % PLAN.length; } } paint(); });
-  })();
+  // ---- everything under the first screen. It begins again when the page comes in another language ----
+  function furnish() {
+    hooks.length = 0;
 
-  // ---- one ayah at a time ----
-  (function () {
-    var el = $("#one"); if (!el) return; var ayat = all(".ayah", el), ref = $("#one-ref"), number = $("#one-number"), at = 0, back = $("#one-back"), next = $("#one-next"), more = next.textContent;
-    function digit(k) { return root.lang === "ar" ? String.fromCharCode(0x660 + k) : String(k); }
-    function go1(k) { k = clamp(k, 0, ayat.length); if (k === ayat.length) k = 0; at = k; ayat.forEach(function (a, j) { a.classList.toggle("on", j === k); a.setAttribute("aria-hidden", String(j !== k)); }); say(ref, el.dataset.ref.replace("{n}", digit(k + 1))); say(number, digit(k + 1)); back.disabled = !k; say(next.firstElementChild, k === ayat.length - 1 ? el.dataset.again : more); }
-    back.addEventListener("click", function () { go1(at - 1); }); next.addEventListener("click", function () { go1(at + 1); }); go1(0);
-  })();
+    // the mushaf's own face is large: it is fetched when words set in it come near
+    (function () {
+      var ar = all(".ar"); if (!ar.length) return;
+      function show() { ar.forEach(function (a) { a.classList.add("ready"); }); measure(); }
+      if (!window.IntersectionObserver || !document.fonts) { show(); return; }
+      var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); document.fonts.load("40px UthmanicHafs", ar[0].textContent).then(show, show); } }, { rootMargin: "1200px 0px" });
+      ar.forEach(function (a) { io.observe(a.parentNode); });
+    })();
 
-  // ---- Ramadan: the pieces of 17 days, painted one after another once the screen is there ----
-  (function () {
-    var el = $("#thirty"), DAYS = 17; if (!el) return; var bits = [], done = 0, next = 0;
-    loaded(function () { for (var k = 0; k < DAYS; k++) { var i = document.createElement("i"); i.style.backgroundPosition = (root.dir === "rtl" ? 5 - k % 6 : k % 6) * 20 + "% " + Math.floor(k / 6) * 25 + "%"; i.style.setProperty("--ox", 20 + k * 37 % 60 + "%"); i.style.setProperty("--oy", 20 + k * 53 % 60 + "%"); el.append(i); bits.push(i); } go(); });
-    hooks.push(function (t, y, rest) { if (done === DAYS || !bits.length) return; if (rest) { for (; done < DAYS; done++) bits[done].classList.add("done"); return; } var r = el.getBoundingClientRect(); if (t > next && r.top < H * .8 && r.bottom > 0) { bits[done++].classList.add("done"); next = t + .16; } });
-  })();
+    // ---- repeating, step by step on the app's own screens: an ayah is tapped, then another, 5 times is chosen, and each plays 5 times. The beads beside it count ----
+    (function () {
+      var el = $("#again"); if (!el || !window.IntersectionObserver) return;
+      // where ayat 1 to 5 of Al-Mulk stand on this screen of 1320 by 2868, and the signs that end the first two. The Urdu one is the Indopak page
+      var ur = root.lang === "ur", AYAT = ur ? [[[89, 563, 1231, 716], [1037, 716, 1231, 869]], [[89, 716, 1052, 869], [690, 869, 1231, 1022]], [[89, 869, 704, 1022], [89, 1022, 1231, 1175], [950, 1175, 1231, 1327]], [[89, 1175, 964, 1327], [769, 1327, 1231, 1480]], [[89, 1327, 773, 1480], [89, 1480, 1231, 1633]]]
+        : [[[290, 563, 1246, 716]], [[73, 563, 304, 716], [73, 716, 1246, 869]], [[73, 869, 1246, 1022], [453, 1022, 1246, 1175]], [[73, 1022, 466, 1175], [450, 1175, 1246, 1327]], [[73, 1175, 463, 1327], [73, 1327, 1246, 1480], [1010, 1480, 1246, 1633]]];
+      var ENDS = ur ? [[1078, 819], [737, 959]] : [[333, 640], [118, 794]], turned = root.dir === "rtl", NAME = { ar: "الآية", ur: "آیت", fr: "Verset", id: "Ayat", es: "Aleya" }[root.lang] || "Ayah";
+      function make(tag, cls, to) { var e = document.createElement(tag); e.className = cls; return to.appendChild(e); }
+      // the wash over a few ayat, in one piece with round corners as in the app: down its right side and up its left
+      function wash(list) {
+        var rows = []; list.forEach(function (k) { AYAT[k].forEach(function (q) { var r = rows[rows.length - 1]; if (r && r[1] === q[1]) { r[0] = Math.min(r[0], q[0]); r[2] = Math.max(r[2], q[2]); } else rows.push(q.slice()); }); });
+        var parts = [[]]; rows.forEach(function (r) { var was = parts[parts.length - 1], up = was[was.length - 1]; if (up && (r[0] >= up[2] || r[2] <= up[0])) parts.push([r]); else was.push(r); });
+        return parts.map(function (rs) {
+          var p = []; rs.forEach(function (r) { p.push([r[2], r[1]], [r[2], r[3]]); }); rs.slice().reverse().forEach(function (r) { p.push([r[0], r[3]], [r[0], r[1]]); });
+          p = p.filter(function (c, i) { var a = p[(i + p.length - 1) % p.length], b = p[(i + 1) % p.length]; return !(a[0] === c[0] && c[0] === b[0]) && !(c[0] === b[0] && c[1] === b[1]); });
+          return p.map(function (c, i) { function near(q) { var x = q[0] - c[0], y = q[1] - c[1], l = Math.hypot(x, y), m = Math.min(34, l / 2) / l; return (c[0] + x * m).toFixed() + " " + (c[1] + y * m).toFixed(); } return (i ? "L" : "M") + near(p[(i + p.length - 1) % p.length]) + "Q" + c.join(" ") + " " + near(p[(i + 1) % p.length]); }).join("") + "Z";
+        }).join("");
+      }
+      var NS = "http://www.w3.org/2000/svg", svg = el.appendChild(document.createElementNS(NS, "svg")); svg.setAttribute("viewBox", "0 0 1320 2868"); svg.setAttribute("aria-hidden", "true");
+      function shape(list, cls) { var p = svg.appendChild(document.createElementNS(NS, "path")); p.setAttribute("d", wash(list)); p.setAttribute("class", cls); return p; }
+      var one = AYAT.map(function (a, k) { return shape([k], ""); }), both = shape([0, 1], ""), played = AYAT.map(function (a, k) { return shape([k], "plays"); });
+      var glass = make("span", "glass", el), keys = [make("i", "bar", glass), make("i", "bar two", glass)], bars = [make("i", "bar name", glass), make("i", "bar name", glass)], dim = make("i", "dim", glass), sheet = make("i", "over", glass), chips = make("i", "chips", sheet), finger = make("i", "finger", glass), top = 0, z = 1;
+      var row = make("p", "count", $("#repeat .duet > div")), name = make("span", "", row), beads = [0, 1, 2, 3, 4].map(function () { return make("i", "", row); }); row.setAttribute("aria-hidden", "true"); name.textContent = NAME + " 1"; count(0, 3, 0);
+      // the picture of the bars: the whole bar with an ayah picked, the whole bar while it plays, and under them the 32 names two by two (tools/export_assets.py steps):
+      // 1 and 2 for 3 times, then each ayah for 5 times and its five plays
+      function bar(k) {
+        if (k === top) return; var b = bars[++z % 2]; top = k; keys[0].classList.toggle("on", !!k); keys[1].classList.toggle("on", k > 2 && (k - 3) % 6 > 0); if (!k) { bars.forEach(function (e) { e.classList.remove("on"); }); return; }
+        b.style.backgroundPosition = (k % 2 ? 0 : COL) + "% " + (2 + (k - 1 >> 1)) / 17 * 100 + "%"; bars[(z + 1) % 2].style.zIndex = 1; b.style.zIndex = 2; b.classList.add("on"); if (!still()) b.animate({ opacity: [0, 1] }, 400);
+      }
+      function mark(e) { one.concat(both, played).forEach(function (p) { p.classList.toggle("on", p === e); }); }
+      function count(k, of, n) { say(name, NAME + " " + (k + 1)); beads.forEach(function (b, j) { b.className = (j < of ? "is" : "") + (j < n ? " full" : ""); }); }
+      function pick(k) { mark(one[k]); bar(3 + k * 6); count(k, 5, 0); }
+      function play(k, n) { mark(played[k]); bar(3 + k * 6 + n); count(k, 5, n); }
+      function point(x, y) { finger.style.left = x * 100 + "%"; finger.style.top = y * 100 + "%"; finger.classList.add("on"); }
+      function press() { finger.animate({ scale: [1, .74, 1] }, 450); }
+      // the rings are empty for a moment when an ayah begins, then one fills for each play
+      function plays(k) { return [[function () { play(k, 1); count(k, 5, 0); }, .8]].concat([1, 2, 3, 4, 5].map(function (n) { return [function () { play(k, n); }, 2.3]; })); }
+      function open(on) { sheet.classList.toggle("on", on); dim.classList.toggle("on", on); }
+      function clear() { mark(); bar(0); open(false); chips.classList.remove("on"); finger.classList.remove("on"); count(0, 3, 0); }
+      function at(k) { return [ENDS[k][0] / 1320, ENDS[k][1] / 2868]; }
+      function side(x) { return turned ? 1 - x : x; }
+      // each step, and the seconds until the next, divided by PACE
+      function show() {
+        function tap(place, then, wait) { return [[function () { point(place[0], place[1]); }, 1.3], [function () { press(); then(); }, wait]]; }
+        return [[clear, 1.6]].concat(tap(at(0), function () { mark(one[0]); bar(1); count(0, 3, 0); }, 1.8), tap(at(1), function () { mark(both); bar(2); count(1, 3, 0); }, 2), tap([side(.21), .947], function () { open(true); finger.classList.remove("on"); }, 2.2),
+          tap([side(.427), CHIP], function () { chips.classList.add("on"); count(1, 5, 0); }, 1.8), tap([.5, .933], function () { open(false); finger.classList.remove("on"); }, .1), plays(0), plays(1), [[function () {}, 1.6]]);
+      }
+      var PACE = 1.5, CHIP = .372, COL = 100, steps = show(), i = 0, next = 0, seen = false, here = false;
+      el.addEventListener("click", function (e) {
+        var r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 1320, y = (e.clientY - r.top) / r.height * 2868; if (!here || sheet.classList.contains("on")) return;
+        AYAT.forEach(function (a, k) { if (a.some(function (q) { return x > q[0] && x < q[2] && y > q[1] && y < q[3]; })) { if (still()) { play(k, 5); return; } finger.classList.remove("on"); steps = [[function () { pick(k); }, 1.4]].concat(plays(k), [[function () {}, 1.6]]); i = 0; next = T; } });
+      });
+      // the app's bars and sheet come when the phone is near, and it starts when most of the phone is in the window
+      new IntersectionObserver(function (es, io) {
+        if (!es[es.length - 1].isIntersecting) return; io.disconnect();
+        Promise.all([["bars", keys.concat(bars)], ["sheet", [sheet, chips]]].map(function (p) { var img = new Image(); img.src = el.dataset[p[0]]; return img.decode().then(function () { p[1].forEach(function (e) { e.style.backgroundImage = "url(" + img.src + ")"; }); }); })).then(function () { here = true; next = T; go(); }, function () {});
+      }, { rootMargin: "700px" }).observe(el);
+      new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; }, { threshold: .5 }).observe(el);
+      hooks.push(function (t, y, rest) {
+        if (!here) return; if (rest) { if (!top) play(0, 5); return; } if (!seen || t < next) return;
+        if (i >= steps.length) { steps = show(); i = 0; } next = t + steps[i][1] / PACE; steps[i++][0]();
+      });
+    })();
 
-  // ---- the folding phone opens once, in 1.4 seconds, when most of it is on the screen ----
-  (function () {
-    var el = $("#fold"); if (!el) return; var img = $("img", el), at = 0, begun = false, half = ["l", "r"].map(function (s) { var d = document.createElement("div"), c = document.createElement("div"); d.className = "half " + s; c.style.backgroundImage = "url(" + img.getAttribute("src") + ")"; d.append(c); return d; });
-    var io = window.IntersectionObserver && new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { io.disconnect(); el.append(half[0], half[1]); el.classList.add("on"); } }, { rootMargin: "900px" }); if (io) io.observe(el);
-    hooks.push(function (t, y, rest, dt) { if (at === 1) return; begun = begun || rest || (function (r) { return r.top + r.height * .7 < H; })(el.getBoundingClientRect()); if (!begun) return; at = rest ? 1 : Math.min(1, at + dt / 1.4); el.style.setProperty("--fold", ((1 - at * at * (3 - 2 * at)) * 68).toFixed(2) + "deg"); });
-  })();
+    // ---- one ayah at a time ----
+    (function () {
+      var el = $("#one"); if (!el) return; var ayat = all(".ayah", el), ref = $("#one-ref"), number = $("#one-number"), at = 0, back = $("#one-back"), next = $("#one-next"), more = next.textContent;
+      function digit(k) { return root.lang === "ar" ? String.fromCharCode(0x660 + k) : String(k); }
+      function go1(k) { k = clamp(k, 0, ayat.length); if (k === ayat.length) k = 0; at = k; ayat.forEach(function (a, j) { a.classList.toggle("on", j === k); a.setAttribute("aria-hidden", String(j !== k)); }); say(ref, el.dataset.ref.replace("{n}", digit(k + 1))); say(number, digit(k + 1)); back.disabled = !k; say(next.firstElementChild, k === ayat.length - 1 ? el.dataset.again : more); }
+      back.addEventListener("click", function () { go1(at - 1); }); next.addEventListener("click", function () { go1(at + 1); }); go1(0);
+    })();
 
-  // ---- the ayah at the foot is written out once, when it is on the screen: the pen's way is in its map (tools/export_assets.py, pen_order).
-  // The picture itself is not touched. It is hidden until the last letter is there, or shown at once when anything is missing ----
-  (function () {
-    var el = $(".foot-ayah"), img = el && $("picture > img", el), SECONDS = 2, SOFT = 9; if (!el || still() || !window.IntersectionObserver) return; var c = document.createElement("canvas"), x, dots, bits, w, at = 0, ready = false, over = false;
-    el.classList.add("blank"); c.setAttribute("aria-hidden", "true");
-    function whole() { over = true; el.classList.remove("blank", "told"); c.remove(); }
-    function begin(map) {
-      var d = window.devicePixelRatio || 1, q, a, t; w = img.offsetWidth; c.width = Math.round(w * d); c.height = Math.round(img.offsetHeight * d); c.style.cssText = "left:" + img.offsetLeft + "px;top:" + img.offsetTop + "px;width:" + w + "px;height:" + img.offsetHeight + "px";
-      x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(map, 0, 0, c.width, c.height); t = x.getImageData(0, 0, c.width, c.height).data; x.clearRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); bits = x.getImageData(0, 0, c.width, c.height); a = bits.data; x.clearRect(0, 0, c.width, c.height);
-      dots = []; for (q = 3; q < a.length; q += 4) if (a[q]) { dots.push(q, a[q], t[q - 1]); a[q] = 0; } img.after(c); ready = true;
-    }
-    var io = new IntersectionObserver(function (es) {
-      if (!es[es.length - 1].isIntersecting) return; io.disconnect(); img.loading = "eager"; var map = new Image();
-      img.decode().then(function () { map.src = img.currentSrc.replace(".svg", "-time.webp"); return map.decode(); }).then(function () { if (!over) begin(map); }).catch(whole);
-    }, { rootMargin: "900px" }); io.observe(el);
-    hooks.push(function (t, y, rest, dt) {
-      if (over) return; if (rest) { whole(); return; } if (!ready) return; if (img.offsetWidth !== w) { whole(); return; }
-      if (!at) { var r = img.getBoundingClientRect(); if (r.bottom > H * .96 || r.bottom < 0) return; }
-      at += dt; var pen = at / SECONDS * (255 + SOFT), a = bits.data, k, on; for (k = 0; k < dots.length; k += 3) { on = (pen - dots[k + 2]) / SOFT; a[dots[k]] = on <= 0 ? 0 : on >= 1 ? dots[k + 1] : dots[k + 1] * on; } x.putImageData(bits, 0, 0);
-      if (at > SECONDS / 3) el.classList.add("told"); if (at >= SECONDS) whole();
+    // ---- Ramadan: the pieces of 17 days, painted one after another once the screen is there ----
+    (function () {
+      var el = $("#thirty"), DAYS = 17; if (!el) return; var bits = [], done = 0, next = 0;
+      loaded(function () { for (var k = 0; k < DAYS; k++) { var i = document.createElement("i"); i.style.backgroundPosition = (root.dir === "rtl" ? 5 - k % 6 : k % 6) * 20 + "% " + Math.floor(k / 6) * 25 + "%"; i.style.setProperty("--ox", 20 + k * 37 % 60 + "%"); i.style.setProperty("--oy", 20 + k * 53 % 60 + "%"); el.append(i); bits.push(i); } go(); });
+      hooks.push(function (t, y, rest) { if (done === DAYS || !bits.length) return; if (rest) { for (; done < DAYS; done++) bits[done].classList.add("done"); return; } var r = el.getBoundingClientRect(); if (t > next && r.top < H * .8 && r.bottom > 0) { bits[done++].classList.add("done"); next = t + .16; } });
+    })();
+
+    // ---- the folding phone opens once, in 1.4 seconds, when most of it is on the screen ----
+    (function () {
+      var el = $("#fold"); if (!el) return; var img = $("img", el), at = 0, begun = false, half = ["l", "r"].map(function (s) { var d = document.createElement("div"), c = document.createElement("div"); d.className = "half " + s; c.style.backgroundImage = "url(" + img.getAttribute("src") + ")"; d.append(c); return d; });
+      var io = window.IntersectionObserver && new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { io.disconnect(); el.append(half[0], half[1]); el.classList.add("on"); } }, { rootMargin: "900px" }); if (io) io.observe(el);
+      hooks.push(function (t, y, rest, dt) { if (at === 1) return; begun = begun || rest || (function (r) { return r.top + r.height * .7 < H; })(el.getBoundingClientRect()); if (!begun) return; at = rest ? 1 : Math.min(1, at + dt / 1.4); el.style.setProperty("--fold", ((1 - at * at * (3 - 2 * at)) * 68).toFixed(2) + "deg"); });
+    })();
+
+    // ---- the ayah at the foot is written out once, when it is on the screen: the pen's way is in its map (tools/export_assets.py, pen_order).
+    // The picture itself is not touched. It is hidden until the last letter is there, or shown at once when anything is missing ----
+    (function () {
+      var el = $(".foot-ayah"), img = el && $("picture > img", el), SECONDS = 2, SOFT = 9; if (!el || still() || !window.IntersectionObserver) return; var c = document.createElement("canvas"), x, dots, bits, w, at = 0, ready = false, over = false;
+      el.classList.add("blank"); c.setAttribute("aria-hidden", "true");
+      function whole() { over = true; el.classList.remove("blank", "told"); c.remove(); }
+      function begin(map) {
+        var d = window.devicePixelRatio || 1, q, a, t; w = img.offsetWidth; c.width = Math.round(w * d); c.height = Math.round(img.offsetHeight * d); c.style.cssText = "left:" + img.offsetLeft + "px;top:" + img.offsetTop + "px;width:" + w + "px;height:" + img.offsetHeight + "px";
+        x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(map, 0, 0, c.width, c.height); t = x.getImageData(0, 0, c.width, c.height).data; x.clearRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); bits = x.getImageData(0, 0, c.width, c.height); a = bits.data; x.clearRect(0, 0, c.width, c.height);
+        dots = []; for (q = 3; q < a.length; q += 4) if (a[q]) { dots.push(q, a[q], t[q - 1]); a[q] = 0; } img.after(c); ready = true;
+      }
+      var io = new IntersectionObserver(function (es) {
+        if (!es[es.length - 1].isIntersecting) return; io.disconnect(); img.loading = "eager"; var map = new Image();
+        img.decode().then(function () { map.src = img.currentSrc.replace(".svg", "-time.webp"); return map.decode(); }).then(function () { if (!over) begin(map); }).catch(whole);
+      }, { rootMargin: "900px" }); io.observe(el);
+      hooks.push(function (t, y, rest, dt) {
+        if (over) return; if (rest) { whole(); return; } if (!ready) return; if (img.offsetWidth !== w) { whole(); return; }
+        if (!at) { var r = img.getBoundingClientRect(); if (r.bottom > H * .96 || r.bottom < 0) return; }
+        at += dt; var pen = at / SECONDS * (255 + SOFT), a = bits.data, k, on; for (k = 0; k < dots.length; k += 3) { on = (pen - dots[k + 2]) / SOFT; a[dots[k]] = on <= 0 ? 0 : on >= 1 ? dots[k + 1] : dots[k + 1] * on; } x.putImageData(bits, 0, 0);
+        if (at > SECONDS / 3) el.classList.add("told"); if (at >= SECONDS) whole();
+      });
+    })();
+
+    // ---- the film plays without sound while it is on the screen; its own buttons stop it ----
+    all("video[controls]").forEach(function (v) {
+      var own = false, still0 = function () { v.poster = onPhone() && v.dataset.posterS || v.dataset.poster; }; if (!window.IntersectionObserver) { still0(); return; }
+      var near = new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) { near.disconnect(); still0(); } }, { rootMargin: "500px" }); loaded(function () { near.observe(v); });
+      new IntersectionObserver(function (e) { var on = e[e.length - 1].isIntersecting; if (on && !still() && !own && !saving) { var q = v.play(); if (q) q.catch(function () {}); } else if (!on) { v.pause(); } }, { threshold: .5 }).observe(v);
+      v.addEventListener("pause", function () { var r = v.getBoundingClientRect(); if (r.top > -r.height / 2 && r.bottom < H + r.height / 2 && !v.ended) own = true; }); v.loop = true;
     });
-  })();
 
-  // ---- the film plays without sound while it is on the screen; its own buttons stop it ----
-  all("video[controls]").forEach(function (v) {
-    var own = false, still0 = function () { v.poster = onPhone() && v.dataset.posterS || v.dataset.poster; }; if (!window.IntersectionObserver) { still0(); return; }
-    var near = new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) { near.disconnect(); still0(); } }, { rootMargin: "500px" }); loaded(function () { near.observe(v); });
-    new IntersectionObserver(function (e) { var on = e[e.length - 1].isIntersecting; if (on && !still() && !own && !saving) { var q = v.play(); if (q) q.catch(function () {}); } else if (!on) { v.pause(); } }, { threshold: .5 }).observe(v);
-    v.addEventListener("pause", function () { var r = v.getBoundingClientRect(); if (r.top > -r.height / 2 && r.bottom < H + r.height / 2 && !v.ended) own = true; }); v.loop = true;
-  });
+    // ---- a question: the space opens and the words come into it. Closing, the words go first ----
+    all("details:not(.lang)").forEach(function (d) {
+      var top = $("summary", d), open = d.open; d.classList.toggle("shut", !open);
+      top.addEventListener("click", function (e) {
+        e.preventDefault(); open = !open;
+        if (still()) { d.open = open; d.classList.toggle("shut", !open); d.style.height = ""; return; }
+        var from = d.getBoundingClientRect().height, to; d.open = true; d.style.height = "auto"; to = open ? d.getBoundingClientRect().height : top.offsetHeight + d.offsetHeight - d.clientHeight;
+        d.style.height = from + "px"; d.offsetHeight; d.classList.toggle("shut", !open); d.style.height = to + "px"; until = performance.now() + 900; go();
+      });
+      d.addEventListener("transitionend", function (e) { if (e.target === d && e.propertyName === "height") { d.style.height = ""; d.open = open; } });
+    });
+  }
 
   // ---- the menu: another place on the page comes like another page, or ten screens would fly past ----
   // The words that go have names of their own (styles.css), so that they are gone before the new ones are there.
@@ -251,36 +319,84 @@
     e.preventDefault(); going(true); document.startViewTransition(function () { going(false); location.hash = a.hash; to.scrollIntoView(); });
   });
 
-  // ---- the languages: the choice is kept for the next visit, and the other page opens at the same place ----
+  // ---- the languages. The menu is a paper that unrolls under the globe, and its names come one after another. A new language changes the words
+  // and nothing else: the old ones go, the new ones come, and the book, the vine and the flowers stay where they are ----
   (function () {
-    var d = $(".lang"), top = d && $("summary", d); if (!d) return;
-    function shut() { if (!d.open || d.classList.contains("shut")) return; d.classList.add("shut"); d.later = setTimeout(function () { d.open = false; }, still() ? 0 : 160); }
-    top.addEventListener("click", function (e) { e.preventDefault(); if (d.open && !d.classList.contains("shut")) { shut(); return; } clearTimeout(d.later); d.classList.add("shut"); d.open = true; d.offsetHeight; d.classList.remove("shut"); });
-    document.addEventListener("pointerdown", function (e) { if (!d.contains(e.target)) shut(); }); d.addEventListener("focusout", function (e) { if (e.relatedTarget && !d.contains(e.relatedTarget)) shut(); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && d.open) { shut(); top.focus(); } });
+    var d = $(".lang"), top = d && $("summary", d), menu = d && $(".menu", d), moves = [], pages = {}, asked = 0, at = location.pathname; if (!d) return;
+    function play(el, frames, o) { var a = el.animate(frames, Object.assign({ fill: "both", easing: "ease-in-out" }, o)); moves.push(a); return a; }
+    function open(on) {
+      if (on === (d.open && !d.classList.contains("shut"))) return Promise.resolve();
+      var low = 80, tall = d.open ? menu.offsetHeight : low, seen = d.open ? +getComputedStyle(menu).opacity : 0, rows = all("li", menu), calmly = still(); d.open = true; d.classList.toggle("shut", !on);
+      moves.forEach(function (a) { a.cancel(); }); moves = []; var full = menu.offsetHeight; if (calmly) low = tall = full;
+      if (!calmly) rows.forEach(function (r, k) { if (on) play(r, { opacity: [seen, 1] }, { duration: 250, delay: 70 + k * 40 }); else play(r, { opacity: [1, 0] }, { duration: 80, delay: (rows.length - 1 - k) * 20 }); });
+      play(menu, { opacity: [seen, on ? 1 : 0] }, on ? { duration: 120 } : { duration: 110, delay: calmly ? 0 : 150 });
+      return play(menu, { height: [tall + "px", (on ? full : low) + "px"] }, on ? { duration: 400, easing: "cubic-bezier(.3, 0, .1, 1)" } : { duration: 260 }).finished.then(function () { if (!on) d.open = false; moves.forEach(function (a) { a.cancel(); }); moves = []; }, function () {});
+    }
+    top.addEventListener("click", function (e) { e.preventDefault(); open(!d.open || d.classList.contains("shut")); all("a", d).forEach(function (a) { if (!saving) page(a.href); }); });
+    document.addEventListener("pointerdown", function (e) { if (d.open && !d.contains(e.target)) open(false); }); d.addEventListener("focusout", function (e) { if (e.relatedTarget && !d.contains(e.relatedTarget)) open(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && d.open) { open(false); top.focus(); } });
     loaded(function () { if (document.fonts) { document.fonts.load("1em AmiriName", "ع"); document.fonts.load("1em NastaliqName", "و"); } });      // or the names change their letters as the menu opens
-    all("a", d).forEach(function (a) { a.addEventListener("click", function () {
-      try { localStorage.setItem("lang", a.lang); } catch (x) {}
-      var at = all("main section[id], footer[id]").filter(function (s) { return s.getBoundingClientRect().top < H * .5; }).pop(); a.hash = at && at.id !== "top" ? at.id : "";
-    }); });
+
+    // the same page in another language, with its letters and its store buttons
+    function page(url) { return pages[url] = pages[url] || fetch(url).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { return new DOMParser().parseFromString(t, "text/html"); }).catch(function (e) { delete pages[url]; throw e; }); }
+    function ready(doc, url) {
+      var face = { ar: "Amiri", ur: "Nastaliq" }[doc.documentElement.lang], wants = all(".stores img", doc).map(function (i) { var n = new Image(); n.src = new URL(i.getAttribute("src"), url).href; return n.decode().catch(function () {}); });
+      if (face && document.fonts) wants.push(document.fonts.load("1em " + face, "ع")); return Promise.race([Promise.all(wants), wait(2500)]);
+    }
+    // the words that are seen: all of them but the name of the site and the globe, which only move when the page is read from the other side
+    function words(turned) { return all((turned ? ".wordmark, .lang, " : "") + "header nav > a, .words > *, .prints, footer > .wrap, " + ($(".hero") ? "main > .leaf:not(.hero)" : "main > *")); }
+    function fade(els, on, late) { return Promise.all(els.map(function (e) { var o = getComputedStyle(e).opacity; return e.animate({ opacity: on ? [0, o] : [o, 0] }, { duration: on ? 300 : 200, delay: late || 0, easing: on ? "ease-out" : "ease-in", fill: "both" }).finished; })); }
+    function free(a) { a.cancel(); }
+    function whole(el, name, url) { return new URL(el.getAttribute(name), url).href; }
+    // one part of the page takes the words of another that is built the same way
+    function take(old, now, url) {
+      if (old.nodeType === 3) { if (old.data !== now.data) old.data = now.data; return; } if (old.nodeType !== 1) return;
+      [].slice.call(old.attributes).concat([].slice.call(now.attributes)).forEach(function (q) {
+        var n = q.name, v = now.getAttribute(n); if (/^(class|style|open|aria-pressed)$/.test(n)) return; if (v === null) { old.removeAttribute(n); return; }
+        if (n === "src" || n === "href" && v[0] !== "#") v = whole(now, n, url); if (old.getAttribute(n) !== v) old.setAttribute(n, v);
+      });
+      if (old.childNodes.length !== now.childNodes.length) throw new Error("built another way"); [].slice.call(old.childNodes).forEach(function (c, k) { take(c, now.childNodes[k], url); });
+    }
+    function change(doc, url, push) {
+      var hero = $(".hero"), book = $("#book"), was = book && box(book), main = $("main"), next = $("main", doc), foot = $("footer"), other = $("footer", doc), gardens = all(".garden", other);
+      // what stays has its addresses from the root, because the folder of the page changes
+      all(".garden [srcset], .garden [src], .garden [data-grow], .wordmark img, #book > img").forEach(function (e) { ["srcset", "src", "data-grow"].forEach(function (n) { if (e.hasAttribute(n)) e.setAttribute(n, whole(e, n, document.baseURI)); }); });
+      all("head > link[rel*=icon]").forEach(function (e) { e.href = whole(e, "href", document.baseURI); });
+      if (push) history.pushState(null, "", url); at = location.pathname;
+      [".skip", ".top, .slim", ".words", ".prints"].forEach(function (q) { var e = $(q), n = $(q, doc); if (e && n) take(e, n, url); }); if (book) all("#book > img", doc).forEach(function (n) { $("#book > img." + n.className).alt = n.alt; });
+      all("head > meta[name], head > meta[property], head > link[rel=canonical]", doc).forEach(function (n) { var k = n.name ? "name" : n.getAttribute("property") ? "property" : "rel", e = $("head > [" + k + "='" + n.getAttribute(k) + "']"); if (e) take(e, n, url); });
+      document.title = doc.title; root.lang = doc.documentElement.lang; root.dir = doc.documentElement.dir;
+      while (hero ? hero.nextSibling : main.firstChild) (hero ? hero.nextSibling : main.firstChild).remove();
+      if (hero) while ($(".hero", next)) next.firstChild.remove(); main.append.apply(main, [].slice.call(next.childNodes));
+      all(".garden", foot).forEach(function (g, k) { gardens[k].replaceWith(g); }); foot.replaceWith(other);
+      if (painted) Garden.same(); furnish(); lit(); measure();
+      if (!book || still()) return 0;
+      // the book goes to its new place. When it stands on the other side now, the words wait until it has passed them
+      var is = box(book), x = was.x + was.w / 2 - is.x - is.w / 2, far = Math.abs(x) > is.w * .2; book.animate({ transform: ["translate(" + x + "px," + (was.y + was.h / 2 - is.y - is.h / 2) + "px) scale(" + was.w / is.w + ")", "none"] }, { duration: far ? 600 : 400, easing: far ? "cubic-bezier(.4, 0, .2, 1)" : "cubic-bezier(.3, 0, .1, 1)" }); return far ? 300 : 0;
+    }
+    function star(lang) { all("a", d).forEach(function (a) { if (a.lang === lang) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); }
+    function tell(url, push) {
+      var mine = ++asked; return page(url).then(function (doc) { return Promise.all([doc, ready(doc, url), wait(push ? 250 : 0)]); }).then(function (got) {
+        if (mine !== asked) return; var doc = got[0], turned = doc.documentElement.dir !== root.dir;
+        return uncover().then(function quiet() { return $(".turning") && wait(60).then(quiet); }).then(function () { return Promise.all([fade(words(turned), false), open(false)]); }).then(function (both) {
+          var gone = both[0];
+          delete pages[url]; var late = change(doc, url, push); gone.forEach(free); return fade(words(turned), true, late);
+        }).then(function (come) { come.forEach(free); });
+      }).catch(function () { if (navigator.onLine) location.href = url; else { star(root.lang); open(false); } });      // no internet: the language stays
+    }
+    d.addEventListener("click", function (e) {
+      var a = e.target.closest("a"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; try { localStorage.setItem("lang", a.lang); } catch (x) {}
+      if (!a.animate || !window.fetch) return; e.preventDefault(); if (a.hasAttribute("aria-current")) { open(false); return; }
+      star(a.lang); top.focus({ preventScroll: true }); tell(a.href, true);
+    });
+    window.addEventListener("popstate", function () { if (location.pathname !== at) tell(location.href.replace(/#.*/, ""), false); });
   })();
 
-  // ---- a question: the space opens and the words come into it. Closing, the words go first ----
-  all("details:not(.lang)").forEach(function (d) {
-    var top = $("summary", d), open = d.open; d.classList.toggle("shut", !open);
-    top.addEventListener("click", function (e) {
-      e.preventDefault(); open = !open;
-      if (still()) { d.open = open; d.classList.toggle("shut", !open); d.style.height = ""; return; }
-      var from = d.getBoundingClientRect().height, to; d.open = true; d.style.height = "auto"; to = open ? d.getBoundingClientRect().height : top.offsetHeight + d.offsetHeight - d.clientHeight;
-      d.style.height = from + "px"; d.offsetHeight; d.classList.toggle("shut", !open); d.style.height = to + "px"; until = performance.now() + 900; go();
-    });
-    d.addEventListener("transitionend", function (e) { if (e.target === d && e.propertyName === "height") { d.style.height = ""; d.open = open; } });
-  });
-
   // ---- begin ----
-  measure(); light = [W * .7, H * .35]; state.light = light; if (window.ResizeObserver) new ResizeObserver(later).observe(document.body);
+  furnish(); measure(); light = [W * .7, H * .35]; state.light = light; if (window.ResizeObserver) new ResizeObserver(later).observe(document.body);
   // the garden comes when the words and the first picture are there
-  function plant() { Garden.start(function (ok) { painted = ok; if (!ok) { root.classList.remove("gl"); return; } Garden.wake = go; all("img[data-mat]").forEach(function (i) { var m = i.dataset.matS != null && onPhone() ? i.dataset.matS : i.dataset.mat; if (m) Garden.light(i, HERE + "mat/" + m + ".webp"); }); measure(); first(); }); }
+  function lit() { if (painted) all("img[data-mat]").forEach(function (i) { var m = i.dataset.matS != null && onPhone() ? i.dataset.matS : i.dataset.mat; if (m) Garden.light(i, HERE + "mat/" + m + ".webp"); }); }
+  function plant() { Garden.start(function (ok) { painted = ok; if (!ok) { root.classList.remove("gl"); return; } Garden.wake = go; lit(); measure(); first(); }); }
   function soon() { (window.requestIdleCallback || setTimeout)(plant, { timeout: 1200 }); }
   loaded(soon);
 })();
