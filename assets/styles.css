@@ -96,13 +96,13 @@ html { -webkit-tap-highlight-color: transparent; } a, summary { transition: opac
 /* ---- round corners: Apple's continuous curve, never a quarter of a circle. --r and --v are the radius across and down.
    Where the browser has corner-shape it is a superellipse of 2.6 at 1.24 times the radius, which lies on Apple's curve
    to within 0.2% of the radius; Safari gets the curve itself as a path. ---- */
-.page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div, .review, .menu { border-radius: var(--r) / var(--v); }
+.page, .phone, .phone > img, .glass, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div, .review, .menu { border-radius: var(--r) / var(--v); }
 @supports (corner-shape: superellipse(1.38)) {
-  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div, .review, .menu { corner-shape: superellipse(1.38); }
-  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div, .review, .menu { border-radius: calc(var(--l, var(--r)) * 1.24) calc(var(--q, var(--r)) * 1.24) calc(var(--q, var(--r)) * 1.24) calc(var(--l, var(--r)) * 1.24) / calc(var(--v) * 1.24); }
+  .page, .phone, .phone > img, .glass, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div, .review, .menu { corner-shape: superellipse(1.38); }
+  .page, .phone, .phone > img, .glass, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div, .review, .menu { border-radius: calc(var(--l, var(--r)) * 1.24) calc(var(--q, var(--r)) * 1.24) calc(var(--q, var(--r)) * 1.24) calc(var(--l, var(--r)) * 1.24) / calc(var(--v) * 1.24); }
 }
 @supports (not (corner-shape: superellipse(1.38))) and (clip-path: shape(from 0 0, line to 1px 1px)) {
-  .page, .phone, .phone > img, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div, .review, .menu { border-radius: 0; clip-path: shape(from calc(100% - var(--q, var(--r)) * 1.52866) 0,
+  .page, .phone, .phone > img, .glass, .screen, .screen img, .duo, .duo > img, .film, .sheet, .sheet img, .sheets > img, .pair, .book img, .bare, .half, .half div, .review, .menu { border-radius: 0; clip-path: shape(from calc(100% - var(--q, var(--r)) * 1.52866) 0,
     curve to calc(100% - var(--q, var(--r)) * 0.63149) calc(var(--v) * 0.07491) with calc(100% - var(--q, var(--r)) * 1.08849) 0 / calc(100% - var(--q, var(--r)) * 0.86841) 0,
     curve to calc(100% - var(--q, var(--r)) * 0.07491) calc(var(--v) * 0.63149) with calc(100% - var(--q, var(--r)) * 0.37282) calc(var(--v) * 0.16906) / calc(100% - var(--q, var(--r)) * 0.16906) calc(var(--v) * 0.37282),
     curve to 100% calc(var(--v) * 1.52866) with 100% calc(var(--v) * 0.86841) / 100% calc(var(--v) * 1.08849),
@@ -125,7 +125,7 @@ html { -webkit-tap-highlight-color: transparent; } a, summary { transition: opac
 .glint { position: absolute; pointer-events: none; }
 /* no picture is taller than the window: --see is what is left of it under a heading */
 :root { --see: max(340px, 100svh - var(--bar, 0px) - 150px); --phone: calc((var(--see) + 78px) * .46); }
-.phone { width: min(300px, 78vw, var(--phone)); padding: 7px; background: #17181C; --r: 15.2%; --v: 7.2%; }
+.phone { width: min(300px, 78vw, var(--phone)); --rim: 7px; padding: var(--rim); background: #17181C; --r: 15.2%; --v: 7.2%; }
 .phone > img { width: 100%; background: #F7F0DF; --r: 13.6%; --v: 6.3%; }
 .screen { border: 9px solid #17181C; background: #17181C; --r: 24px; --v: 24px; }
 .screen img { width: 100%; --r: 14px; --v: 14px; }
@@ -223,10 +223,32 @@ html:not(.js) .prints, html:not(.js) .turner .cartouche { display: none; }
 
 /* ---- the ayah that repeats ---- */
 #again { cursor: pointer; }
-#again > span { position: absolute; inset: 7px; }
-/* the app's wash over the ayah that plays: it darkens the paper, and the ink stays as it is */
-#again i { position: absolute; background: #EBDAB0; mix-blend-mode: multiply; border-radius: 6px; opacity: 0; transition: opacity .4s; }
-#again i.on { opacity: 1; }
+#again > :is(svg, .glass) { position: absolute; inset: var(--rim); width: auto; height: calc(100% - 2 * var(--rim)); width: calc(100% - 2 * var(--rim)); }
+/* the app's wash over the ayat picked, and the deeper one over the ayah that plays: it darkens the paper, and the ink stays as it is */
+#again path { fill: #F4EEE2; mix-blend-mode: multiply; opacity: 0; transition: opacity .4s; }
+#again .plays { fill: #E8DEC6; }
+/* over the page: the app's own bar as it is at each step, and its Repeat sheet, which comes up from below */
+.glass { overflow: hidden; --r: 13.6%; --v: 6.3%; }
+.glass > i { position: absolute; }
+.bar { inset: 92.05% 0 2.37%; background-size: 100% auto; opacity: 0; transition: opacity .25s; }
+.bar.two { background-position-y: 5.882%; } .bar.name { width: 46%; inset-inline: 0 auto; background-size: 217.391% auto; }
+.dim { z-index: 3; inset: 0; background: #0B143C; opacity: 0; transition: opacity .4s; }
+.over { z-index: 4; inset: 6.49% 0 0; background-size: 100% auto; background-repeat: no-repeat; border-radius: 9% 9% 0 0 / 4.5% 4.5% 0 0; overflow: hidden; transform: translateY(101%); transition: transform .4s cubic-bezier(.4, 0, 1, 1); }
+.over.on { transform: none; transition-timing-function: cubic-bezier(0, 0, .2, 1); }
+.chips { position: absolute; inset: 29.53% 0 63.76%; background-size: 100% auto; background-position: 0 100%; opacity: 0; transition: opacity .25s; }
+#again .on { opacity: 1; } #again .dim.on { opacity: .3; }
+/* where the finger is: a ring, so that no word is hidden under it */
+.finger { width: 6.6%; aspect-ratio: 1; margin: -3.3% 0 0 -3.3%; left: 60%; top: 60%; border-radius: 50%; border: 1.5px solid #1F3479; background: rgba(31, 52, 121, .12); box-shadow: 0 0 0 1px #FFFAEE; opacity: 0; transition: left .6s cubic-bezier(.4, 0, .2, 1), top .6s cubic-bezier(.4, 0, .2, 1), opacity .25s; z-index: 5; }
+/* one gold bead for each time: its ring is there from the start, and the gold fills it when the ayah has played */
+.count { display: flex; align-items: center; justify-content: center; min-height: 28px; margin-top: var(--s2); color: var(--goldtext); font-size: clamp(1.125rem, 1.5vw, 1.3125rem); line-height: calc(1.4 * var(--tall)); }
+.count span { transition: opacity .28s; margin-inline-end: 14px; white-space: nowrap; } .count span.gone { opacity: 0; transition-duration: .16s; }
+.count i { position: relative; width: 0; height: 18px; opacity: 0; transition: width .4s, margin .4s, opacity .4s; }
+.count .is { width: 18px; margin-inline-end: 9px; opacity: 1; }
+.count i::before, .count i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; }
+.count i::before { border: 1.5px solid #C9A75A; }
+.count i::after { background: url("art/leaf.webp") 0 0 / 90px; transform: scale(0); transition: transform .4s cubic-bezier(.3, 0, .1, 1); }
+.count .full::after { transform: none; }
+.count i:nth-of-type(2)::after { background-position: -31px -12px; } .count i:nth-of-type(3)::after { background-position: -58px -44px; } .count i:nth-of-type(4)::after { background-position: -14px -67px; } .count i:nth-of-type(5)::after { background-position: -70px -25px; }
 
 /* ---- one ayah: the app's card. Its painted border is cut out of the real screen (tools/export_assets.py card): a corner of 219 pixels,
    then four flowers that repeat ---- */
@@ -369,10 +391,10 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
 }
 @media (min-width: 561px) {
   .duet { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(32px, 7vw, 104px); max-width: calc(920px + 2 * var(--side)); text-align: start; }
-  .duet h2 { font-size: clamp(1.75rem, 4.5vw, 3.75rem); } .duet .phone { width: min(clamp(220px, 35vw, 330px), var(--phone)); } .turned { grid-template-columns: auto minmax(0, 1fr); }
+  .duet h2 { font-size: clamp(1.75rem, 4.5vw, 3.75rem); } .duet .phone { width: min(clamp(220px, 35vw, 330px), var(--phone)); } .turned { grid-template-columns: auto minmax(0, 1fr); } .duet #again { width: min(clamp(220px, 40vw, 360px), var(--phone)); } .count { justify-content: start; }
 }
 @media (min-width: 561px) and (max-width: 799px) {
-  .duet { gap: 32px; } .duet .phone { width: min(clamp(200px, 35vw, 330px), var(--phone)); }
+  .duet { gap: 32px; } .duet .phone { width: min(clamp(200px, 35vw, 330px), var(--phone)); } .duet #again { width: min(40vw, var(--phone)); }
   #salah > .duet > :first-child { grid-column: 1 / -1; text-align: center; } #salah .phone { width: min(clamp(180px, 31vw, 260px), var(--phone)); }
 }
 @media (max-width: 720px) { .turner { flex-wrap: wrap; justify-content: center; } .turner .ref { order: -1; width: 100%; } .turner .cartouche { flex: 1; min-width: 0; max-width: 132px; } }
@@ -389,7 +411,7 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
   .pair .fresh { background: none; } .fresh canvas { width: 100%; } .fresh .recto { left: 0; } .turning:not(.back) .recto + .glint { transition: none; }
   .film.wide { width: min(100%, 300px, var(--phone)); aspect-ratio: 720 / 1560; }
   .screen { border-width: 6px; --r: 18px; --v: 18px; } .screen img { --r: 12px; --v: 12px; }
-  .phone { padding: 5px; } #again > span { inset: 5px; }
+  .phone { --rim: 5px; }
   .one { border-width: 15px; border-image-width: 60px; padding: 26px 8px 8px; } .ayah .en { padding: 0 10px; } .rosette { top: -7.5px; width: 42px; height: 42px; margin: -21px; font-size: 1.0625rem; }
   .thirty { left: calc(5px + (100% - 10px) * .10455); top: calc(5px + (100% - 10px) * var(--at, .47280)); width: calc((100% - 10px) * .79091); height: calc((100% - 10px) * .30335); }
   .turned > .phone { order: 0; }

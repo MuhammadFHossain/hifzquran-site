@@ -146,6 +146,7 @@ if {k: here.get(k) for k in app} != app:       # the site may have Spanish befor
 
 for name in ("styles.css", "site.js", "garden.js"):
     code = open(f"{SITE}/assets/{name}", encoding="utf-8").read()
+    code = re.sub(r"(?m)^\.over \{.*$", "", code)      # the app's own sheet, which opens after a tap on the picture of the phone, never on scroll
     for word in ("scroll-behavior", "animation-timeline", "@starting-style", "translateY", "reveal", "fadeIn", "slideIn"):
         if word in code:
             fail(f"{name}: {word}, something that enters on scroll")

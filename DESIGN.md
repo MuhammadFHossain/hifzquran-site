@@ -117,8 +117,9 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
    way is made from the letters themselves (`pen_order`), the finished ayah is the picture and not the drawing, and it is written once.
 3. **Nothing is tied to the scroll** except a picture that moves by at most 20 pixels
    more or less than the page. A thing that changes as you scroll is hard to look at.
-4. **One movement for a section at most**, and it shows what the app does: the chosen print is painted; the ayah that plays is
-   marked; the pieces of the Ramadan picture are painted one after another; the folding phone opens, once, in its own time. Day and night stand still,
+4. **One movement for a section at most**, and it shows what the app does: the chosen print is painted; two ayat are
+   repeated, step by step, on the app's own screens (a tap, another tap, 5 times is chosen, each ayah plays 5 times), and a gold bead beside
+   the phone fills for each time; the pieces of the Ramadan picture are painted one after another; the folding phone opens, once, in its own time. Day and night stand still,
    side by side.
 5. **Hover** does one small thing. A picture leans by about one degree, a button or badge gets a little lighter, a link gets
    its line. Nothing grows, lifts, glows or opens.

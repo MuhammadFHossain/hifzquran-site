@@ -3,7 +3,7 @@
    The flowers sway. A picture moves a few pixels with the scroll, and leans a little under
    the mouse. The gold in it shines a little nearer the mouse, or with the tilt of a phone.
    Then a few parts have one movement that shows what the app does: the opening pages are
-   painted, the ayah that plays is marked, the pieces of the Ramadan picture are painted, the
+   painted, an ayah is repeated step by step, the pieces of the Ramadan picture are painted, the
    folding phone opens, and the ayah at the foot is written out. Words never move, and nothing else enters on scroll. Whatever a click changes takes
    0.25, 0.4 or 0.6 seconds, and the old goes before the new comes.
 
@@ -180,17 +180,67 @@
       ar.forEach(function (a) { io.observe(a.parentNode); });
     })();
 
-    // ---- the ayah that repeats: each three times, then together, as the app plays them ----
+    // ---- repeating, step by step on the app's own screens: an ayah is tapped, then another, 5 times is chosen, and each plays 5 times. The beads beside it count ----
     (function () {
-      var el = $("#again"); if (!el) return;
-      // where ayat 1 to 5 of Al-Mulk stand on this screen of 1320 by 2868. The Urdu one is the Indopak page
-      var AYAT = root.lang === "ur" ? [[[60, 565, 1262, 720], [1050, 720, 1262, 871]], [[60, 720, 1050, 871], [706, 871, 1262, 1027]], [[60, 871, 706, 1027], [60, 1027, 1262, 1182], [963, 1182, 1262, 1337]], [[60, 1182, 963, 1337], [780, 1337, 1262, 1492]], [[60, 1337, 780, 1492], [60, 1492, 1262, 1647]]]
-        : [[[301, 559, 1246, 711]], [[73, 559, 301, 711], [73, 711, 1246, 864]], [[73, 864, 1246, 1017], [463, 1017, 1246, 1169]], [[73, 1017, 463, 1169], [463, 1169, 1246, 1322]], [[73, 1169, 463, 1322], [73, 1322, 1246, 1475], [1024, 1475, 1246, 1627]]];
-      var PLAN = [[0], [1], [0, 1], [2], [0, 1, 2]], TIMES = 3, plan = 0, play = 0, part = 0, since = 0, page = el.appendChild(document.createElement("span")), marks = AYAT.map(function (r) { return r.map(function (q) { var i = document.createElement("i"); i.style.cssText = "left:" + q[0] / 13.2 + "%;top:" + q[1] / 28.68 + "%;width:" + (q[2] - q[0]) / 13.2 + "%;height:" + (q[3] - q[1]) / 28.68 + "%"; page.append(i); return i; }); });
-      function paint() { var set = PLAN[plan], on = set[part]; marks.forEach(function (m, k) { m.forEach(function (i) { i.classList.toggle("on", k === on); }); }); }
-      paint();
-      el.addEventListener("click", function (e) { var r = page.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 1320, y = (e.clientY - r.top) / r.height * 2868; AYAT.forEach(function (a, k) { if (a.some(function (q) { return x > q[0] && x < q[2] && y > q[1] && y < q[3]; })) { PLAN = [[k]].concat(k ? [Array.from({ length: k + 1 }, function (_, j) { return j; })] : [[1], [0, 1]]); plan = play = part = 0; since = T; paint(); } }); });
-      hooks.push(function (t, y, rest) { if (rest || t - since < 1.35 || !el.offsetParent) return; since = t; if (++part >= PLAN[plan].length) { part = 0; if (++play >= TIMES) { play = 0; plan = (plan + 1) % PLAN.length; } } paint(); });
+      var el = $("#again"); if (!el || !window.IntersectionObserver) return;
+      // where ayat 1 to 5 of Al-Mulk stand on this screen of 1320 by 2868, and the signs that end the first two. The Urdu one is the Indopak page
+      var ur = root.lang === "ur", AYAT = ur ? [[[89, 563, 1231, 716], [1037, 716, 1231, 869]], [[89, 716, 1052, 869], [690, 869, 1231, 1022]], [[89, 869, 704, 1022], [89, 1022, 1231, 1175], [950, 1175, 1231, 1327]], [[89, 1175, 964, 1327], [769, 1327, 1231, 1480]], [[89, 1327, 773, 1480], [89, 1480, 1231, 1633]]]
+        : [[[290, 563, 1246, 716]], [[73, 563, 304, 716], [73, 716, 1246, 869]], [[73, 869, 1246, 1022], [453, 1022, 1246, 1175]], [[73, 1022, 466, 1175], [450, 1175, 1246, 1327]], [[73, 1175, 463, 1327], [73, 1327, 1246, 1480], [1010, 1480, 1246, 1633]]];
+      var ENDS = ur ? [[1078, 819], [737, 959]] : [[333, 640], [118, 794]], turned = root.dir === "rtl", NAME = { ar: "الآية", ur: "آیت", fr: "Verset", id: "Ayat", es: "Aleya" }[root.lang] || "Ayah";
+      function make(tag, cls, to) { var e = document.createElement(tag); e.className = cls; return to.appendChild(e); }
+      // the wash over a few ayat, in one piece with round corners as in the app: down its right side and up its left
+      function wash(list) {
+        var rows = []; list.forEach(function (k) { AYAT[k].forEach(function (q) { var r = rows[rows.length - 1]; if (r && r[1] === q[1]) { r[0] = Math.min(r[0], q[0]); r[2] = Math.max(r[2], q[2]); } else rows.push(q.slice()); }); });
+        var parts = [[]]; rows.forEach(function (r) { var was = parts[parts.length - 1], up = was[was.length - 1]; if (up && (r[0] >= up[2] || r[2] <= up[0])) parts.push([r]); else was.push(r); });
+        return parts.map(function (rs) {
+          var p = []; rs.forEach(function (r) { p.push([r[2], r[1]], [r[2], r[3]]); }); rs.slice().reverse().forEach(function (r) { p.push([r[0], r[3]], [r[0], r[1]]); });
+          p = p.filter(function (c, i) { var a = p[(i + p.length - 1) % p.length], b = p[(i + 1) % p.length]; return !(a[0] === c[0] && c[0] === b[0]) && !(c[0] === b[0] && c[1] === b[1]); });
+          return p.map(function (c, i) { function near(q) { var x = q[0] - c[0], y = q[1] - c[1], l = Math.hypot(x, y), m = Math.min(34, l / 2) / l; return (c[0] + x * m).toFixed() + " " + (c[1] + y * m).toFixed(); } return (i ? "L" : "M") + near(p[(i + p.length - 1) % p.length]) + "Q" + c.join(" ") + " " + near(p[(i + 1) % p.length]); }).join("") + "Z";
+        }).join("");
+      }
+      var NS = "http://www.w3.org/2000/svg", svg = el.appendChild(document.createElementNS(NS, "svg")); svg.setAttribute("viewBox", "0 0 1320 2868"); svg.setAttribute("aria-hidden", "true");
+      function shape(list, cls) { var p = svg.appendChild(document.createElementNS(NS, "path")); p.setAttribute("d", wash(list)); p.setAttribute("class", cls); return p; }
+      var one = AYAT.map(function (a, k) { return shape([k], ""); }), both = shape([0, 1], ""), played = AYAT.map(function (a, k) { return shape([k], "plays"); });
+      var glass = make("span", "glass", el), keys = [make("i", "bar", glass), make("i", "bar two", glass)], bars = [make("i", "bar name", glass), make("i", "bar name", glass)], dim = make("i", "dim", glass), sheet = make("i", "over", glass), chips = make("i", "chips", sheet), finger = make("i", "finger", glass), top = 0, z = 1;
+      var row = make("p", "count", $("#repeat .duet > div")), name = make("span", "", row), beads = [0, 1, 2, 3, 4].map(function () { return make("i", "", row); }); row.setAttribute("aria-hidden", "true"); name.textContent = NAME + " 1"; count(0, 3, 0);
+      // the picture of the bars: the whole bar with an ayah picked, the whole bar while it plays, and under them the 32 names two by two (tools/export_assets.py steps):
+      // 1 and 2 for 3 times, then each ayah for 5 times and its five plays
+      function bar(k) {
+        if (k === top) return; var b = bars[++z % 2]; top = k; keys[0].classList.toggle("on", !!k); keys[1].classList.toggle("on", k > 2 && (k - 3) % 6 > 0); if (!k) { bars.forEach(function (e) { e.classList.remove("on"); }); return; }
+        b.style.backgroundPosition = (k % 2 ? 0 : COL) + "% " + (2 + (k - 1 >> 1)) / 17 * 100 + "%"; bars[(z + 1) % 2].style.zIndex = 1; b.style.zIndex = 2; b.classList.add("on"); if (!still()) b.animate({ opacity: [0, 1] }, 250);
+      }
+      function mark(e) { one.concat(both, played).forEach(function (p) { p.classList.toggle("on", p === e); }); }
+      function count(k, of, n) { say(name, NAME + " " + (k + 1)); beads.forEach(function (b, j) { b.className = (j < of ? "is" : "") + (j < n ? " full" : ""); }); }
+      function pick(k) { mark(one[k]); bar(3 + k * 6); count(k, 5, 0); }
+      function play(k, n) { mark(played[k]); bar(3 + k * 6 + n); count(k, 5, n); }
+      function point(x, y) { finger.style.left = x * 100 + "%"; finger.style.top = y * 100 + "%"; finger.classList.add("on"); }
+      function press() { finger.animate({ scale: [1, .74, 1] }, 300); }
+      function plays(k) { return [1, 2, 3, 4, 5].map(function (n) { return [function () { play(k, n); }, 1.05]; }); }
+      function open(on) { sheet.classList.toggle("on", on); dim.classList.toggle("on", on); }
+      function clear() { mark(); bar(0); open(false); chips.classList.remove("on"); finger.classList.remove("on"); count(0, 3, 0); }
+      function at(k) { return [ENDS[k][0] / 1320, ENDS[k][1] / 2868]; }
+      function side(x) { return turned ? 1 - x : x; }
+      // each step, and the seconds until the next
+      function show() {
+        function tap(place, then, wait) { return [[function () { point(place[0], place[1]); }, .75], [function () { press(); then(); }, wait]]; }
+        return [[clear, 1]].concat(tap(at(0), function () { mark(one[0]); bar(1); count(0, 3, 0); }, .9), tap(at(1), function () { mark(both); bar(2); count(1, 3, 0); }, .9), tap([side(.21), .947], function () { open(true); }, 1.1),
+          tap([side(.427), CHIP], function () { chips.classList.add("on"); count(1, 5, 0); }, 1), tap([.5, .933], function () { open(false); finger.classList.remove("on"); }, .1), plays(0), plays(1), [[function () {}, .8]]);
+      }
+      var CHIP = .372, COL = 100, steps = show(), i = 0, next = 0, seen = false, here = false;
+      el.addEventListener("click", function (e) {
+        var r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 1320, y = (e.clientY - r.top) / r.height * 2868; if (!here || sheet.classList.contains("on")) return;
+        AYAT.forEach(function (a, k) { if (a.some(function (q) { return x > q[0] && x < q[2] && y > q[1] && y < q[3]; })) { if (still()) { play(k, 5); return; } finger.classList.remove("on"); steps = [[function () { pick(k); }, .9]].concat(plays(k), [[function () {}, 1]]); i = 0; next = T; } });
+      });
+      // the app's bars and sheet come when the phone is near, and it starts when most of the phone is in the window
+      new IntersectionObserver(function (es, io) {
+        if (!es[es.length - 1].isIntersecting) return; io.disconnect();
+        Promise.all([["bars", keys.concat(bars)], ["sheet", [sheet, chips]]].map(function (p) { var img = new Image(); img.src = el.dataset[p[0]]; return img.decode().then(function () { p[1].forEach(function (e) { e.style.backgroundImage = "url(" + img.src + ")"; }); }); })).then(function () { here = true; next = T; go(); }, function () {});
+      }, { rootMargin: "700px" }).observe(el);
+      new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; }, { threshold: .5 }).observe(el);
+      hooks.push(function (t, y, rest) {
+        if (!here) return; if (rest) { if (!top) play(0, 5); return; } if (!seen || t < next) return;
+        if (i >= steps.length) { steps = show(); i = 0; } next = t + steps[i][1]; steps[i++][0]();
+      });
     })();
 
     // ---- one ayah at a time ----
