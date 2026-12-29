@@ -50,6 +50,8 @@ the new one. A part for some languages only stands between `<!--[ar ur]-->` and 
 - **Which one opens** (`COUNTRY` and `pick` in `tools/build.py`): the language chosen here before; else the phone's own, if it is ours and not
   English; else the language of the country, by the phone's time zone; else English. It happens on the English addresses only, for somebody who comes
   from outside the site. Nothing is sent anywhere. The menu is plain links and works without the script.
+- **Changing the language**: `site.js` fetches the same page in the other language and changes the words in place (`tell`). The first screen must be
+  built the same way in every language (the same elements in the same order); what is below it is taken over whole. If that ever fails, the link opens as any other.
 - **Words**: the glossary and rules are the app's (`Design/l10n/glossary.md`, `Design/LOCALIZATION.md` in the app's repo). A button of the app has the
   exact name it has in the app. Arabic gives the reader no masculine command. One fresh reader went through each language on 27 December 2026; no
   native speaker has yet.
@@ -95,8 +97,9 @@ assets/mat        where the gold is in a picture, so that the light finds it
 assets/shots      screens of the app, and the films. An opening page also has a -bare copy (the ground and the
                   words) and a -time copy (when each stroke is painted; black under the words),
                   and Classic has -pour, the film of its marbling
-assets/img        the icon, the share card and the two official store badges. Google's comes from
-                  play.google.com/intl/en_us/badges, with its empty margin cut off
+assets/img        the icon, the share card and the two official store badges, one pair for each language. Google's come from
+                  play.google.com/intl/en_us/badges, with their empty margin cut off, and Apple's from toolbox.marketingtools.apple.com
+                  (ar-ar, ur-in, fr-fr, id-id, es-es). Never redrawn
 assets/fonts      Alegreya (OFL), as the app has it, and the mushaf's own typed face for the One ayah card (KFGQPC)
 adhans/           the eight adhans the app fetches when someone chooses one. Copied as they
                   are from the app's Site/adhans. The app refuses a file that is changed by

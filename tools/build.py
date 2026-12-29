@@ -139,6 +139,14 @@ def pictures(src, lang):
         from PIL import Image
         w, h = Image.open(f"{ROOT}/{m[2]}").size; return f'{m[1]}{m[2]}{m[3]}width="{w}" height="{h}"'
     src = re.sub(rf'(<(?:img|source)\b[^>]*?src(?:set)?=")(assets/shots/{lang}/[\w.-]+)("[^>]*?)width="\d+" height="\d+"', size, src)
+    # the two store buttons are the stores' own, in this language, and each is as wide as its words
+    def badge(m):
+        if m[1].endswith(".svg"): w, h = map(float, re.search(r'<svg\b[^>]*?viewBox="0 0 ([\d.]+) ([\d.]+)"', open(f"{ROOT}/assets/img/{lang}/{m[1]}", encoding="utf-8").read()).groups()); w, h = round(w / h * 54), 54
+        else:
+            from PIL import Image
+            w, h = Image.open(f"{ROOT}/assets/img/{lang}/{m[1]}").size
+        return f'assets/img/{lang}/{m[1]}" width="{w}" height="{h}"'
+    src = re.sub(r'assets/img/(app-store-black\.svg|google-play\.png)" width="\d+" height="\d+"', badge, src)
     return re.sub(r'\b(data-mat(?:-s)?)="([\w-]+)"', lambda m: f'{m[1]}="{own("mat", m[2] + ".webp")[:-5]}"', src)
 
 
