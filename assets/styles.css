@@ -225,20 +225,20 @@ html:not(.js) .prints, html:not(.js) .turner .cartouche { display: none; }
 #again { cursor: pointer; }
 #again > :is(svg, .glass) { position: absolute; inset: var(--rim); width: auto; height: calc(100% - 2 * var(--rim)); width: calc(100% - 2 * var(--rim)); }
 /* the app's wash over the ayat picked, and the deeper one over the ayah that plays: it darkens the paper, and the ink stays as it is */
-#again path { fill: #F4EEE2; mix-blend-mode: multiply; opacity: 0; transition: opacity .4s; }
+#again path { fill: #F4EEE2; mix-blend-mode: multiply; opacity: 0; transition: opacity .6s; }
 #again .plays { fill: #E8DEC6; }
 /* over the page: the app's own bar as it is at each step, and its Repeat sheet, which comes up from below */
 .glass { overflow: hidden; --r: 13.6%; --v: 6.3%; }
 .glass > i { position: absolute; }
 .bar { inset: 92.05% 0 2.37%; background-size: 100% auto; opacity: 0; transition: opacity .25s; }
 .bar.two { background-position-y: 5.882%; } .bar.name { width: 46%; inset-inline: 0 auto; background-size: 217.391% auto; }
-.dim { z-index: 3; inset: 0; background: #0B143C; opacity: 0; transition: opacity .4s; }
-.over { z-index: 4; inset: 6.49% 0 0; background-size: 100% auto; background-repeat: no-repeat; border-radius: 9% 9% 0 0 / 4.5% 4.5% 0 0; overflow: hidden; transform: translateY(101%); transition: transform .4s cubic-bezier(.4, 0, 1, 1); }
+.dim { z-index: 3; inset: 0; background: #0B143C; opacity: 0; transition: opacity .6s; }
+.over { z-index: 4; inset: 6.49% 0 0; background-size: 100% auto; background-repeat: no-repeat; border-radius: 9% 9% 0 0 / 4.5% 4.5% 0 0; overflow: hidden; transform: translateY(101%); transition: transform .6s cubic-bezier(.4, 0, 1, 1); }
 .over.on { transform: none; transition-timing-function: cubic-bezier(0, 0, .2, 1); }
-.chips { position: absolute; inset: 29.53% 0 63.76%; background-size: 100% auto; background-position: 0 100%; opacity: 0; transition: opacity .25s; }
+.chips { position: absolute; inset: 29.53% 0 63.76%; background-size: 100% auto; background-position: 0 100%; opacity: 0; transition: opacity .4s; }
 #again .on { opacity: 1; } #again .dim.on { opacity: .3; }
 /* where the finger is: a ring, so that no word is hidden under it */
-.finger { width: 6.6%; aspect-ratio: 1; margin: -3.3% 0 0 -3.3%; left: 60%; top: 60%; border-radius: 50%; border: 1.5px solid #1F3479; background: rgba(31, 52, 121, .12); box-shadow: 0 0 0 1px #FFFAEE; opacity: 0; transition: left .6s cubic-bezier(.4, 0, .2, 1), top .6s cubic-bezier(.4, 0, .2, 1), opacity .25s; z-index: 5; }
+.finger { width: 6.6%; aspect-ratio: 1; margin: -3.3% 0 0 -3.3%; left: 60%; top: 60%; border-radius: 50%; border: 1.5px solid #1F3479; background: rgba(31, 52, 121, .12); box-shadow: 0 0 0 1px #FFFAEE; opacity: 0; transition: left 1s cubic-bezier(.4, 0, .2, 1), top 1s cubic-bezier(.4, 0, .2, 1), opacity .4s; z-index: 5; }
 /* one gold bead for each time: its ring is there from the start, and the gold fills it when the ayah has played */
 .count { display: flex; align-items: center; justify-content: center; min-height: 28px; margin-top: var(--s2); color: var(--goldtext); font-size: clamp(1.125rem, 1.5vw, 1.3125rem); line-height: calc(1.4 * var(--tall)); }
 .count span { transition: opacity .28s; margin-inline-end: 14px; white-space: nowrap; } .count span.gone { opacity: 0; transition-duration: .16s; }
@@ -247,7 +247,7 @@ html:not(.js) .prints, html:not(.js) .turner .cartouche { display: none; }
 .count i::before, .count i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; }
 .count i::before { border: 1.5px solid #C9A75A; }
 .count i::after { background: url("art/leaf.webp") 0 0 / 90px; transform: scale(0); transition: transform .4s cubic-bezier(.3, 0, .1, 1); }
-.count .full::after { transform: none; }
+.count .full::after { transform: none; transition: transform 1.6s cubic-bezier(.4, 0, .3, 1); }
 .count i:nth-of-type(2)::after { background-position: -31px -12px; } .count i:nth-of-type(3)::after { background-position: -58px -44px; } .count i:nth-of-type(4)::after { background-position: -14px -67px; } .count i:nth-of-type(5)::after { background-position: -70px -25px; }
 
 /* ---- one ayah: the app's card. Its painted border is cut out of the real screen (tools/export_assets.py card): a corner of 219 pixels,
