@@ -287,25 +287,25 @@ def langs(which=LANGS):
             if os.path.exists(src): WIDGETS[l + k] = (src, 102, {f"{l}/51-widget-{k}": box}); widgets(l + k)
 
 
-# ---- repeating, step by step (the site's #repeat): the app's own bar under each other, and its Repeat sheet. In MINE/<language>/repeat:
+# ---- repeating, step by step (the site's #repeat): the app's own bar under each other, and its Repeat panel. In MINE/<language>/repeat:
 # idle.png (nothing picked), bars.png (32 bars of 1320 by 160, from y 2640: ayah 1 and ayat 1 to 2 picked for 3 times, then each of
-# ayat 1 to 5 picked for 5 times and its five plays), sheet3.png and sheet5.png (the sheet with 3 chosen and with 5) ----
-SHEET, CHIPS = 186, (978, 1158)        # where the sheet begins, and its row of numbers
+# ayat 1 to 5 picked for 5 times and its five plays), panel3.png and panel5.png (the panel with 3 chosen and with 5) ----
+PANEL = 1721        # the panel's picture begins here, 60% down the screen, above the panel in every language
 
 
 def steps():
     for l in ("en", *LANGS):
         to = f"{OUT}/{l}" if l != "en" else OUT; mat = to.replace("/shots", "/mat"); src = f"{MINE}/{l}/repeat"; small = lambda im: im.resize((800, round(im.height * 800 / 1320)), Image.LANCZOS)
-        if not os.path.exists(src): print("not taken yet:", src); continue
-        page, bars, three, five = (Image.open(f"{src}/{n}.png").convert("RGB") for n in ("idle", "bars", "sheet3", "sheet5"))
+        if not os.path.exists(f"{src}/panel3.png"): print("not taken yet:", src); continue
+        page, bars, three, five = (Image.open(f"{src}/{n}.png").convert("RGB") for n in ("idle", "bars", "panel3", "panel5"))
         ImageDraw.Draw(page).rounded_rectangle((471, 42, 849, 153), 56, fill=(0, 0, 0)); page = small(page); page.save(f"{to}/51-mulk.webp", quality=72, method=6)
         gold(page, 640).convert("RGB").save(f"{mat}/51-mulk.webp", quality=50, method=6)
-        assert bars.size == (1320, 160 * 32), bars.size; rows = [bars.crop((0, 160 * k, 1320, 160 * k + 160)).resize((800, 97), Image.LANCZOS) for k in range(32)]; w = Image.new("RGB", (800, 97 * 18)); x = 432 if l in ("ar", "ur") else 0
-        for k, im in enumerate([rows[1], rows[4]]): w.paste(im, (0, 97 * k))          # a whole bar, picked and playing; then only the names, two by two
-        for k, im in enumerate(rows): w.paste(im.crop((x, 0, x + 368, 97)), (k % 2 * 432, 97 * (2 + k // 2)))
+        assert bars.size == (1320, 160 * 32), bars.size; rows = [bars.crop((0, 160 * k, 1320, 160 * k + 160)).resize((800, 97), Image.LANCZOS) for k in range(32)]; w = Image.new("RGB", (800, 97 * 19)); x = 432 if l in ("ar", "ur") else 0
+        for k, im in enumerate([rows[1], rows[2], rows[4]]): w.paste(im, (0, 97 * k))          # a whole bar, picked for 3, for 5, and playing; then only the names, two by two
+        for k, im in enumerate(rows): w.paste(im.crop((x, 0, x + 368, 97)), (k % 2 * 432, 97 * (3 + k // 2)))
         w.save(f"{to}/51-bars.webp", quality=60, method=6)
-        both = Image.new("RGB", (1320, 2868 - SHEET + CHIPS[1] - CHIPS[0])); both.paste(three.crop((0, SHEET, 1320, 2868)), (0, 0)); both.paste(five.crop((0, CHIPS[0], 1320, CHIPS[1])), (0, 2868 - SHEET))
-        small(both).save(f"{to}/51-sheet.webp", quality=70, method=6); print(*(kb(f"{to}/51-{n}.webp") for n in ("mulk", "bars", "sheet")))
+        h = 2868 - PANEL; both = Image.new("RGB", (1320, h * 2)); [both.paste(im.crop((0, PANEL, 1320, 2868)), (0, h * k)) for k, im in enumerate((three, five))]
+        small(both).save(f"{to}/51-panel.webp", quality=70, method=6); print(*(kb(f"{to}/51-{n}.webp") for n in ("mulk", "bars", "panel")))
 
 
 def kb(p): return f"{os.path.relpath(p, OUT)} {os.path.getsize(p) // 1024} KB"

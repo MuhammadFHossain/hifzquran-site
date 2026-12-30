@@ -180,7 +180,7 @@
       ar.forEach(function (a) { io.observe(a.parentNode); });
     })();
 
-    // ---- repeating, step by step on the app's own screens: an ayah is tapped, then another, 5 times is chosen, and each plays 5 times. The beads beside it count ----
+    // ---- repeating, step by step on the app's own screens: an ayah is tapped, then another, the number beside Repeat opens the panel, 5 times is chosen, and each plays 5 times. The beads beside it count ----
     (function () {
       var el = $("#again"); if (!el || !window.IntersectionObserver) return;
       // where ayat 1 to 5 of Al-Mulk stand on this screen of 1320 by 2868, and the signs that end the first two. The Urdu one is the Indopak page
@@ -201,13 +201,13 @@
       var NS = "http://www.w3.org/2000/svg", svg = el.appendChild(document.createElementNS(NS, "svg")); svg.setAttribute("viewBox", "0 0 1320 2868"); svg.setAttribute("aria-hidden", "true");
       function shape(list, cls) { var p = svg.appendChild(document.createElementNS(NS, "path")); p.setAttribute("d", wash(list)); p.setAttribute("class", cls); return p; }
       var one = AYAT.map(function (a, k) { return shape([k], ""); }), both = shape([0, 1], ""), played = AYAT.map(function (a, k) { return shape([k], "plays"); });
-      var glass = make("span", "glass", el), keys = [make("i", "bar", glass), make("i", "bar two", glass)], bars = [make("i", "bar name", glass), make("i", "bar name", glass)], dim = make("i", "dim", glass), sheet = make("i", "over", glass), chips = make("i", "chips", sheet), finger = make("i", "finger", glass), top = 0, z = 1;
+      var glass = make("span", "glass", el), keys = [make("i", "bar", glass), make("i", "bar two", glass), make("i", "bar three", glass)], bars = [make("i", "bar name", glass), make("i", "bar name", glass)], panel = make("i", "over", glass), five = make("i", "five", panel), finger = make("i", "finger", glass), top = 0, z = 1;
       var row = make("p", "count", $("#repeat .duet > div")), name = make("span", "", row), beads = [0, 1, 2, 3, 4].map(function () { return make("i", "", row); }); row.setAttribute("aria-hidden", "true"); name.textContent = NAME + " 1"; count(0, 3, 0);
-      // the picture of the bars: the whole bar with an ayah picked, the whole bar while it plays, and under them the 32 names two by two (tools/export_assets.py steps):
+      // the picture of the bars: the whole bar with an ayah picked for 3 times, for 5, the whole bar while it plays, and under them the 32 names two by two (tools/export_assets.py steps):
       // 1 and 2 for 3 times, then each ayah for 5 times and its five plays
       function bar(k) {
-        if (k === top) return; var b = bars[++z % 2]; top = k; keys[0].classList.toggle("on", !!k); keys[1].classList.toggle("on", k > 2 && (k - 3) % 6 > 0); if (!k) { bars.forEach(function (e) { e.classList.remove("on"); }); return; }
-        b.style.backgroundPosition = (k % 2 ? 0 : COL) + "% " + (2 + (k - 1 >> 1)) / 17 * 100 + "%"; bars[(z + 1) % 2].style.zIndex = 1; b.style.zIndex = 2; b.classList.add("on"); if (!still()) b.animate({ opacity: [0, 1] }, 400);
+        if (k === top) return; var b = bars[++z % 2]; top = k; keys[0].classList.toggle("on", !!k); keys[1].classList.toggle("on", k > 2); keys[2].classList.toggle("on", k > 2 && (k - 3) % 6 > 0); if (!k) { bars.forEach(function (e) { e.classList.remove("on"); }); return; }
+        b.style.backgroundPosition = (k % 2 ? 0 : COL) + "% " + (3 + (k - 1 >> 1)) / 18 * 100 + "%"; bars[(z + 1) % 2].style.zIndex = 1; b.style.zIndex = 2; b.classList.add("on"); if (!still()) b.animate({ opacity: [0, 1] }, 400);
       }
       function mark(e) { one.concat(both, played).forEach(function (p) { p.classList.toggle("on", p === e); }); }
       function count(k, of, n) { say(name, NAME + " " + (k + 1)); beads.forEach(function (b, j) { b.className = (j < of ? "is" : "") + (j < n ? " full" : ""); }); }
@@ -217,25 +217,25 @@
       function press() { finger.animate({ scale: [1, .74, 1] }, 450); }
       // the rings are empty for a moment when an ayah begins, then one fills for each play
       function plays(k) { return [[function () { play(k, 1); count(k, 5, 0); }, .8]].concat([1, 2, 3, 4, 5].map(function (n) { return [function () { play(k, n); }, 2.3]; })); }
-      function open(on) { sheet.classList.toggle("on", on); dim.classList.toggle("on", on); }
-      function clear() { mark(); bar(0); open(false); chips.classList.remove("on"); finger.classList.remove("on"); count(0, 3, 0); }
+      function open(on) { panel.classList.toggle("on", on); }
+      function clear() { mark(); bar(0); open(false); five.classList.remove("on"); finger.classList.remove("on"); count(0, 3, 0); }
       function at(k) { return [ENDS[k][0] / 1320, ENDS[k][1] / 2868]; }
       function side(x) { return turned ? 1 - x : x; }
       // each step, and the seconds until the next, divided by PACE
       function show() {
         function tap(place, then, wait) { return [[function () { point(place[0], place[1]); }, 1.3], [function () { press(); then(); }, wait]]; }
-        return [[clear, 1.6]].concat(tap(at(0), function () { mark(one[0]); bar(1); count(0, 3, 0); }, 1.8), tap(at(1), function () { mark(both); bar(2); count(1, 3, 0); }, 2), tap([side(.21), .947], function () { open(true); finger.classList.remove("on"); }, 2.2),
-          tap([side(.427), CHIP], function () { chips.classList.add("on"); count(1, 5, 0); }, 1.8), tap([.5, .933], function () { open(false); finger.classList.remove("on"); }, .1), plays(0), plays(1), [[function () {}, 1.6]]);
+        return [[clear, 1.6]].concat(tap(at(0), function () { mark(one[0]); bar(1); count(0, 3, 0); }, 1.8), tap(at(1), function () { mark(both); bar(2); count(1, 3, 0); }, 2), tap([side(.76), .948], function () { open(true); finger.classList.remove("on"); }, 2.2),
+          tap([side(FIVE), ROW], function () { five.classList.add("on"); count(1, 5, 0); }, 1.8), tap([side(.638), .948], function () { open(false); finger.classList.remove("on"); }, .1), plays(0), plays(1), [[function () {}, 1.6]]);
       }
-      var PACE = 1.5, CHIP = .372, COL = 100, steps = show(), i = 0, next = 0, seen = false, here = false;
+      var PACE = 1.5, FIVE = .5, ROW = .706, COL = 100, steps = show(), i = 0, next = 0, seen = false, here = false;
       el.addEventListener("click", function (e) {
-        var r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 1320, y = (e.clientY - r.top) / r.height * 2868; if (!here || sheet.classList.contains("on")) return;
+        var r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 1320, y = (e.clientY - r.top) / r.height * 2868; if (!here || panel.classList.contains("on")) return;
         AYAT.forEach(function (a, k) { if (a.some(function (q) { return x > q[0] && x < q[2] && y > q[1] && y < q[3]; })) { if (still()) { play(k, 5); return; } finger.classList.remove("on"); steps = [[function () { pick(k); }, 1.4]].concat(plays(k), [[function () {}, 1.6]]); i = 0; next = T; } });
       });
-      // the app's bars and sheet come when the phone is near, and it starts when most of the phone is in the window
+      // the app's bars and panel come when the phone is near, and it starts when most of the phone is in the window
       new IntersectionObserver(function (es, io) {
         if (!es[es.length - 1].isIntersecting) return; io.disconnect();
-        Promise.all([["bars", keys.concat(bars)], ["sheet", [sheet, chips]]].map(function (p) { var img = new Image(); img.src = el.dataset[p[0]]; return img.decode().then(function () { p[1].forEach(function (e) { e.style.backgroundImage = "url(" + img.src + ")"; }); }); })).then(function () { here = true; next = T; go(); }, function () {});
+        Promise.all([["bars", keys.concat(bars)], ["panel", [panel, five]]].map(function (p) { var img = new Image(); img.src = el.dataset[p[0]]; return img.decode().then(function () { p[1].forEach(function (e) { e.style.backgroundImage = "url(" + img.src + ")"; }); }); })).then(function () { here = true; next = T; go(); }, function () {});
       }, { rootMargin: "700px" }).observe(el);
       new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; }, { threshold: .5 }).observe(el);
       hooks.push(function (t, y, rest) {

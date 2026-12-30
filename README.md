@@ -26,8 +26,8 @@ and is not on the page until 5.1 is built. Before that day:
    `python3 tools/export_assets.py <name> mats`, and the widgets by their own names. The evening duas, the pen and
    the widgets were taken for the site: their screens are in the folder `MINE` names. Those taken by hand are in `NEW` and
    need `CAPTURES=<folder>`; `51-m1` is newer than those (its painted page is from iPhone 116, without the stray gold
-   line in al-Fatihah's circle), so do not make it again from an older folder. The steps of repeating (`51-mulk`, `51-bars`, `51-sheet`) are real
-   screens of iPhone 144 in every language: `repeat-tools/take.sh`, then `pack.py`, in the folder of `MINE`, then `python3 tools/export_assets.py steps`.
+   line in al-Fatihah's circle), so do not make it again from an older folder. The steps of repeating (`51-mulk`, `51-bars`, `51-panel`) are real
+   screens of iPhone 146 in every language: `repeat-tools/take146.sh`, then `pack146.py`, in the folder of `MINE`, then `python3 tools/export_assets.py steps`.
    If the reader's screen moves, `AYAT` and `ENDS` in `site.js` say where ayat 1 to 5 of Al-Mulk stand on it.
 2. Both films are from the store's recordings of 27 December. To make one again: `tools/site_film.py iphone` or `ipad`, then `tools/export_assets.py films`.
 3. Read every line against the app that ships, the counts below, and the size of the app on Support

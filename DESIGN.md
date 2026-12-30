@@ -118,7 +118,7 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
 3. **Nothing is tied to the scroll** except a picture that moves by at most 20 pixels
    more or less than the page. A thing that changes as you scroll is hard to look at.
 4. **One movement for a section at most**, and it shows what the app does: the chosen print is painted; two ayat are
-   repeated, step by step, on the app's own screens (a tap, another tap, 5 times is chosen, each ayah plays 5 times), and a gold bead beside
+   repeated, step by step, on the app's own screens (a tap, another tap, the panel opens, 5 times is chosen, each ayah plays 5 times), and a gold bead beside
    the phone fills for each time. The whole round is 28 seconds, 1.5 for each play: 19 was "way too
    fast" for the owner and 42 "so slow" (29 December). `PACE` in site.js is the one number to change; the pieces of the Ramadan picture are painted one after another; the folding phone opens, once, in its own time. Day and night stand still,
    side by side.
