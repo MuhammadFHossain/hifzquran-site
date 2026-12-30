@@ -11,8 +11,8 @@ How it looks is written down in `DESIGN.md`. Read that before changing anything 
 Edit the page in `src`, never the one beside it, then write the pages for the version that is live:
 
 ```
-python3 tools/build.py now        # 4.9 on iPhone, 5.1 on Android (28 December 2026)
-python3 tools/build.py 5.1        # the day 5.1 is live on both stores
+python3 tools/build.py now        # before 5.1; not used any more
+python3 tools/build.py 5.1        # live on both stores since 30 December 2026
 python3 tools/build.py 5.1 try    # the same, with the section that opens the demo in /try/
 python3 tools/check_site.py       # must say "all clear"
 ```
