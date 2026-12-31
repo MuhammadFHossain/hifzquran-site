@@ -1,0 +1,77 @@
+/* 5, Marks. The page has the window to itself. Its controls stand upright at the edge, as in the app on
+   a wide screen, and what they open comes in between: the meaning beside its ayah, or the box of Repeat. */
+.stage { --top: clamp(18px, 4svh, 40px); --low: var(--top); --tall: 100svh; --wing: clamp(30px, 3.4vw, 48px); --rail: 76px; --need: clamp(264px, 25vw, 330px);
+  --fit: calc((var(--tall) - var(--top) - var(--low)) / 15); --line: min(100vw - var(--rail) - 8px - var(--need) - 30px - 2 * var(--wing), var(--fit) * var(--dense)); --pitch: clamp(var(--line) / var(--dense), var(--fit), var(--line) / 7.2); --pw: calc(var(--line) + max(24px, var(--line) * .05 - 8px));      /* some letters reach past their line by up to 1.5% of it, and nothing may cut them */
+  /* the controls stand no further from the page than what they open needs; where there is too little room the page steps aside */
+  --draw: var(--need); --most: min(100vw - var(--rail) - 8px - var(--need) - 30px - 2 * var(--wing), var(--fit) * 9.6); /* the widest print's line, so that the controls stay where they are in every one */
+  --edge: max(12px, min(50vw - var(--most) / 2 - var(--wing) - 64px - var(--rail), 100vw - var(--most) - 24px - var(--need) - 2 * var(--wing) - var(--rail))); /* near the page, but with room left for both arrows once something is open */ --free: calc(50vw - var(--pw) / 2 - var(--wing) - var(--rail) - var(--edge)); --aside: max(0px, var(--draw) - var(--free)); }
+.names, .no.foot, .deck { display: none !important; }
+[data-design] .led { margin-bottom: 0; }       /* as much air over the title as under the last line */
+.paper.opening { width: min(var(--pw), var(--tall) * .94 * var(--shape)) !important; }
+.spread { position: absolute; top: 0; bottom: 0; left: calc(50% - var(--pw) / 2); width: var(--pw); transition: translate .25s var(--calm); }
+.stage:has(.panel.open) .spread, body:has(.list:popover-open) .spread { translate: calc(-1 * var(--aside)) 0; }
+.pages { height: 100%; }
+.turn { position: absolute; top: 0; bottom: 0; width: var(--wing); display: grid; place-content: center; color: var(--say); }
+.turn svg { width: 28px; height: 28px; stroke-width: 1.3; } .next { right: 100%; } .prev { left: 100%; }
+
+.rail { position: absolute; z-index: 3; inset: var(--top) var(--edge) max(var(--low), 46px) auto; width: var(--rail); display: grid; grid-template-rows: auto 1fr auto; justify-items: center; }
+.name { display: grid; justify-items: center; min-height: 48px; min-width: 100%; white-space: nowrap; line-height: 1.25; } .name small { display: flex; align-items: center; gap: 2px; font-size: .875rem; color: var(--soft); font-variant-numeric: lining-nums; } .name svg { width: 15px; height: 15px; margin-right: -5px; color: var(--link); }
+.name b { font-size: .9375rem; }
+/* one piece, as in the app: paper with a gold edge, and every control in it the same size */
+.do { align-self: center; --fill: var(--card); --t: 15px; width: var(--rail); display: grid; justify-items: center; padding-block: 19px 15px; }
+.item { width: 66px; height: 58px; display: grid; justify-items: center; align-content: center; gap: 4px; font-size: .8125rem; line-height: 1.2; white-space: nowrap; } .item svg { width: 24px; height: 24px; color: var(--say); } .item .app-mark { width: 30px; margin-bottom: 1px; } .last { display: grid; gap: 6px; }
+.do .item svg { color: var(--link); } .last .item { color: var(--ink); }
+@media (hover: hover) { .rail > button:hover, .last .item:hover, .which button:hover, .turn:hover, .shut:hover { color: var(--link); } .again button:hover, .choice button:not([aria-pressed="true"]):hover { color: #FFF; } .choice [aria-pressed="true"]:hover { color: var(--jewel); } }
+
+.rail .again { flex-direction: column; width: 66px; height: auto; padding-block: 8px 6px; margin-bottom: 6px; font-size: .8125rem; } .rail .again [data-do="repeat"] { height: 54px; display: grid; justify-items: center; align-content: center; gap: 4px; line-height: 1.2; } .rail .again [data-do="repeat"] svg { width: 24px; height: 24px; stroke-width: 1.5; }
+.rail .again [data-do="times"] { height: 40px; gap: 5px; font-size: .9375rem; } .rail .again [data-do="times"]::before { inset: 0 14px auto; width: auto; height: 1px; }
+.rail .again [data-do="times"] > svg { rotate: -90deg; order: -1; margin-left: -5px; } [data-beads=""] .rail .beads { display: none; } .rail .again [aria-expanded="true"] > svg { rotate: 90deg !important; }
+[data-beads] .rail .beads { --d: 7px; flex-wrap: wrap; justify-content: center; gap: 4px 2.5px; width: 42px; }
+
+.panel { position: absolute; z-index: 2; inset: var(--top) calc(var(--edge) + var(--rail)) var(--low) auto; width: var(--draw); container-type: inline-size; padding-inline: 2px 12px; visibility: hidden; transition: visibility .3s; }
+.panel.open { visibility: visible; transition-duration: 0s; }
+/* The box slides out solid from behind the rail and the page moves over with it: one movement, a quarter of a second, and never the two over each other.
+   A meaning is words on the page itself: there the page goes first and they come after it; closing, they go first. */
+/* till its words are there, a press there is the page's */
+@keyframes later { from, to { pointer-events: none; } }
+@media (prefers-reduced-motion: no-preference) { .panel.near.open { animation: later .25s; } .panel.near.open > .note { transition-delay: .15s; } .panel.near:not(.open) .note { transition-duration: .12s; } .stage:has(.panel.near:not(.open, .box)) .spread { transition-delay: .1s; } body:has(:is(#places, #looks):popover-open) .spread { transition-delay: 0s; }
+  [data-sheet="times"] .panel.open > .note, body:has(:is(#places, #looks):popover-open) .panel.open > .note { transition: opacity .12s, visibility .12s; } }
+.panel .note { height: 100%; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); translate: 0 var(--by, 0px); transition: translate var(--move), opacity var(--tap), visibility var(--tap); } .panel:not(.open) .note { opacity: 0; visibility: hidden; transition-duration: .4s, .15s, .15s; }
+.panel .how { position: absolute; left: 0; right: 8px; top: var(--box, 0px); max-height: 100%; overflow: hidden auto; scrollbar-width: none; padding: 20px max(12px, 5cqw) 8px; } [data-sheet="times"] .note, body:has(:is(#places, #looks):popover-open) .panel .note { opacity: 0; visibility: hidden; }
+.panel .how, #places, #looks { --slide: .25s var(--calm); clip-path: inset(-4px calc(-1 * var(--under)) -4px -4px); transition: translate var(--slide), clip-path var(--slide), visibility 0s, overlay .25s allow-discrete, display .25s allow-discrete; }
+.panel .how { --under: 14px; isolation: isolate; } #places, #looks { --under: 6px; --out: calc(100% + var(--under)) 0; opacity: 1; }
+.panel:not(.open) .how, body:not([data-sheet="times"]) .how { visibility: hidden; translate: calc(100% + var(--under)) 0; clip-path: inset(-4px 100% -4px -4px); transition: translate var(--slide), clip-path var(--slide), visibility .25s; }
+:is(#places, #looks):not(:popover-open) { clip-path: inset(-4px 100% -4px -4px); } @starting-style { :is(#places, #looks):popover-open { clip-path: inset(-4px 100% -4px -4px); } }
+.panel .choice:not([data-set="often"], [data-set="join"], [data-set="joined"], [data-set="first"], [data-set="pause"]) button { font-size: clamp(.71875rem, 4.6cqw, .8125rem); } .panel :is(.ends, .ends button) { font-size: clamp(.71875rem, 4.6cqw, .8125rem); } .panel .ends button { padding-inline: 2px; }
+.shut { width: 36px; height: 40px; display: grid; place-content: center; flex: none; color: var(--soft); } .shut svg { width: 20px; height: 20px; } .panel .which .shut { position: absolute; top: 0; right: -4px; }
+.panel .which { position: relative; min-height: 40px; gap: 0 12px; padding-right: 32px; font-size: .9375rem; white-space: nowrap; } .panel .which b { color: var(--soft); }
+.now, .gone { position: absolute; inset: 0 0 auto; max-height: 100%; overflow-y: auto; scrollbar-width: none; font-size: clamp(1.125rem, 1rem + .3vw, 1.3125rem); line-height: 1.46; mask: linear-gradient(to top, transparent, #000 20px); padding-bottom: 22px; }
+.panel .one + .one { margin-top: 14px; } .panel .one:first-child:has(> .no) { margin-top: 10px; } .panel .one { position: relative; } .panel .one > .no { --d: 28px; position: relative; margin-bottom: 4px; }
+.panel .word { justify-items: start; text-align: left; } .panel .word .said { font-size: 3.25rem; } [data-print="indopak"] .panel .said { transform: scaleX(.87); transform-origin: 0 0; }
+[data-print="warsh"] .rail .voice, #looks [data-do="app"] { display: none; } [data-print="warsh"] .do { margin-top: 172px; } /* Meaning and View stay where they stand in the other prints */
+/* the leaf, on a fold at the page's right edge */
+.stage { --shade: 146, 96, 28; } :root.dark .stage { --shade: 4, 6, 16; } .turn { z-index: 2; }
+.turning { position: absolute; z-index: 1; inset: 0 -100% 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: linear-gradient(var(--paper) 0 0) 0 0 / 50% 100% no-repeat; }
+.turning .print { grid-area: 1 / 1; height: 100%; } .strip { background: var(--paper); }
+.dim, .cast { position: absolute; inset: 0; --dark: #7A5C22; } :root.dark :is(.dim, .cast) { --dark: #05060C; }
+.dim { background: linear-gradient(to right, var(--dark) var(--from), transparent var(--to)); } .dim.far { background: linear-gradient(to left, var(--dark) calc(100% - var(--to)), transparent calc(100% - var(--from))); }
+.cast { opacity: 0; } .cast.even { right: 50%; background: linear-gradient(to left, rgba(var(--shade), .22), transparent); }
+@media (hover: hover) { .spread { cursor: grab; } }
+.veil { position: absolute; inset: 0; background: var(--paper); display: flex; } .veil .print { flex-basis: 100%; }
+/* the mushaf's own flowers, very faint in the paper at both sides, fading out towards the page: never under a word */
+.stage { isolation: isolate; --bed: min(251px, 26svh, 50vw - var(--pw) / 2 - var(--wing), max(var(--edge) + 24px, 130px)); }
+.stage { --vine: rgb(169 117 36 / .22); } :root.dark .stage { --vine: rgb(216 178 94 / .23); } [data-print="warsh"] .stage { --vine: rgb(169 117 36 / .17); } :root.dark [data-print="warsh"] .stage { --vine: rgb(216 178 94 / .17); }       /* PageTracery's ink, in the app */
+.stage::before, .stage::after, .bed { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: var(--bed); height: 100%; pointer-events: none; mask: linear-gradient(to right, #000 45%, transparent) intersect, linear-gradient(transparent, #000 14px calc(100% - 14px), transparent); }
+.stage:not(.plain)::before, .stage:not(.plain)::after { visibility: hidden; }       /* alive.js has them growing and moving; only where it cannot are the still pictures asked for (.plain) */
+.stage::before, .stage::after { background: var(--vine);
+  mask: linear-gradient(to right, #000 45%, transparent) intersect, linear-gradient(transparent, #000 14px calc(100% - 14px), transparent) intersect, radial-gradient(circle at 0 100%, #000 calc(var(--grown) * .88), transparent var(--grown)) intersect, var(--head, none) 0 0 / var(--bed) auto no-repeat, var(--foot, none) 0 100% / var(--bed) auto no-repeat; }
+.stage::before, .bed { transition: width var(--move); } .stage::after, .bed.far { left: auto; right: 0; scale: -1 1; }
+.stage:has(.panel.open)::before, body:has(.list:popover-open) .stage::before, .stage:has(.panel.open) .bed:not(.far), body:has(.list:popover-open) .bed:not(.far) { width: max(0px, min(var(--bed), 50vw - var(--pw) / 2 - var(--wing) - var(--aside))); }       /* the page takes its room from the flowers there */
+/* they grow in once, from the foot */
+@property --grown { syntax: "<length>"; inherits: false; initial-value: 4000px; }
+@keyframes grown { from { --grown: 0px; } to { --grown: 120svh; } }
+@media (prefers-reduced-motion: no-preference) { .stage::before, .stage::after { animation: grown 1.1s cubic-bezier(.3, .1, .3, 1) backwards; } }
+[data-print="madina"] .stage { --sides: madina-foot madina-top; } [data-print="madina"] .plain { --head: url("art/faint-madina-top.webp"); --foot: url("art/faint-madina-foot.webp"); }
+[data-print="classic"] .stage { --sides: classic-foot classic-top; } [data-print="classic"] .plain { --head: url("art/faint-classic-top.webp"); --foot: url("art/faint-classic-foot.webp"); }
+[data-print="indopak"] .stage { --sides: indopak-foot indopak-top; } [data-print="indopak"] .plain { --head: url("art/faint-indopak-top.webp"); --foot: url("art/faint-indopak-foot.webp"); }
+[data-print="warsh"] .stage { --sides: warsh-foot; } [data-print="warsh"] .plain { --foot: url("art/faint-warsh-foot.webp"); }

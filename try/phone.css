@@ -1,0 +1,114 @@
+/* A phone, or an upright tablet: one page, as large as the window lets it be, and under it one row
+   as in the app: where you are, Meaning, Listen, Repeat, View. The meaning comes up from the foot
+   with how many times in it, and the page goes up as far as its ayah needs. */
+.stage { --foot: calc(62px + env(safe-area-inset-bottom)); --top: 12px; --low: 8px; --tall: calc(100svh - var(--foot));
+  --fit: calc((var(--tall) - var(--top) - var(--low)) / 15); --line: min(100vw - 28px, var(--fit) * var(--dense)); --pitch: clamp(var(--line) / var(--dense), var(--fit), var(--line) / 7.2); --pw: calc(var(--line) + 24px); }
+/* a phone on its side: the page keeps its size and is scrolled down */
+@media (max-height: 519px) and (min-aspect-ratio: 1/1) { .stage { --line: min(100vw - 40px, 560px); --pitch: calc(var(--line) / var(--dense)); } .print { overflow-y: auto; place-content: start center; } .paper.opening { width: min(100vw - 40px, 420px) !important; } }
+.spread { position: absolute; inset: 0 0 var(--foot); }
+.pages { height: 100%; }
+.edge, .side, .turn { display: none; }
+.paper.opening { width: min(100vw - 20px, (var(--tall) - 16px) * var(--shape)) !important; }
+
+.deck { position: absolute; z-index: 3; inset: auto 0 0; height: var(--foot); padding: 0 max(8px, 50vw - 330px) env(safe-area-inset-bottom) max(16px, 50vw - 322px); display: flex; align-items: center; gap: 4px; background: var(--paper); border-top: 1px solid var(--fine); }
+.where { flex: 1; min-width: 0; min-height: 48px; display: grid; align-content: center; white-space: nowrap; }
+.where b { font-size: 1.125rem; line-height: 1.2; } .where small { font-size: .875rem; line-height: 1.25; color: var(--soft); font-variant-numeric: lining-nums; }
+.item { min-width: 58px; min-height: 52px; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: .8125rem; line-height: 1.2; white-space: nowrap; } .item svg { color: var(--link); width: 23px; height: 23px; }
+.item span { font-variant-numeric: lining-nums; }
+.item.cart::before, .item.cart::after { left: -3px; right: -2px; }
+
+.panel { position: absolute; z-index: 2; inset: auto 0 var(--foot); max-height: 56svh; display: flex; flex-direction: column; background: var(--paper); border-top: 1px solid var(--fine); translate: 0 calc(100% + 1px); visibility: hidden; transition: translate var(--move), visibility .4s; }
+.panel.open { translate: 0 0; visibility: visible; }
+.text { min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 16px max(16px, 50vw - 322px) 4px; font-size: 1.125rem; line-height: 1.48; }
+.gone { inset: 16px max(16px, 50vw - 322px) auto; }
+.one + .one { margin-top: 12px; }
+.one { position: relative; } .one > .no { --d: 27px; left: 0; top: 0; } .one:has(> .no) { padding-left: 38px; }
+.how { flex: none; padding: 0 max(8px, 50vw - 330px) 8px max(16px, 50vw - 322px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.how h2 { font-size: 1.0625rem; color: var(--soft); } [data-print="warsh"] .how { display: none; }
+.how .times span { width: 44px; height: 46px; font-size: 1.125rem; color: var(--soft); }
+.how .times span::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 7px; height: 1.6px; background: var(--say); scale: 0 1; transition: scale var(--move); }
+.how .times :checked + span { color: var(--say); } .how .times :checked + span::after { scale: 1 1; }
+.how .also { flex: 1 0 100%; display: flex; gap: 26px; } .also label { min-height: 40px; } .also label.off { display: none; }
+
+[data-print="warsh"] :is(.deck, .main) .voice, [data-print="warsh"] .main.voice { display: none; }
+
+/* 1, White: words alone, on the page's own white */
+[data-design="white"] .names, [data-design="white"] .no.foot { display: none !important; }
+[data-design="white"] .band > i { display: none !important; }
+[data-design="white"] .band b { color: var(--say) !important; font-size: calc(var(--line) * .076) !important; }
+[data-design="white"][data-print="indopak"] .band b { background: var(--say) !important; }
+[data-design="white"] .deck { border: 0; }
+[data-design="white"] .deck { gap: 0; } [data-design="white"] .deck b { font-size: 1.0625rem; } [data-design="white"] .deck .item { min-width: 0; padding: 0 clamp(4px, 2vw, 14px); font-size: clamp(.9375rem, 4.2vw, 1.0625rem); } [data-design="white"] .deck .item svg { display: none !important; }
+[data-design="white"] .deck [data-do="repeat"] { color: var(--say); }
+
+/* 2, Book: one page of the open book, dark towards its fold, with the leaves under it at its other edge */
+[data-design="book"] .stage { --top: 30px; --low: 24px; --shade: 146, 96, 28; } :root.dark [data-design="book"] .stage { --shade: 4, 6, 16; }
+[data-design="book"] .print { background-image: linear-gradient(to var(--fold, right), rgba(var(--shade), .2), rgba(var(--shade), .07) 7px, rgba(var(--shade), .025) 20px, rgba(var(--shade), 0) 44px), linear-gradient(to right, transparent 1px, var(--fine) 1px 2px, transparent 2px 4px, var(--fine) 4px 5px, transparent 5px); background-repeat: no-repeat; background-size: 100% 100%, 5px 100%; background-position: 0 0, var(--rimmed, 100%) 0; }
+[data-design="book"] .print.even { --fold: left; --rimmed: 0%; }
+[data-design="book"] .seal .no { --d: 38px; position: relative; } [data-design="book"] .seal .no i { font: 17px/1 Book; font-variant-numeric: lining-nums; }
+[data-design="book"] .deck .seal { gap: 0; }
+[data-design="book"] .panel { bottom: 0; }
+
+/* 3, Colour: the coloured sheet is at the foot. Two lines of the meaning stand on it, and a tap
+   opens the rest of it. */
+[data-design="colour"] {
+  .stage { --foot: calc(134px + env(safe-area-inset-bottom)); --side: min(100vw, 430px); }
+  .names, .no.foot { display: none !important; }
+  .panel { --say: #F6E3A8; --soft: rgba(255, 251, 240, .78); --link: #F1DC9B; --count: #1C1916; --high: min(68svh, 470px); inset: auto 0 0; z-index: 3; max-height: none; height: var(--foot); overflow: hidden; translate: none; visibility: visible; border: 0; background: var(--jewel); color: var(--cream); transition: height var(--move);
+    display: grid; grid-template: "head main" 58px "text text" minmax(48px, 1fr) "times times" auto "also also" auto "last last" auto / 1fr auto; padding: 6px max(16px, 50vw - 322px) 0; }
+  .do { display: contents; } .panel > :not(.garden) { position: relative; z-index: 1; }
+  header { grid-area: head; align-self: center; display: flex; align-items: baseline; gap: clamp(6px, 2.4vw, 10px); white-space: nowrap; min-width: 0; }
+  .name { font-size: clamp(1.1875rem, 5.6vw, 1.375rem); line-height: 1.2; min-height: 44px; } .name svg { display: none; } header [data-show="english"] { display: none; } header p { color: var(--soft); font-size: clamp(.8125rem, 3.8vw, .9375rem); font-variant-numeric: lining-nums; }
+  .main { grid-area: main; display: flex; align-items: center; gap: 4px; }
+  .main button { display: flex; align-items: center; gap: 8px; height: 44px; font-size: 1.0625rem; } .main [data-do="listen"] { width: clamp(40px, 12vw, 48px); justify-content: center; order: -1; } .main [data-do="listen"] span { display: none; }
+  .main .big { background: linear-gradient(112deg, rgba(255, 247, 212, .7), rgba(255, 247, 212, 0) 24% 50%, rgba(255, 247, 212, .5) 68%, rgba(255, 247, 212, 0) 88%), image-set(url("art/leaf.webp") 2x); color: #1C1916; padding: 0 16px 0 12px; border-radius: 3px; min-width: 112px; }
+  .main .count { order: -2; font-size: .9375rem; } &:not([data-sound="idle"]) header p { display: none; }
+  .text { grid-area: text; padding: 0 40px 0 0; overflow: hidden; cursor: pointer; font-size: 1.0625rem; line-height: 24px; } .gone { inset: 0 40px auto 0; }
+  .more { grid-area: text; justify-self: end; align-self: start; width: 44px; height: 48px; margin-right: -12px; display: grid; place-content: center; color: var(--link); } .more svg { rotate: 180deg; transition: rotate var(--move); }
+  .times, .also, .last { opacity: 0; visibility: hidden; transition: opacity var(--tap), visibility .25s; }
+  .one > .no { display: none; } .one:has(> .no) { padding: 0; } .one > :not(p), .by { display: none; } .one:nth-of-type(n + 2) { display: none; } .one p { max-height: 48px; overflow: hidden; text-wrap: wrap; }
+  .times { grid-area: times; margin: 10px 0 0 -8px; } .also { grid-area: also; display: flex; gap: 26px; } .last { grid-area: last; display: flex; justify-content: center; gap: 30px; margin-bottom: calc(var(--side) * .16); } .last button { min-height: 44px; }
+  .times span { width: 46px; height: 46px; font-size: 1.1875rem; isolation: isolate; }
+  .garden { opacity: 0; transition: opacity var(--tap); inset: auto 0 auto; top: calc(var(--high) - var(--side) * var(--climb, .345)); }
+  &[data-print="classic"] { --climb: .2; } &[data-print="warsh"] { --climb: .2; } &[data-print="indopak"] { --climb: .16; }
+  .thread { grid-area: text; align-self: start; margin-top: -8px; }
+}
+[data-design="colour"][data-reading="yes"] {
+  .panel { height: var(--high); } .more svg { rotate: 0deg; } .times, .also, .last { opacity: 1; visibility: visible; }
+  .garden { opacity: 1; }
+  .text { mask: linear-gradient(to top, transparent, #000 28px); overflow-y: auto; cursor: auto; font-size: 1.1875rem; line-height: 1.45; } .one p { max-height: none; text-wrap: pretty; } .one:nth-of-type(n) { display: block; } .one > .no { display: grid; position: relative; } .one > details, .by { display: block; } .by { padding-bottom: 28px; }
+}
+[data-print="warsh"] :is(.panel, .how) :is(.times, .also) { display: none !important; }
+@media (min-width: 600px) { [data-design="colour"][data-print] { --climb: .16; } [data-design="colour"][data-print="madina"] .garden { display: none; } [data-design="colour"] .panel { --high: min(68svh, 380px); } [data-design="colour"][data-print="warsh"] .panel { --high: min(68svh, 310px); } }
+@media (max-height: 519px) and (min-aspect-ratio: 1/1) { [data-design="colour"] { .panel { --high: 92svh; } .garden { display: none; } .last { margin-bottom: 0; } } }
+
+/* 4, Large: the page's own white, and how many times stands under the meaning, between the lines */
+[data-design="large"] { .print:has(.opening) { padding-block: 6px; } .stage { --low: 44px; --line: min(100vw - 28px, 720px); } .names, .panel { display: none !important; } .print { padding-block: 10px 2px; }
+  .note { max-width: var(--line); padding: 8px 0 14px; font-size: 1.1875rem; line-height: 1.45; } .by { margin-top: 6px; } .how { padding: 0; } .how .times { margin-left: -14px; } [data-print] & .names { display: none; } }
+@media (max-height: 519px) and (min-aspect-ratio: 1/1) { [data-design="large"] .print { overflow: visible; } }
+
+/* 5, Marks: the app's bar, and over it one thing at a time: the meaning, a word, or the box of Repeat */
+[data-design="marks"] { .names, .no.foot { display: none !important; }
+  .rail, .shut { display: none; } .note { display: contents; }
+  .deck { border: 0; gap: 0; padding-right: max(2px, 50vw - 334px); } @media (max-width: 350px) { .deck { zoom: .86; height: calc(var(--foot) / .86); gap: 4px; } } .where b { font-size: clamp(.875rem, 4.2vw, 1.125rem); } &[data-long] .where b { font-size: clamp(.75rem, 3.6vw, 1.125rem); } .where small { font-size: clamp(.8125rem, 3.5vw, .875rem); } .item { min-width: clamp(42px, 12vw, 58px); }
+  .again { margin: 0 clamp(2px, 1vw, 8px); font-size: clamp(.875rem, 4vw, 1rem); } .again [data-do="repeat"] { width: 4.1em; padding-left: 5px; text-align: center; } .again [data-do="times"] { width: 4.9em; padding-right: 5px; gap: 1px; }
+  .beads { --d: 7px; }
+  .panel { border-top: 0; box-shadow: 0 -1px 0 var(--fine); max-height: 50svh; } &[data-sheet="times"] .panel { max-height: 76svh; overflow-y: auto; scrollbar-width: none; }
+  &[data-sheet="times"] :is(.which, .text), &:not([data-sheet="times"]) .how { display: none; } &[data-sheet="times"] .panel { background: none; box-shadow: none; translate: 0 0; transition: visibility .3s, translate var(--move); }
+  .panel .how { transition: opacity var(--come), translate var(--come); position: relative; isolation: isolate; @starting-style { opacity: 0; translate: 0 24px; } }
+  .panel:not(.open) .how { opacity: 0; translate: 0 24px; }
+  .which { flex: none; justify-content: space-between; padding: 8px max(16px, 50vw - 322px) 0; margin-bottom: -10px; } .which b { color: var(--soft); }
+  .text { padding-bottom: 20px; margin-bottom: -4px; mask: linear-gradient(to top, transparent, #000 20px); } .word { padding-top: 2px; } .word + .by { text-align: center; }
+  @media (max-height: 519px) and (min-aspect-ratio: 1/1) { .print { padding-block: 18px 12px; transition: padding-bottom var(--move); } .stage:has(.panel.open) .print { padding-bottom: 60svh; transition: none; } &:not([data-sheet="times"]) .panel { max-height: 42svh; } }
+  .how { display: block; width: min(100% - 16px, 440px); margin: 0 auto 6px; padding: 22px 18px 8px; }
+  .choice button { font-size: .875rem; } .ends, .ends button { font-size: .9375rem; }
+  /* the lines that must make room go first, and come back last: nothing is laid over a word */
+  .lines > * { transition: opacity .2s .2s; } .lines > .hid { opacity: 0; transition: opacity .12s; }
+  @media (prefers-reduced-motion: no-preference) { .panel.open, .panel.open .how { transition-delay: .12s; } } }
+
+/* 6, Flowers: a row of them stands between the page and the controls */
+[data-design="flowers"] { .names, .no.foot, .garden { display: none !important; } .deck { border: 0; height: calc(62px + env(safe-area-inset-bottom)); }
+  @media (min-height: 700px) { .stage { --foot: calc(62px + env(safe-area-inset-bottom) + var(--bed)); --bed: calc(min(100vw, 620px) * .18); }
+    .panel { bottom: calc(62px + env(safe-area-inset-bottom)); }
+    .stage::after { content: ""; position: absolute; z-index: 1; bottom: calc(60px + env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; width: min(100vw - 12px, 620px); height: var(--bed); background: url("art/side-madina-row.webp") 50% 100% / 100% auto no-repeat; pointer-events: none; }
+    &[data-print="classic"] .stage::after { background-image: url("art/side-classic-row.webp"); } &[data-print="indopak"] .stage::after { background-image: url("art/side-indopak-row.webp"); } &[data-print="warsh"] .stage::after { background-image: url("art/side-warsh-row.webp"); } } } }

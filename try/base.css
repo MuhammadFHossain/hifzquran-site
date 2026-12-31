@@ -1,0 +1,224 @@
+/* What the three designs share: each print's own colours, and the two small lists. */
+@font-face { font-family: IndopakWord; src: url("type/indopak-word.ttf") format("truetype"); font-display: block; }
+@property --led { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --ring { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --high { syntax: "<length>"; inherits: true; initial-value: 0px; }
+:root {
+  color-scheme: light;
+  --paper: #FFF; --card: #FFF; --ink: #22271F; --soft: #6A6353; --link: #86621F; --juz: #8A6618; --gold: #C49641; --fine: #EADFC6;
+  --jewel: #1F3479; --say: var(--jewel); --cream: #FFFBF0;
+  --over: rgba(214, 160, 40, .09); --held: rgba(214, 160, 40, .17); --on: rgba(214, 160, 40, .32);
+  --mark: url("art/mark.webp"); --number: #1F3479; --heart: #FFF;
+  --tap: .25s; --move: .4s cubic-bezier(.35, .1, .2, 1); --calm: cubic-bezier(.3, .6, .2, 1); --come: .4s var(--calm);
+}
+:root.cream { --paper: #FDF6E5; --card: #FFFEFA; --heart: #FFFCF2; --over: rgba(168, 132, 47, .08); --held: rgba(168, 132, 47, .15); --on: rgba(168, 132, 47, .28); }
+:root.dark {
+  color-scheme: dark;
+  --paper: #161D3A; --card: #1E2750; --ink: #FBF5E6; --soft: #C3BDAC; --link: #E9C979; --juz: #E2C57E; --gold: #E9C979; --fine: #33407A;
+  --say: #F1DC9B; --over: rgba(90, 120, 214, .13); --held: rgba(90, 120, 214, .25); --on: rgba(90, 120, 214, .42); --mark: url("art/mark-night.webp"); --number: #F1DC9B;
+}
+:root:has([data-print="classic"]) { --jewel: #0E3B43; --ink: #171C1D; --number: #0E3B43; --rings: url("art/rings-classic.webp"); }
+:root.dark:has([data-print="classic"]) { --paper: #0B2126; --card: #10313A; --ink: #EFE8D4; --fine: #23474F; --over: rgba(53, 151, 168, .13); --held: rgba(53, 151, 168, .25); --on: rgba(53, 151, 168, .42); --number: var(--ink); --heart: #0B2126; --rings: url("art/rings-classic-night.webp"); }
+:root:has([data-print="indopak"]) { --jewel: #1F5140; --mark: url("art/mark-indopak.svg"); --number: var(--ink); }
+:root.dark:has([data-print="indopak"]) { --paper: #0D251D; --card: #13322A; --soft: #C2C6B8; --fine: #2B5A48; --over: rgba(63, 165, 127, .13); --held: rgba(63, 165, 127, .25); --on: rgba(63, 165, 127, .42); --mark: url("art/mark-indopak-night.svg"); }
+:root:has([data-print="warsh"]) { --jewel: #5E211B; --ink: #1E1713; --number: #1E1713; --rings: url("art/rings-warsh.webp"); }
+:root.dark:has([data-print="warsh"]) { --paper: #210E0D; --card: #2E1513; --ink: #F1E6D2; --soft: #CDBFAA; --fine: #5F302A; --over: rgba(208, 101, 90, .13); --held: rgba(208, 101, 90, .25); --on: rgba(208, 101, 90, .42); --number: var(--ink); --heart: #210E0D; --rings: url("art/rings-warsh-night.webp"); }
+
+@keyframes gleam { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+@keyframes come { from { opacity: 0; } } @keyframes weave { from { clip-path: inset(-9px 50%); } to { clip-path: inset(-9px 0); } } @keyframes bloom { from { opacity: 0; scale: .35; } 62% { opacity: 1; } }
+:root { --hair: rgba(176, 128, 44, .55); --vine: var(--jewel); --gilt: #B98A36; --bright: #EDC25A; } :root.dark { --hair: rgba(196, 150, 65, .62); --gilt: #D5AE5E; --bright: #FFF0BF; --vine: #8EA3E6; } :root.dark:has([data-print="classic"]) { --vine: #6FB4BF; } :root.dark:has([data-print="indopak"]) { --vine: #7DBD9F; } :root.dark:has([data-print="warsh"]) { --vine: #DB9384; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; height: 100%; background: var(--paper); }
+body { height: 100%; overflow: hidden; background: var(--paper); font: 1.0625rem/1.5 Book, Georgia, serif; font-synthesis: none; color: var(--ink); -webkit-tap-highlight-color: transparent; }
+h2, b { font-weight: 400; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer; touch-action: manipulation; }
+button, label, .deck { -webkit-user-select: none; user-select: none; }
+a { color: inherit; }
+svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; display: block; }
+svg .fill { fill: currentColor; stroke: none; }
+:focus { outline: 0; }
+[data-keys] :focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; list-style: none; padding: 0; }
+[hidden] { display: none !important; }
+.stage { --per: 1; --dense: 9.6; --least: 0px; --rim: 0px; --bleed: 0px; position: relative; height: 100%; overflow: clip; }
+
+.pages { display: flex; direction: rtl; align-items: stretch; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; transition: translate var(--move); }
+.pages::-webkit-scrollbar { display: none; }
+.print { direction: ltr; flex: 0 0 100%; display: grid; place-content: center; scroll-snap-align: center; scroll-snap-stop: always; position: relative; }
+[data-do]:disabled { visibility: hidden; }
+[data-do]:active, .list button:active { opacity: .7; }
+/* one word or sign in two states: what a press will do */
+.if-on { display: none; }
+[data-does="repeat"][data-sound="on"] [data-do="repeat"] :is(.if-on), [data-does="listen"][data-sound="on"] [data-do="listen"] .if-on { display: block; }
+[data-does="repeat"][data-sound="on"] [data-do="repeat"] .if-off, [data-does="listen"][data-sound="on"] [data-do="listen"] .if-off { display: none; }
+/* the Warsh print is for reading: its words are another reading than the voice here */
+[data-print="warsh"] .voice { visibility: hidden; }
+
+/* the meaning's words */
+.text { position: relative; }
+.one p { text-wrap: pretty; hanging-punctuation: first; }
+.gone { position: absolute; inset: 0 0 auto; pointer-events: none; }
+sup { font-size: .68em; line-height: 0; color: var(--link); }
+.noted { white-space: nowrap; }
+.by { color: var(--soft); font-size: .9375rem; margin-top: 10px; }
+details { color: var(--soft); font-size: .9375rem; line-height: 1.5; }
+summary { width: fit-content; min-height: 36px; display: flex; align-items: center; cursor: pointer; color: var(--link); list-style: none; }
+summary::-webkit-details-marker { display: none; }
+details p { white-space: pre-line; padding-bottom: 8px; }
+
+/* how many times, and two things to add */
+.times { display: flex; }
+.times label, .also label { position: relative; cursor: pointer; }
+.times input, .also input, .list input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.times span { position: relative; display: grid; place-content: center; font-variant-numeric: lining-nums; transition: color var(--tap); }
+[data-keys] :is(.times, .also, .list) label:has(:focus-visible) { outline: 2px solid var(--link); border-radius: 4px; }
+.also label { display: flex; align-items: center; gap: 10px; transition: opacity var(--tap); }
+.also label.off { visibility: hidden; }
+.also i { position: relative; flex: none; width: 18px; height: 18px; border: 1.4px solid var(--say); border-radius: 50%; }
+.also i::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--say); scale: 0; transition: scale var(--tap); }
+.also :checked + i::after { scale: 1; }
+
+/* the two small lists: where to go, and which print */
+.list { inset: auto; margin: 0; padding: 10px 8px; min-width: 232px; max-width: calc(100vw - 24px); max-height: min(560px, 100svh - 24px); overflow-y: auto; scrollbar-width: none; border: 1px solid var(--hair); border-radius: 24px; background: var(--card); color: var(--ink); opacity: 0; transition: opacity var(--tap), overlay var(--tap) allow-discrete, display var(--tap) allow-discrete; }
+.list:popover-open { opacity: 1; }
+#places { overflow: hidden; padding-bottom: 0; &:popover-open { display: flex; } } #list { flex: 1; overflow-y: auto; scrollbar-width: none; padding-bottom: 26px; mask: linear-gradient(to top, transparent, #000 34px); }       /* no name is cut through: the last one fades, as the meaning does */
+@starting-style { .list:popover-open { opacity: 0; } }
+.list :is(button, label) { position: relative; width: 100%; min-height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 14px; border-radius: 15px; cursor: pointer; }
+.list span { flex: 1; }
+.list small { font-size: 1rem; color: var(--soft); }
+@media (hover: hover) { .list :is(button, label):hover { background: var(--over); } }
+.list label:has(:checked) { background: var(--held); }
+.list i { flex: none; width: 46px; height: 26px; border-radius: 4px; background: center / auto 190% no-repeat; }
+/* each print by a piece of its own title, the same that stands on its pages */
+.list .madina { background: url("art/band.webp") -4px 0 / auto 100% no-repeat, image-set(url("art/leaf.webp") 2x); } .list .classic { background: url("art/band-classic-1.webp") -8px 0 / auto 100% no-repeat; } .list .indopak { background: url("art/band-indopak.webp") -51px 0 / auto 100% no-repeat; } .list .warsh { background: url("art/band-warsh-0.webp") -243px 0 / auto 100% no-repeat; }
+/* white, the warm paper of the book, or the night of the print: three small pages, as in the app */
+.papers { display: flex; gap: 4px; padding: 0 4px; } .papers label { flex: 1; width: auto; padding: 8px 6px 5px; flex-direction: column; gap: 4px; font-size: .875rem; line-height: 1.3; } .papers i { width: 100%; height: 34px; border-radius: 9px; background: #FFF; box-shadow: inset 0 0 0 1px var(--hair); }
+.papers [value="paper"] + i { background: #FDF6E5; } .papers [value="dark"] + i { background: #161D3A; } [data-print="classic"] .papers [value="dark"] + i { background: #0B2126; } [data-print="indopak"] .papers [value="dark"] + i { background: #0D251D; } [data-print="warsh"] .papers [value="dark"] + i { background: #210E0D; }
+.list hr { border: 0; height: 1px; margin: 8px 12px; background: var(--fine); }
+.tick { width: 15px !important; height: 8px !important; margin: -6px 6px 0 0; rotate: -45deg; border: solid var(--say); border-width: 0 0 2px 2px; border-radius: 0 !important; opacity: 0; transition: opacity var(--tap); }
+:checked ~ .tick { opacity: 1; }
+body:not([data-print="madina"]) .rules { display: none; }
+#app { padding: 24px 26px; width: 340px; }
+#app h2 { font-size: 1.5rem; line-height: 1.2; } #app :is(h2, p) { text-wrap: balance; } #app p { margin-top: 6px; color: var(--soft); }
+#app .stores { display: flex; gap: 10px; margin: 18px 0 10px; } #app img { display: block; height: 42px; width: auto; }
+#app .stores a { flex: none; }
+
+#say:not(.sr) { position: fixed; z-index: 9; inset: 0 0 auto; padding: 12px 20px; text-align: center; background: var(--jewel); color: var(--cream); }
+/* the leaf that turns, and the shade on it */
+.turning, .veil { pointer-events: none; }
+.strip { position: absolute; top: 0; height: 100%; overflow: hidden; backface-visibility: hidden; contain: strict; }
+.whole { position: absolute; top: 0; height: 100%; }
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .4s; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01s !important; animation-duration: .01s !important; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; } }
+@media (prefers-reduced-motion: no-preference) { :root:not([data-tint]):has([data-design="marks"]) { &::view-transition { background: var(--paper); } &::view-transition-old(root), &::view-transition-new(root) { mix-blend-mode: normal; animation: spread .6s cubic-bezier(.45, .1, .35, 1) both; }
+  &::view-transition-old(root) { mask: radial-gradient(circle at var(--at), transparent calc(var(--ring) + var(--bare) - 60px), #000 calc(var(--ring) + var(--bare))); } &::view-transition-new(root) { mask: radial-gradient(circle at var(--at), #000 calc(var(--ring) - 60px), transparent var(--ring)); } } }
+@keyframes spread { from { --ring: 0px; } to { --ring: var(--reach); } }
+.pick { display: flex !important; align-items: center; gap: 5px; } .pick svg { width: 15px; height: 15px; color: var(--link); margin-top: .2em; }
+
+/* 3, Colour: its painted foot, and the number of times in the print's own mark */
+[data-design="colour"] {
+.garden { position: absolute; inset: auto 0 0; height: calc(var(--side) * .46); background: url("art/foot-madina.webp") 50% 0 / var(--side) auto; background-repeat: round no-repeat; }
+#looks .light { display: none; }
+&[data-print="classic"] .garden { height: calc(var(--side) * .41); background-image: url("art/foot-classic.webp"); }
+&[data-print="warsh"] .garden { height: calc(var(--side) * .405); background-image: url("art/foot-warsh.webp"); }
+&[data-print="indopak"] .garden { height: calc(var(--side) * .2213); background-image: url("art/foot-indopak.webp"); }
+.times span::before { content: ""; position: absolute; z-index: -1; inset: 2px; background: var(--mark) center / 100%; opacity: 0; scale: .86; transition: opacity var(--tap), scale var(--tap); }
+&:is([data-print="classic"], [data-print="warsh"]) .times span::before { inset: -1px; background: var(--rings) 0 0 / 600% 400%, radial-gradient(closest-side, var(--cream) 74%, transparent 76%); }
+.times :checked + span { color: var(--count); font-size: 1.125rem; } .times :checked + span::before { opacity: 1; scale: 1; }
+.thread { display: block; height: 2px; margin-bottom: 16px; overflow: hidden; } .thread i { display: block; height: 100%; background: var(--link); transform: scaleX(0); transform-origin: left; }
+}
+
+/* 4, Large: the pages run down, and between the lines there is room for the meaning */
+[data-design="large"] {
+.pages { position: absolute; inset: 0; flex-direction: column; direction: ltr; overflow: hidden auto; scroll-snap-type: none; overscroll-behavior: contain; overflow-anchor: none; }
+.print { flex: none; justify-items: center; padding-block: 18px 6px; } .print:has(.opening) { padding-block: 3svh; } .print:last-child { padding-bottom: 30svh; }
+.gap { width: 100%; overflow: hidden; direction: ltr; margin-inline: 0 !important; padding: 0 !important; border: 0 !important; font: 1.125rem/1.5 Book, Georgia, serif; white-space: normal; color: var(--ink); -webkit-user-select: text; user-select: text; cursor: auto; -webkit-font-smoothing: auto; }
+.note { margin-inline: auto; } .one { position: relative; } .one + .one { margin-top: 14px; } .one > .no { --d: 32px; position: relative; margin-bottom: 4px; }
+}
+
+/* 5, Marks: the app's own Repeat, and the meaning of a word held */
+[data-design="marks"] {
+.which { display: flex; align-items: center; gap: 18px; font-variant-numeric: lining-nums; } .which button { min-height: 40px; color: var(--link); }
+/* the app's own cartouche: a line of gold, and its colour */
+.cart { --t: 12px; --cart: calc(var(--t) * 1) 0%, calc(var(--t) * 0.717) 1.738%, calc(var(--t) * 0.555) 6.406%, calc(var(--t) * 0.477) 13.184%, calc(var(--t) * 0.444) 21.25%, calc(var(--t) * 0.417) 29.785%, calc(var(--t) * 0.36) 37.969%, calc(var(--t) * 0.234) 44.98%, calc(var(--t) * 0) 50%, calc(var(--t) * 0.234) 55.02%, calc(var(--t) * 0.36) 62.031%, calc(var(--t) * 0.417) 70.215%, calc(var(--t) * 0.444) 78.75%, calc(var(--t) * 0.477) 86.816%, calc(var(--t) * 0.555) 93.594%, calc(var(--t) * 0.717) 98.262%, calc(var(--t) * 1) 100%, calc(100% - var(--t) * 1) 100%, calc(100% - var(--t) * 0.717) 98.262%, calc(100% - var(--t) * 0.555) 93.594%, calc(100% - var(--t) * 0.477) 86.816%, calc(100% - var(--t) * 0.444) 78.75%, calc(100% - var(--t) * 0.417) 70.215%, calc(100% - var(--t) * 0.36) 62.031%, calc(100% - var(--t) * 0.234) 55.02%, calc(100% - var(--t) * 0) 50%, calc(100% - var(--t) * 0.234) 44.98%, calc(100% - var(--t) * 0.36) 37.969%, calc(100% - var(--t) * 0.417) 29.785%, calc(100% - var(--t) * 0.444) 21.25%, calc(100% - var(--t) * 0.477) 13.184%, calc(100% - var(--t) * 0.555) 6.406%, calc(100% - var(--t) * 0.717) 1.738%, calc(100% - var(--t) * 1) 0%; position: relative; isolation: isolate; }
+.cart::before, .cart::after { content: ""; position: absolute; z-index: -1; inset: 0; clip-path: polygon(var(--cart)); background: var(--gold); transition: background var(--tap); } .cart::after { inset: 1.3px; background: var(--fill); }
+.up { --cart: 0% calc(var(--t) * 1), 1.738% calc(var(--t) * 0.717), 6.406% calc(var(--t) * 0.555), 13.184% calc(var(--t) * 0.477), 21.25% calc(var(--t) * 0.444), 29.785% calc(var(--t) * 0.417), 37.969% calc(var(--t) * 0.36), 44.98% calc(var(--t) * 0.234), 50% calc(var(--t) * 0), 55.02% calc(var(--t) * 0.234), 62.031% calc(var(--t) * 0.36), 70.215% calc(var(--t) * 0.417), 78.75% calc(var(--t) * 0.444), 86.816% calc(var(--t) * 0.477), 93.594% calc(var(--t) * 0.555), 98.262% calc(var(--t) * 0.717), 100% calc(var(--t) * 1), 100% calc(100% - var(--t) * 1), 98.262% calc(100% - var(--t) * 0.717), 93.594% calc(100% - var(--t) * 0.555), 86.816% calc(100% - var(--t) * 0.477), 78.75% calc(100% - var(--t) * 0.444), 70.215% calc(100% - var(--t) * 0.417), 62.031% calc(100% - var(--t) * 0.36), 55.02% calc(100% - var(--t) * 0.234), 50% calc(100% - var(--t) * 0), 44.98% calc(100% - var(--t) * 0.234), 37.969% calc(100% - var(--t) * 0.36), 29.785% calc(100% - var(--t) * 0.417), 21.25% calc(100% - var(--t) * 0.444), 13.184% calc(100% - var(--t) * 0.477), 6.406% calc(100% - var(--t) * 0.555), 1.738% calc(100% - var(--t) * 0.717), 0% calc(100% - var(--t) * 1); }
+/* what is open stands on gold leaf */
+button.item.cart { --t: 10px; --fill: image-set(url("art/leaf.webp") 2x); &::before, &::after { opacity: 0; transition: opacity var(--tap); } &[aria-pressed="true"] { &, & svg { color: #1C1916; } &::before, &::after { opacity: 1; } } }
+/* Repeat in one cartouche with how many times: the word starts at once, the number opens the box */
+.again { --fill: var(--jewel); color: var(--cream); flex: none; display: flex; height: 44px; } .again button { height: 100%; text-align: center; font-variant-numeric: lining-nums; white-space: nowrap; }
+.again [data-do="times"] { position: relative; display: flex; align-items: center; justify-content: center; } .again [data-do="times"]::before { content: ""; position: absolute; left: 0; top: 11px; bottom: 11px; width: 1px; background: var(--gold); }
+.again svg { width: 15px; height: 15px; stroke-width: 1.9; transition: rotate var(--tap); } .again [aria-expanded="true"] svg { rotate: 180deg; }
+/* the app's gold beads: heard, sounding, to come */
+.mult { display: grid; align-items: center; justify-items: center; } .mult > * { grid-area: 1 / 1; }
+.beads { --d: 9px; display: flex; gap: calc(var(--d) * .42); opacity: 0; transition: opacity var(--tap); } &:not([data-beads=""]) .beads { opacity: 1; } &[data-beads="many"] .beads { --d: 6.6px; }
+.beads b { flex: none; position: relative; width: var(--d); height: var(--d); border-radius: 50%; box-shadow: inset 0 0 0 1px #C49641; } .beads .none { display: none; } .beads .sounds { box-shadow: inset 0 0 0 1.2px #F1DC9B; }
+.beads b::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFFBF0, #E2BC62 45%, #B98A36 90%); scale: 0; transition: scale .4s cubic-bezier(.35, .1, .2, 1); } .beads .heard::after { scale: 1; } .beads .sounds::after { scale: .52; }
+/* what a hand does here is answered at once: a press gives, and what it starts moves */
+:is(.item, .again button, .name, .where, .choice button, .step button, .ends button, .back, .shut, .turn, .list button, .stores a) { transition: scale var(--tap), opacity var(--tap), color var(--tap); &:active { scale: .98; opacity: .82; transition-duration: .12s; } }       /* a press, as in the app: a little dimmer, a little smaller, and nothing springs */
+.both { display: grid; } .both svg { display: block !important; grid-area: 1 / 1; transition: opacity .15s; } .both .if-on { opacity: 0; }
+&[data-does="repeat"][data-sound="on"] [data-do="repeat"], &[data-does="listen"][data-sound="on"] [data-do="listen"] { .if-on { opacity: 1; transition-delay: .12s; } .if-off { opacity: 0; } }
+/* under the mouse the gold leaf shows through the paper, and light goes once over the mark */
+@media (hover: hover) { button.item.cart:not([aria-pressed="true"]):hover { &::before, &::after { opacity: .2; } :root.dark & { &::before { opacity: 0; } &::after { opacity: .1; } } } .turn svg { transition: translate var(--come); } .next:hover svg { translate: -3px 0; } .prev:hover svg { translate: 3px 0; } .stores a { transition: scale var(--tap), opacity var(--tap), color var(--tap); &:hover { color: #F1DC9B; } } }
+@media (prefers-reduced-motion: no-preference) { @media (hover: hover) { .item:hover .app-mark { animation: gleam .9s ease-in-out; } } .grown.grows .app-mark { animation: gleam .9s ease-in-out; } }
+/* the box: in the colour of the button it opens from, in a line of gold leaf */
+.how { color: var(--cream); padding: 22px 18px 8px; }
+.how::before { content: ""; position: absolute; z-index: -1; inset: 0 0 calc(-1 * var(--over, 0px)); border: 4px solid transparent; border-radius: 36px; background: linear-gradient(var(--jewel) 0 0) padding-box, image-set(url("art/leaf.webp") 2x) border-box; }
+.how h2 { font-size: 1.1875rem; line-height: 1.3; text-align: center; font-variant-numeric: lining-nums; color: var(--cream); } .how h3 { font-size: .8125rem; line-height: 1.3; margin: 10px 0 5px 8px; }
+.choice { --fill: color-mix(in srgb, var(--jewel), #000 42%); display: flex; padding: 0 5px; margin-top: 8px; } h3 + .choice { margin-top: 0; }
+.choice button { position: relative; flex: 1 1 0; text-align: center; height: 38px; font-size: .8125rem; line-height: 1.1; white-space: nowrap; font-variant-numeric: lining-nums; transition: color var(--tap); } .choice:is([data-set="often"], [data-set="join"]) button { height: 44px; } .choice:is([data-set="turn"], [data-set="long"]) button { flex-basis: auto; }
+.choice [aria-pressed="true"] { color: var(--jewel); }
+/* one leaf of gold, which slides from one part to the next */
+.choice i { position: absolute; z-index: -1; inset: 4px auto 4px var(--x); width: var(--w); --t: 7px; --cart: calc(var(--t) * 1) 0%, calc(var(--t) * 0.717) 1.738%, calc(var(--t) * 0.555) 6.406%, calc(var(--t) * 0.477) 13.184%, calc(var(--t) * 0.444) 21.25%, calc(var(--t) * 0.417) 29.785%, calc(var(--t) * 0.36) 37.969%, calc(var(--t) * 0.234) 44.98%, calc(var(--t) * 0) 50%, calc(var(--t) * 0.234) 55.02%, calc(var(--t) * 0.36) 62.031%, calc(var(--t) * 0.417) 70.215%, calc(var(--t) * 0.444) 78.75%, calc(var(--t) * 0.477) 86.816%, calc(var(--t) * 0.555) 93.594%, calc(var(--t) * 0.717) 98.262%, calc(var(--t) * 1) 100%, calc(100% - var(--t) * 1) 100%, calc(100% - var(--t) * 0.717) 98.262%, calc(100% - var(--t) * 0.555) 93.594%, calc(100% - var(--t) * 0.477) 86.816%, calc(100% - var(--t) * 0.444) 78.75%, calc(100% - var(--t) * 0.417) 70.215%, calc(100% - var(--t) * 0.36) 62.031%, calc(100% - var(--t) * 0.234) 55.02%, calc(100% - var(--t) * 0) 50%, calc(100% - var(--t) * 0.234) 44.98%, calc(100% - var(--t) * 0.36) 37.969%, calc(100% - var(--t) * 0.417) 29.785%, calc(100% - var(--t) * 0.444) 21.25%, calc(100% - var(--t) * 0.477) 13.184%, calc(100% - var(--t) * 0.555) 6.406%, calc(100% - var(--t) * 0.717) 1.738%, calc(100% - var(--t) * 1) 0%; clip-path: polygon(var(--cart)); background: image-set(url("art/leaf.webp") 2x); transition: left .4s var(--calm), width .4s var(--calm); }
+/* under a line of gold, the voice's speed and the door to the rest */
+.ends { display: flex; align-items: center; margin-top: 10px; padding-top: 6px; background: linear-gradient(to right, transparent, color-mix(in srgb, var(--gold) 75%, transparent) 18% 82%, transparent) 0 0 / 100% 1px no-repeat; color: #F1DC9B; font-size: .8125rem; } .ends > span { flex: 1; padding-left: 8px; white-space: nowrap; } .ends button, .back { min-height: 40px; padding: 0 4px; display: flex; align-items: center; gap: 2px; font-size: .8125rem; font-variant-numeric: lining-nums; white-space: nowrap; } .ends button + button { margin-left: 8px; } .how :is(.ends, .back) svg { width: 14px; height: 14px; stroke-width: 1.9; }
+[data-set="long"] button { font-size: clamp(.6875rem, 4.3cqw, .75rem) !important; }
+/* the two ways, a full row each with the app's own words, and a tick at the one that plays */
+.ways { display: block; padding: 0; margin-top: 4px; } .choice.ways button { width: 100%; height: 42px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; font-size: .9375rem; color: var(--cream) !important; } .ways button + button, .ways + * { background: linear-gradient(to right, transparent, color-mix(in srgb, var(--gold) 60%, transparent) 14% 86%, transparent) 0 0 / 100% 1px no-repeat; }
+.ways svg { width: 20px; height: 20px; stroke-width: 1.9; color: #F1DC9B; opacity: 0; transition: opacity var(--tap); } .ways [aria-pressed="true"] svg { opacity: 1; }
+.ways + h3 { margin-top: 0; padding-top: 11px; } .ways + h3[hidden] + .choice { margin-top: 8px; }
+/* what is heard stands in the box where there is room beside the page, and behind More where there is not */
+.rest > [data-row="plan"] { display: none; } @media (max-width: 739px), (max-height: 759px), (max-aspect-ratio: 1/1) { .few > [data-row="plan"] { display: none; } .rest > [data-row="plan"]:not([hidden]) { display: block; } }
+/* what is heard, row by row: the rows where ayat are said together stand on the darker ground of the choices */
+.plan { list-style: none; margin: 0 0 4px; padding: 0; display: grid; font-size: .8125rem; line-height: 1.3; font-variant-numeric: lining-nums; } .plan li { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 31px; align-self: center; padding: 0 8px; } .rest .plan { height: 155px; } .plan .both { border-radius: 9px; background: color-mix(in srgb, var(--jewel), #000 42%); }
+/* what is behind More, one to a line */
+&:not([data-deep="yes"]) .rest, &[data-deep="yes"] .few { display: none; } .few, .rest { animation: come .25s ease-out; } .back { margin: -9px 0 2px -2px; } .back b { font-size: 1.125rem; }
+.row { width: 100%; min-height: 46px; padding-left: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .9375rem; line-height: 1.2; } .row span { text-wrap: balance; }
+.step { flex: none; display: grid; grid-template-columns: 38px 26px 38px; align-items: center; justify-items: center; } .step button { width: 38px; height: 42px; display: grid; place-content: center; } .step svg { width: 20px; height: 20px; } .step b { font-size: 1.125rem; font-variant-numeric: lining-nums; } .step [disabled] { visibility: inherit; opacity: .4; cursor: default; }
+.part { padding-bottom: 6px; } .how .part h3 { margin: 8px 0 6px 8px; }
+.switch i { --t: 9px; --fill: color-mix(in srgb, var(--jewel), #000 42%); flex: none; width: 54px; height: 30px; padding: 0 6px; display: flex; align-items: center; margin-right: 6px; } .switch b { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFFBF0, #E2BC62 45%, #B98A36 90%); transition: translate var(--come); }
+.switch[aria-checked="true"] b { translate: 24px 0; } .switch[aria-checked="false"] b { background: none; box-shadow: inset 0 0 0 1.4px #C49641; } .switch[aria-checked="true"] i { --fill: image-set(url("art/leaf.webp") 2x); } .switch[aria-checked="true"] b { background: radial-gradient(circle at 35% 30%, #FFFFFF, #FFFBF0 50%, #EADFC6 95%); box-shadow: 0 0 0 1px #8A6618; }
+#speeds { min-width: 132px; } #speeds .tick { margin-right: 0; } #speeds label:not(:has(:checked)) .tick { opacity: 0; } #speeds label:has(:checked) .tick { opacity: 1; }
+.choice::after { z-index: -2 !important; } .choice::before { z-index: -3 !important; }
+.list { --out: 0 24px; translate: var(--out); transition: opacity .25s, translate .25s, overlay .25s allow-discrete, display .25s allow-discrete; } .list:popover-open { translate: 0 0; transition: opacity var(--come), translate var(--come), overlay .4s allow-discrete, display .4s allow-discrete; } @starting-style { .list:popover-open { translate: var(--out); } }
+.list label { transition: background var(--tap); }
+.near { stop-color: var(--bright); } .mid { stop-color: color-mix(in srgb, var(--bright), var(--gilt)); } .far { stop-color: var(--gilt); }
+/* the app's vine beside the mark: brown under gold, as there, and it grows as there: the stems in 0.6 s, each flower 0.4 s after the stem has passed it */
+.stems path { fill: none; stroke-linejoin: round; } .stems .edge { stroke: rgba(92, 60, 16, .72); stroke-width: 1.25; } .stems :is(.leaf, .glow) { stroke: url(#leaf-foot); stroke-width: .8; } .stems .glow { stroke: var(--lit); } .grown :is(.mid, .far) { stop-color: var(--bright); stop-opacity: .5; } .grown .far { stop-opacity: 0; } :root.dark .stems .edge { stroke: rgba(8, 10, 28, .62); }
+.grows .stems { animation: weave .6s .4s cubic-bezier(.215, .61, .355, 1) backwards; } .grows .bloom { animation: bloom .4s calc(var(--t) + .4s) cubic-bezier(.215, .61, .355, 1) backwards; }
+/* the app's own mark in one colour, and a light that goes over it once */
+.app-mark { display: block; aspect-ratio: .807; background: linear-gradient(105deg, var(--say) 42%, var(--bright) 50%, var(--say) 58%) 100% 0 / 320% 100%; mask: url("art/app.svg") center / contain no-repeat; }
+/* under the page: the vine grows out from the mark to both edges of the window */
+#app { position: absolute; z-index: 1; top: 100%; left: 0; right: 0; width: auto; padding: 26px 24px max(22px, env(safe-area-inset-bottom)); display: grid; justify-items: center; text-align: center; background: var(--paper); }
+.stage, #app { transition: translate .6s cubic-bezier(.4, .05, .15, 1); } &[data-below] :is(.stage, #app) { translate: 0 calc(-1 * var(--deep)); }
+.grown { justify-self: stretch; margin-inline: -24px; display: grid; place-items: center; overflow: hidden; } .grown > * { grid-area: 1 / 1; } .grown > svg { width: var(--wide); height: auto; overflow: visible; } .grown .app-mark { width: max(6.6vw, 72px); }
+#app h2 { margin-top: 14px; font-size: 1.75rem; line-height: 1.2; } #app p { margin-top: 4px; color: var(--soft); } #app .stores { display: flex; gap: min(14px, 3vw); margin: 18px 0 16px; }
+/* the website's own foot */
+#app nav { display: flex; justify-content: center; gap: min(28px, 5vw); font-size: min(1em, 4.6vw); } #app :is(nav a, .note button) { padding: 9px 0; line-height: 1.4; color: var(--ink); text-decoration: none; transition: color var(--tap); @media (hover: hover) { &:hover { color: var(--say); } } } #app .note { margin: 0; display: flex; align-items: baseline; gap: min(20px, 5vw); max-width: none; white-space: nowrap; font-size: min(.9375rem, 4.2vw); } #app #sources { max-width: 720px; margin-top: 10px; font-size: .9375rem; line-height: 1.5; }
+.stores .cart { --t: 11px; --fill: var(--jewel); color: var(--cream); min-width: min(156px, 40vw); height: 46px; display: flex; align-items: center; justify-content: center; gap: min(9px, 2vw); padding: 0 min(16px, 3vw); font-size: min(1em, 4.6vw); text-decoration: none; svg { height: 20px; fill: currentColor; translate: 0 -1px; } &:last-child svg { height: 19px; translate: 0; stroke: var(--fill); stroke-width: .7; } }
+#app .tongues { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 22px; margin: 0 0 12px; line-height: 1.9; @media (max-width: 580px) { max-width: 340px; } a { color: var(--ink); text-decoration: none; white-space: nowrap; transition: color var(--tap); } a:is([lang="ar"], [lang="ur"]) { font: 1.15em/1 Amiri, serif; } @media (hover: hover) { a:hover { color: var(--say); } } }
+/* A title that opens a page stands up in the margin, and the fourteen lines under it take the room it leaves. */
+.led { --title: calc(var(--line) * .092); --led: max(var(--pitch), (var(--top) + 15 * var(--pitch) - var(--title) - 14px) / 14); margin-bottom: max(0px, var(--top) - 8px); } &[data-print="indopak"] .led { --title: calc(var(--line) * .0936); }
+.led .lines { --pitch: var(--led); } .led .lines > .band:first-child { top: 0; height: calc(var(--title) + 6px); padding-bottom: 6px; } .led .band:first-child::before { height: calc(var(--title) / 2 + 3px + var(--drop)); }
+/* a name or a number while it changes: its letters each on their own, over its own place */
+[data-show] { font-variant-ligatures: none; } .rolls { position: relative; display: inline-block; color: transparent !important; white-space: pre; } .film { position: absolute; inset: 0; } .film span { position: absolute; top: 0; white-space: pre; will-change: transform, opacity; }
+/* the word held: its light on the page, and what it says */
+.spot { position: absolute; z-index: -1; border-radius: min(10px, var(--pitch) * .2); background: rgba(168, 132, 47, .34); pointer-events: none; } :root.dark & .spot { background: color-mix(in oklab, var(--on), #fff 16%); background: oklch(from var(--on) calc(l + .13) calc(c * 1.35) h); } :root.dark &:is([data-print="madina"], [data-print="indopak"]) .opening .spot { background: rgba(222, 160, 24, .42); }
+.word { display: grid; justify-items: center; text-align: center; } .word hr { width: 132px; height: 1px; border: 0; margin: 12px 0 10px; background: var(--gold); }
+.said { height: 1.75em; line-height: 1.6; font-size: 2.875rem; white-space: nowrap; -webkit-font-smoothing: antialiased; } :root.dark & .said { font-palette: dark; } &[data-print="indopak"] .said { transform: scaleX(.87); }
+.sound { color: var(--soft); font-size: 1.125rem; } .means { font-size: 1.625rem; line-height: 1.3; text-wrap: balance; }
+/* the gold of the line that opens a juz lies on that line itself, wherever it stands */
+:root:not(.dark, .cream) &[data-print="indopak"] .paper:not(.opening) .lines { --rule: rgba(168, 124, 40, .5); }        /* on white the ink of the rules would be grey */
+&[data-print="indopak"] .lines::before { content: none !important; }
+&[data-print="indopak"] .line.juz { position: relative; &::before { content: ""; position: absolute; z-index: -3; inset: 0 0 -1px; background: linear-gradient(to right, var(--end), var(--middle), var(--end)); } }
+}

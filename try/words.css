@@ -1,0 +1,164 @@
+/* The setting of the pages: taken unchanged from the checked demo (try.css, 5b603f1). Nothing here is to be restyled. */
+@font-face { font-family: Book; src: url("fonts/Book.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: Amiri; src: url("fonts/Amiri.woff") format("woff"); font-display: swap; }
+@font-face { font-family: Digits; src: url("fonts/Amiri-digits.woff") format("woff"); font-display: swap; }
+@property --pw { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --line { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --pitch { syntax: "<length>"; inherits: true; initial-value: 0px; }
+* { box-sizing: border-box; margin: 0; }
+/* ---- an ayah's number, in the print's own mark ---- */
+.no { position: absolute; isolation: isolate; display: grid; place-content: center; width: var(--d); height: var(--d); font: calc(var(--d) * .43)/1 Digits, system-ui, sans-serif; color: var(--number); }
+.no.long { font-size: calc(var(--d) * .3); }
+.no::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--mark) center / 100% no-repeat; }
+/* The Classic and the Warsh print have twenty-four, no two alike (ring, in try.js), round a clear heart. */
+:is([data-print="classic"], [data-print="warsh"]) .no::before { inset: calc(var(--d) * var(--reach) / -2); background: var(--rings) calc(var(--col, 0) * 20%) calc(var(--row, 0) * 100% / 3) / 600% 400%; rotate: var(--turn, 0deg); }
+:is([data-print="classic"], [data-print="warsh"]) .no::after { content: ""; position: absolute; z-index: -2; inset: 13%; border-radius: 50%; background: var(--heart); }
+[data-print="classic"] { --reach: .2; } [data-print="warsh"] { --reach: .304; }
+.paper { position: relative; isolation: isolate; width: var(--line); -webkit-user-select: none; user-select: none; }
+.names { direction: rtl; height: var(--top); display: flex; justify-content: center; align-items: center; gap: .8em; font: clamp(13px, var(--line) * .031, 18px)/1 Amiri, serif; color: var(--soft); white-space: nowrap; }
+.names::before { content: ""; order: 1; width: 11px; height: 11px; background: url("art/flower.webp") center / contain no-repeat; }
+.names span:last-child { order: 2; color: var(--juz); }
+.no.foot { --d: calc(var(--low) - 3px); position: relative; margin: 1px auto 2px; }
+/* The type is as large as the page's widest line allows, and smaller where two of its lines would touch. */
+.lines { --drop: .284em; direction: rtl; font-size: min(var(--line) / var(--em), var(--pitch) / var(--t)); position: relative; isolation: isolate; visibility: hidden;
+  /* A Mac thickens letters a little, and not all of them alike; in the app they are as the font has them. */
+  -webkit-font-smoothing: antialiased; }
+.ready .lines { visibility: visible; }
+
+
+/* An empty strut puts a line's baseline in the same place whatever the browser makes of the font's own measures. */
+.line, .band, .bsm { height: var(--pitch); line-height: 0; white-space: nowrap; }
+.line { position: relative; display: flex; }
+.mid { justify-content: center; }
+.run { position: relative; display: flex; align-items: baseline; cursor: pointer; }
+.mid .run { flex: none !important; }
+/* a tap falls on the ayah whose line it is on: a letter's own box is taller
+   than its line, and reaches the lines above and below */
+.run > * { pointer-events: none; }
+.run::before, .band::before, .bsm::before { content: ""; width: 0; height: calc(var(--pitch) / 2 + var(--drop)); }
+.run span { flex: 1 0 auto; text-align: center; }
+/* The print's own mark keeps its room, and the app's gold one stands in it. */
+.run .mark { position: relative; align-self: stretch; color: transparent; }
+.mark .no { --d: min(var(--slot) * 1em, var(--pitch) * .56); left: 50%; top: 50%; translate: -50% -50%; }
+.lines { --slot: .84; } [data-print="classic"] .lines { --slot: .95; }
+.mark { font-size: 1em; } .mark .no { font-size: inherit; } .mark .no > i { font: calc(var(--d) * .43)/1 Digits, system-ui, sans-serif; } .mark .no.long > i { font-size: calc(var(--d) * .3); }
+/* The light behind an ayah. It lies under every letter on the page, so a
+   letter that reaches into the next ayah's light is never washed over. */
+.run { --curve: min(10px, var(--pitch) * .24); --lip: calc(var(--pitch) * .048); }
+.run::after { content: ""; position: absolute; z-index: -1; inset: var(--edge); border-radius: var(--round); mask-repeat: no-repeat; transition: background-color var(--tap), border-radius var(--tap); }
+.run:first-child::after { right: -.15em; }
+.run:last-child::after { left: -.15em; }
+/* where a short line of it meets a long one, the corner between them is round too */
+.run > :is(.foot, .head) { position: absolute; z-index: -1; width: var(--curve); height: var(--curve); transition: background-color var(--tap); mask: radial-gradient(circle at var(--from), transparent calc(var(--curve) - .5px), #000 var(--curve)); }
+.run > .foot { right: calc(var(--curve) * -1); bottom: 0; --from: 100% 0; }
+.run > .head { left: calc(var(--curve) * -1); top: 0; --from: 0 100%; }
+.run.over::after, .run.over > :is(.foot, .head) { background-color: var(--over); }
+.run.held::after, .run.held > :is(.foot, .head) { background-color: var(--held); }
+.run.on::after, .run.on > :is(.foot, .head) { background-color: var(--on); }
+/* The keyboard's place: a bar in the margin at both sides of its lines,
+   where no letter reaches. */
+.line:has(.focus)::before, .line:has(.focus)::after { content: ""; position: absolute; inset: 0 -.4em 0 auto; width: 3px; background: var(--link); }
+.line:has(.focus)::after { inset: 0 auto 0 -.4em; }
+
+/* A surah's title: the print's painting as wide as the lines, its name in gold in the middle. */
+.band, .bsm { position: relative; display: grid; justify-content: center; align-items: baseline; font-family: marks; }
+.band > *, .bsm > *, .band::before, .bsm::before { grid-area: 1 / 1; font-style: normal; justify-self: center; }
+.band::before { --drop: 0em; }
+:is([data-print="madina"], [data-print="classic"], [data-print="warsh"]) .band { top: calc(var(--pitch) * .04); }        /* clear of the tails in the line over it */
+.bsm { font-size: min(var(--line) * .42 / 5.08, var(--pitch) * .62 / .68); } .bsm::before { --drop: .284em; }          /* BasmalahLine, in the app */
+.band i { overflow: clip; --wide: calc(var(--line) + 2 * var(--bleed)); --high: calc(var(--wide) * var(--share, .0838)); grid-area: auto; position: absolute; z-index: -1; left: calc(50% - var(--wide) / 2); top: calc(50% - min(var(--high), var(--pitch) * .9) / 2); width: var(--wide); height: min(var(--high), var(--pitch) * .9); background: center / cover no-repeat; background-image: var(--art), var(--under, none); }
+.band b { color: #F1DC9B; font-size: calc((var(--line) + 2 * var(--bleed)) * 25 / 372); padding-right: .14em; transform: translateY(calc(var(--mid) * 1em)); }     /* GiltSurahName, in the app */
+.bsm::after { content: ""; position: absolute; z-index: -1; inset: .05em 0; width: calc(var(--line) * .47); margin-inline: auto; border-radius: 10px; transition: background-color var(--tap); }
+.bsm.on::after { background: var(--on); }
+[data-print="classic"] .band i { --share: .101; }
+[data-print="warsh"] .band i { --share: .0813; }
+/* Until a title is painted there is its bare ground (bloom, in try.js). */
+.bud i { background-image: var(--bare), var(--under, none); }
+[data-print="madina"] .band i { --wide: var(--line); /* as wide as the lines: gold leaf never lies against the page's own gold */ --art: url("art/band.webp"); --bare: url("art/band-base.webp"); --under: image-set(url("art/leaf.webp") 2x); background-size: cover, auto; background-repeat: no-repeat, repeat; box-shadow: 0 0 0 .75px #4A3816; }
+.bud i .alive { opacity: 0; }
+.band i .alive { transition: opacity .6s; }
+.band span { margin-left: .14em; }
+.paper:not(.opening) .bud b { opacity: 0; }
+:is(.paint, .pour) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.band .pour { left: -.727%; top: -7.69%; width: 101.455%; height: 115.385%; }          /* the film has the gold rule round it that the title is cut inside of */
+
+/* The book's first two pages: the painting is the border, and where it is open the
+   paper is seen. In the Madina and the Indopak print that is light at night too, only warmer. */
+.paper.opening { --shape: calc(378 / 664); width: min(var(--pw) - 16px, max(var(--least) * .86, var(--tall) * var(--shape))); aspect-ratio: var(--shape); container-type: inline-size; }
+:is(.painting, .ground), .opening > :is(.paint, .pour) { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; transition: opacity .2s; }
+.late { opacity: 0; }
+.opening:not(.bud) > .ground { display: none; } .opening.bud > :is(.painting, .alive), .opening.bud .band b { visibility: hidden; }
+.fresh .opening .lines { animation: ink .35s .15s cubic-bezier(.5, 1, .89, 1) backwards; } @keyframes ink { from { opacity: 0; } }
+/* the bare paper over an Indopak cover's two names, until they come */
+.cloth { position: absolute; z-index: -1; left: 31.2%; width: 37.6%; top: 16.36%; height: 5.54%; background: var(--sheet, #FFFDF8); } .cloth.c2 { left: 36.24%; width: 27.52%; top: 87.29%; height: 4.34%; }
+.opening :is(.names, .foot, .band) { display: none; }
+.opening .lines { position: absolute; margin-inline: auto; }
+[data-print="madina"] .paper.opening { --shape: calc(378 / 718); background: linear-gradient(var(--sheet, #FFFDF8) 0 0) 50% 75% / 97% 80% no-repeat; }
+:is([data-print="madina"], [data-print="indopak"]) .paper.opening { --ink: #1C1916; --over: rgba(168, 132, 47, .08); --held: rgba(168, 132, 47, .15); --on: rgba(168, 132, 47, .28); --link: #86621F; --number: #1F3479; --mark: url("art/mark.webp"); color: var(--ink); }
+:root.dark .paper.opening { --sheet: #DACDB2; } :root.dark [data-print="indopak"] .paper.opening { --sheet: #FBF5E5; }
+:root.dark [data-print="madina"] .opening > :is(.painting, .ground, .paint, .pour, .alive) { filter: brightness(.8) sepia(.2); }
+[data-print="madina"] .opening .lines { --line: 78.7cqw; --pitch: 10.847cqw; --drop: .208em; inset: 33.77% 0 auto; }
+[data-print="madina"] .opening .bsm { font-size: 7.52cqw; }
+[data-print="madina"] .opening .mark { margin-inline: .047em; }
+:is([data-print="madina"], [data-print="classic"]) .opening .lines { --slot: .78; }
+/* The Classic's marbling and the Warsh print's trees stand round one upright panel, their surah's name over it. */
+:is([data-print="classic"], [data-print="warsh"]) .opening .lines { --line: 70.4cqw; --pitch: 13.14cqw; inset: 20.2% 0 auto; width: var(--line); }
+:is([data-print="classic"], [data-print="warsh"]) .opening .band { display: grid; position: absolute; inset: calc(16.8cqw - 35.48cqw - var(--pitch) / 2) 0 auto; }
+:is([data-print="classic"], [data-print="warsh"]) .opening .band i { display: none; }
+:is([data-print="classic"], [data-print="warsh"]) .opening .band b { font-size: 7.143cqw; }
+:is([data-print="classic"], [data-print="warsh"]) .opening > :is(.painting, .ground, .paint, .pour, .alive) { border-radius: 9cqw; }
+:root.dark :is([data-print="classic"], [data-print="warsh"]) .opening > :is(.painting, .ground, .paint, .pour, .alive) { filter: brightness(.86); }
+:root.dark :is([data-print="classic"], [data-print="warsh"]) .paper.opening::after { content: ""; position: absolute; z-index: -1; left: 12.88cqw; top: 33.28cqw; width: 74.23cqw; height: 96.38cqw; border-radius: 5.1cqw; background: var(--paper); box-shadow: inset 0 0 0 .85cqw var(--paper), inset 0 0 0 1.05cqw rgba(216, 178, 94, .55); }
+
+/* ---- Madina in the colours of tajweed, after dark in their night ones ---- */
+:root.dark .lines { font-palette: dark; }
+:root.dark [data-print="madina"] .opening .lines { font-palette: normal; }
+
+/* ---- Indopak: fifteen ruled lines, each as wide as the page ---- */
+[data-print="indopak"] .stage { --dense: 8.736; }
+[data-print="indopak"] .lines { --rule: rgba(34, 39, 31, .3); --end: #F1E2B4; --middle: #F8EED2; font-size: calc(var(--line) * .054); width: var(--line); }
+/* the rules go from gold to gold, and so does the line that opens a juz */
+[data-print="indopak"] .lines::before { content: ""; position: absolute; z-index: -3; left: calc(-1 * var(--bleed)); right: calc(-1 * var(--bleed)); top: calc(var(--juz, -9) * var(--pitch)); height: var(--pitch); background: linear-gradient(to right, var(--end), var(--middle), var(--end)); }
+[data-print="indopak"] .lines:not([style*="--juz"])::before { content: none; }
+[data-print="indopak"] .paper:not(.opening) .lines > * { margin-inline: calc(-1 * var(--bleed)); padding-inline: var(--bleed); }
+[data-print="indopak"] .lines > * { --size: calc(var(--line) / var(--z, 1)); --drop: calc(var(--size) * var(--d, 0) * .2); border-bottom: 1px solid var(--rule); }
+[data-print="indopak"] .lines > :is(:last-child, .band, :has(+ .band)) { border-bottom-color: transparent; }        /* beside a title its own line is the rule */
+[data-print="indopak"] .line { font-size: var(--size); justify-content: center; }
+[data-print="indopak"] .run { flex: none !important; --lip: 0px; }           /* its light goes from one ruled line to the next */
+[data-print="indopak"] .run span { flex: none; }
+[data-print="indopak"] .run::after, [data-print="indopak"] .run > :is(.foot, .head) { z-index: -2; }   /* behind the gold marks, which stand behind the letters */
+[data-print="indopak"] :is(.run:first-child)::after { right: 0; }
+[data-print="indopak"] :is(.run:last-child)::after { left: 0; }
+/* The line that opens a juz is white on black in the print, where it lost a
+   little of its strokes to the ink; the app gives it back. */
+.juz { -webkit-text-stroke: .006em currentColor; stroke-linejoin: round; }
+.ringed { position: relative; }
+.ringed .no { z-index: -1; --d: calc(var(--r) * 1.94);   /* a hair smaller than in print, so that on a small screen no petal meets a letter */
+  left: var(--cx); top: calc(var(--cy) * -1); translate: -50% -50%; font-size: inherit; }
+.ringed > i { position: absolute; left: 0; top: 0; font-style: normal; }
+[data-print="indopak"] .bsm { font-family: inherit; font-size: var(--size); }
+[data-print="indopak"] .bsm::before { --drop: calc(var(--size) * var(--d) * .2); }
+/* The title: one painting as wide as the lines, and the print's own words in its three cartouches. */
+[data-print="indopak"] .band :is(i, b) { grid-area: auto; justify-self: auto; position: absolute; z-index: -1; left: 50%; top: 50%; translate: -50% -50%; transform: none; }
+[data-print="indopak"] .band i { --art: url("art/band-indopak.webp"); --bare: url("art/band-indopak-base.webp"); height: calc(var(--wide) * .0936); }
+:root.dark [data-print="indopak"] .band i { --art: url("art/band-indopak-night.webp"); --bare: url("art/band-indopak-night-base.webp"); }
+[data-print="indopak"] .band b { padding: 0; clip-path: inset(1px); --wide: calc(var(--line) + 2 * var(--bleed)); width: calc(var(--wide) * 1.0132); height: calc(var(--wide) * .109); background: var(--ink); mask: var(--words) 0 0 / 100% 100% no-repeat, linear-gradient(to right, transparent 46.3%, #000 53.7%) 100% 0 / 216% 100% no-repeat; mask-composite: intersect; }
+[data-print="indopak"] .paper.opening { background: linear-gradient(var(--sheet, #FFFDF8) 0 0) 50% 50% / 88% 92% no-repeat; --number: var(--ink); --mark: url("art/mark-indopak.svg"); }
+[data-print="indopak"] .opening > :is(.painting, .ground, .paint, .alive) { border-radius: 9cqw; }
+[data-print="indopak"] .opening .lines { --line: 72.487cqw; --pitch: 13.681cqw; --rule: rgba(196, 150, 65, .85); inset: 29.97% 0 auto; }
+:root.dark [data-print="indopak"] .paper:not(.opening) .lines { --rule: rgba(251, 245, 230, .2); --end: #1D4433; --middle: #143428; }
+
+/* ---- Warsh: words set from one font, the room between them as the app has it (settle, in try.js) ---- */
+[data-print="warsh"] .lines { --drop: .293em; font-size: calc(var(--line) / var(--em)); font-family: warsh; }
+[data-print="warsh"] :is(.run, .run span) { flex: none !important; }
+[data-print="warsh"] .run > span:not(.mark) { display: flex; justify-content: flex-end; transform-origin: 100% 0; }        /* from the left of its place: a word set into the one before it reaches out of it on the right */
+[data-print="warsh"] .bsm { font-family: warsh; font-size: min(var(--line) / var(--em), var(--line) * .465 / var(--long, 9), var(--pitch) * .5); }
+[data-print="warsh"] .bsm::before { --drop: .293em; }
+
+.wait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; text-align: center; color: var(--soft); padding: 24px; }
+.ready .wait { display: none; }
+/* Before its font is here a page holds stand-ins of any width; past the last
+   page they would make the row longer, and later pull it aside. */
+.print:not(.ready) .lines { height: calc(var(--n) * var(--pitch)); overflow: clip; }
+/* what alive.js draws lies on the art, and under every letter */
+.alive { position: absolute; z-index: -1; pointer-events: none; }
