@@ -1,6 +1,6 @@
 /* The setting of the pages: taken unchanged from the checked demo (try.css, 5b603f1). Nothing here is to be restyled. */
 @font-face { font-family: Book; src: url("fonts/Book.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: Amiri; src: url("fonts/Amiri.woff") format("woff"); font-display: swap; }
+@font-face { font-family: Amiri; src: url("fonts/Amiri.woff?2") format("woff"); font-display: swap; }
 @font-face { font-family: Digits; src: url("fonts/Amiri-digits.woff") format("woff"); font-display: swap; }
 @property --pw { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --line { syntax: "<length>"; inherits: true; initial-value: 0px; }
@@ -45,11 +45,11 @@
 /* The light behind an ayah. It lies under every letter on the page, so a
    letter that reaches into the next ayah's light is never washed over. */
 .run { --curve: min(10px, var(--pitch) * .24); --lip: calc(var(--pitch) * .048); }
-.run::after { content: ""; position: absolute; z-index: -1; inset: var(--edge); border-radius: var(--round); mask-repeat: no-repeat; transition: background-color var(--tap), border-radius var(--tap); }
+.run::after { content: ""; position: absolute; z-index: -1; inset: var(--edge); border-radius: var(--round); mask-repeat: no-repeat; transition: background-color .12s, border-radius .12s; }
 .run:first-child::after { right: -.15em; }
 .run:last-child::after { left: -.15em; }
 /* where a short line of it meets a long one, the corner between them is round too */
-.run > :is(.foot, .head) { position: absolute; z-index: -1; width: var(--curve); height: var(--curve); transition: background-color var(--tap); mask: radial-gradient(circle at var(--from), transparent calc(var(--curve) - .5px), #000 var(--curve)); }
+.run > :is(.foot, .head) { position: absolute; z-index: -1; width: var(--curve); height: var(--curve); transition: background-color .12s; mask: radial-gradient(circle at var(--from), transparent calc(var(--curve) - .5px), #000 var(--curve)); }
 .run > .foot { right: calc(var(--curve) * -1); bottom: 0; --from: 100% 0; }
 .run > .head { left: calc(var(--curve) * -1); top: 0; --from: 0 100%; }
 .run.over::after, .run.over > :is(.foot, .head) { background-color: var(--over); }
@@ -68,7 +68,7 @@
 .bsm { font-size: min(var(--line) * .42 / 5.08, var(--pitch) * .62 / .68); } .bsm::before { --drop: .284em; }          /* BasmalahLine, in the app */
 .band i { overflow: clip; --wide: calc(var(--line) + 2 * var(--bleed)); --high: calc(var(--wide) * var(--share, .0838)); grid-area: auto; position: absolute; z-index: -1; left: calc(50% - var(--wide) / 2); top: calc(50% - min(var(--high), var(--pitch) * .9) / 2); width: var(--wide); height: min(var(--high), var(--pitch) * .9); background: center / cover no-repeat; background-image: var(--art), var(--under, none); }
 .band b { color: #F1DC9B; font-size: calc((var(--line) + 2 * var(--bleed)) * 25 / 372); padding-right: .14em; transform: translateY(calc(var(--mid) * 1em)); }     /* GiltSurahName, in the app */
-.bsm::after { content: ""; position: absolute; z-index: -1; inset: .05em 0; width: calc(var(--line) * .47); margin-inline: auto; border-radius: 10px; transition: background-color var(--tap); }
+.bsm::after { content: ""; position: absolute; z-index: -1; inset: .05em 0; width: calc(var(--line) * .47); margin-inline: auto; border-radius: 10px; transition: background-color .12s; }
 .bsm.on::after { background: var(--on); }
 [data-print="classic"] .band i { --share: .101; }
 [data-print="warsh"] .band i { --share: .0813; }

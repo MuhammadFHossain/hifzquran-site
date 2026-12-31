@@ -3,7 +3,8 @@
    (try.js, 5b603f1), unchanged but for the names of a few switches: how a page is set in its
    print's letters, the light behind an ayah, the sound, and the leaf that turns. */
 import data from "./data.js?2";
-import { heard, moved, skipped, spoken, steps } from "./repeat.js?2";      // the number goes up with the file, so that a browser never keeps the old one beside a new read.js
+import { heard, moved, skipped, spoken, steps } from "./repeat.js?3";      // the number goes up with the file, so that a browser never keeps the old one beside a new read.js
+import VOICES from "./voices.js";
 
 const $ = (id) => document.getElementById(id);
 const all = (s, box = document) => [...box.querySelectorAll(s)];
@@ -671,21 +672,61 @@ function goTo(i, voice) {
 
 /* ---- the sound: the demo's own (try.js), less its small bar ---- */
 
-/* Each ayah is asked for by itself, out of the reciter's own file of its surah, when it is picked or about to be heard. */
-const VOICE = "https://cdn.mp3quran.net/audio/badr-turki/r1/", KEPT = 40, kept = new Map();
+/* The app's voices (voices.js). As in the app, the Warsh print is heard in Warsh and the others in the voice they had, unless another is chosen beside it. */
+const reciter = (which) => VOICES.find((v) => v.id === which), BADR = reciter("mp3q-badr-turki"), WARSH = reciter("warsh-dosary");
+const chosen = { "voice-warsh": reciter(keep("voice-warsh")) ?? WARSH, voice: reciter(keep("voice")) ?? BADR }, shelf = () => (id === "warsh" ? "voice-warsh" : "voice");
+const OPENING = { id: "opening", file: "book/bismillah.m4a" };      // the app's one Bismillah before a surah, for every voice
+const whose = (s, v = chosen[shelf()]) => (v.has && !v.has.includes(s) ? WARSH : v);      // a surah he has not recorded is heard from the one who has them all in Warsh
+/* Each ayah is asked for by itself when it is picked or about to be heard: its own file, or its own bytes out of the reciter's file of its surah. */
+const KEPT = 40, kept = new Map(), lengths = {};
 const three = (n) => String(n).padStart(3, "0");
+async function bytes(v, s, a) {                       // [the file's size, the first byte, the byte after the last, seconds]; none where the whole file is the ayah's
+  if (v !== BADR) { if (!v.cuts) return v.own?.[three(s) + three(a)]; const [size, rows] = (await fetched(`voices/${v.id}`))[s]; return [size, ...rows[a - 1]]; }
+  await sayings([s, a || 1]);
+  const [, , , from, to] = said[`${s}:${a || 1}`];
+  return [data.sizes[s - 1], a ? from : 0, a ? to : from];      // before a surah's first ayah stands his Bismillah
+}
+/* What the Warsh print counts as one ayah may be two of the reciter's: they are one sound here. */
+function spoke(x, open) {
+  let v = whose(x.s), refs = Array.from({ length: x.to - x.h + 1 }, (_, n) => [x.s, x.h + n]);
+  if (open) { refs = [[x.s, 0]]; if (v !== BADR) v = OPENING; }
+  return { v, refs, name: `${v.id}/${refs[0].join(":")}` };
+}
 function voice(step) {
-  const { s, a } = ayat[step.i], name = `${s}:${step.open ? 0 : a}`, it = kept.get(name) ?? {};
+  const { v, refs, name } = spoke(ayat[step.i], step.open), it = kept.get(name) ?? {};
   kept.delete(name);
   kept.set(name, it);                                 // the last asked for is the last let go
-  it.ready ??= sayings([s, a]).then(() => {
-    const [, , , from, to] = said[`${s}:${a}`], [b0, b1] = step.open ? [0, from] : [from, to];
-    return fetch(`${VOICE}${three(s)}.mp3`, { headers: { Range: `bytes=${b0}-${b1 - 1}` } });
+  it.ready ??= Promise.all(refs.map(([s, a]) => bytes(v, s, a))).then((cuts) => Promise.all(refs.map(([s, a], n) => {
+    const [size, from, to] = cuts[n] ?? [], start = Math.max(from, (n && cuts[n - 1]?.[0] === size && v.cuts && cuts[n - 1][2]) || 0);
+    it.seconds = cuts[n]?.[3] ? (it.seconds ?? 0) + cuts[n][3] : undefined;
     // Of a file that has changed since the cuts were made they are no longer true: silence then, as in the app.
-  }).then((r) => (r.status === 206 && +r.headers.get("Content-Range")?.split("/")[1] === data.sizes[s - 1] ? r.blob() : Promise.reject(new Error(String(r.status))))).then((b) => { it.url = URL.createObjectURL(b); });
+    const no = (why) => Promise.reject(new Error(String(why)));
+    return fetch(v.file.replace("*", three(s) + (v.cuts ? "" : three(a))), v.cuts ? { headers: { Range: `bytes=${start}-${to - 1}` } } : {})
+      .then((r) => ((v.cuts ? r.status === 206 && +r.headers.get("Content-Range")?.split("/")[1] === size : r.ok) ? r.blob() : no(r.status)))
+      .then((b) => (v.cuts || !size ? b : b.size === size ? b.slice(from, to, b.type) : no("size")));
+  }))).then((all) => { it.url = URL.createObjectURL(all.length > 1 ? new Blob(all, { type: all[0].type }) : all[0]); });
   it.ready.catch(() => { if (kept.get(name) === it) kept.delete(name); });
   if (kept.size > KEPT) { const [old, gone] = kept.entries().next().value; kept.delete(old); gone.ready.then(() => URL.revokeObjectURL(gone.url), () => {}); }
   return it;
+}
+/* A silence is as long as the ayah before it is in this voice: that is known when it has been heard, and stands in the plan from then on. */
+const long = (i) => { const { s, h, to } = ayat[i]; return lengths[spoke(ayat[i]).name] ?? lasts[s - 1].slice(h - 1, to).reduce((t, x) => t + x, 0); };
+const gaps = () => { if (run?.repeat) listed().forEach((x, k) => { if (x.gap && run.steps[k]?.gap) run.steps[k].gap = x.gap; }); };
+function measured() {
+  const { v, name } = spoke(ayat[run.step.i]);
+  if (run.step.open || v === BADR || lengths[name]) return;
+  lengths[name] = kept.get(name)?.seconds ?? audio.currentTime;
+  gaps();
+}
+/* Another voice goes on from the ayah that sounds. */
+function recite(v) {
+  chosen[shelf()] = v;
+  keep(shelf(), v.id);
+  gaps();
+  if (run && !silence) { const held = paused; go(run.k, true); if (held && run) hold(); }
+  else if (run) warm(run.steps.slice(run.k + 1).find((x) => !x.gap));
+  else if (pick) first(ends()[0]);
+  show();
 }
 /* The next ayah is fetched while this one plays, so there is no wait between. */
 const warm = (step) => { if (step && !step.gap) voice(step); };
@@ -774,7 +815,7 @@ function hold() {
   else if (audio.paused) play();
   else audio.pause();
 }
-audio.onended = () => { if (run && !due && audio.ended) onward(); };
+audio.onended = () => { if (run && !due && audio.ended) { measured(); onward(); } };
 audio.onplaying = () => {
   if (due) return;
   paused = false;
@@ -797,7 +838,6 @@ function listen(lo, hi) {
   go(list.findIndex((x) => x.i === lo));
 }
 function start() {
-  if (id === "warsh") return;                         // its words are another reading than the voice here
   const [lo, hi] = ends();
   if (hi > lo) return listen(lo, hi);
   pick = null;
@@ -805,11 +845,10 @@ function start() {
 }
 function plans() {
   const [lo, hi] = ends();
-  return { ...set, from: ayat[lo].a, to: ayat[hi].a, how: together() ? "together" : "one", turn: turnOf() };
+  return { ...set, from: lo, to: hi, how: together() ? "together" : "one", turn: turnOf() };
 }
-const listed = (other) => { const [lo] = ends(), i = (a) => lo + a - ayat[lo].a; return [...opening(lo, 0), ...steps({ ...plans(), ...other }, (a) => ayat[i(a)].t).map((x) => ({ ...x, i: i(x.a) }))]; };
+const listed = (other) => [...opening(ends()[0], 0), ...steps({ ...plans(), ...other }, long).map((x) => ({ ...x, i: x.a }))];      // by their places in the book: the Warsh print passes over some numbers
 function repeat() {
-  if (id === "warsh") return;
   if (!pick) pick = { a: tabStop(), b: tabStop() };
   run = { repeat: true, steps: listed(), k: 0, round: 1, rounds: rounds(), time: 1 };
   go(0);
@@ -846,7 +885,7 @@ function touch(i, alone) {
     if (!run.repeat) return i === at ? go(run.k) : listen(i);
     if (i === at && run.step.open) return go(run.k);
     const [lo, hi] = ends();
-    if (i >= lo && i <= hi) return go(spoken(run, ayat[i].a));
+    if (i >= lo && i <= hi) return go(spoken(run, i));
     if (lo < hi) return show();                          // as in the app, a repeat of several goes on
     pick = only;
     return repeat();
@@ -855,7 +894,7 @@ function touch(i, alone) {
   if (run) stop();
   pick = !mine ? only : inside ? (box && lo < hi ? only : null) : ayat[pick.a].part === ayat[i].part ? { a: pick.a, b: i } : only;
   goTo(i);
-  if (pick && id !== "warsh") first(ends()[0]);
+  if (pick) first(ends()[0]);
   if (!reading || !pick) choosing = false;
   reading = !!pick;
   show();
@@ -870,7 +909,7 @@ function tap(i) {
   const only = { a: i, b: i }, mine = pick && !pick.soft;             // what the page itself had picked, a tap picks anew
   pick = !mine || (always() && i >= lo && i <= hi) ? only : i >= lo && i <= hi ? null : ayat[pick.a].part === ayat[i].part ? { a: pick.a, b: i } : { a: i, b: i };
   goTo(i);
-  if (pick && id !== "warsh") first(ends()[0]);
+  if (pick) first(ends()[0]);
   if (pick && pair() && keep("meaning") !== "no") reading = true;
   show();
 }
@@ -924,7 +963,7 @@ function drop() {
   hand = null;
   if (!did) return;
   const [lo] = ends();
-  if (id !== "warsh") first(lo);
+  first(lo);
   goTo(onPage(lo) ? lo : pick.b);
   if (marks && !reading) choosing = false;
   if (pair() ? keep("meaning") !== "no" : marks) reading = true;
@@ -998,7 +1037,7 @@ function light(lit, held) {
   const lights = (i) => lit.includes(i) || held(i), back = !lit.length && !!pick && pick.b < pick.a;
   const fresh = calm.matches || turned ? [] : runs.filter((r) => lights(+r.dataset.i) && !r.matches(".held, .on") && onPage(+r.dataset.i));
   if (back) fresh.reverse();
-  const long = fresh.map((r) => r.offsetWidth), all = long.reduce((a, b) => a + b, 0), time = Math.min(400, 160 + all / 4);
+  const long = fresh.map((r) => r.offsetWidth), all = long.reduce((a, b) => a + b, 0), time = Math.min(160, 80 + all / 12);
   for (const r of runs) {
     r.classList.toggle("on", lit.includes(+r.dataset.i));
     r.classList.toggle("held", held(+r.dataset.i));
@@ -1232,11 +1271,12 @@ function choices() {
   body.deep = deep ? "yes" : "";
   for (const [name, on] of Object.entries(there)) all(`[data-row="${name}"]`).forEach((n) => { n.hidden = !on; });
   for (const [name, list] of Object.entries(COUNTS)) { put(`n-${name}`, sign(set[name])); for (const [by, end] of [["less", 0], ["by", list.length - 1]]) all(`[data-${by}="${name}"]`).forEach((n) => { n.disabled = list.indexOf(set[name]) === end; }); }
-  put("n-upto", `${ayat[hi].a}`); all("[data-reach]").forEach((n) => { n.disabled = +n.dataset.reach < 0 ? hi === lo : !near(hi + 1, lo); });
-  if (joined) { const list = heard(plans()); all(".plan").forEach((n) => n.replaceChildren(...list.map(([ayat, times, both]) => make("li", { className: both ? "both" : "" }, make("span", { textContent: ayat }), make("span", { textContent: times }))))); }
+  put("n-upto", `${ayat[hi].z}`); all("[data-reach]").forEach((n) => { n.disabled = +n.dataset.reach < 0 ? hi === lo : !near(hi + 1, lo); });
+  if (joined) { const list = heard(plans(), (i) => Array.from({ length: ayat[i].z - ayat[i].a + 1 }, (_, n) => ayat[i].a + n)); all(".plan").forEach((n) => n.replaceChildren(...list.map(([ayat, times, both]) => make("li", { className: both ? "both" : "" }, make("span", { textContent: ayat }), make("span", { textContent: times }))))); }
   all("[data-do=check]").forEach((n) => { n.ariaChecked = String(set.check); });
   all("[name=speed]").forEach((n) => { n.checked = +n.value === set.speed; });
   put("speed", `${set.speed}\u00d7`);
+  put("voice", id === "warsh" ? whose(ayat[lo].s).name.replace(" (Warsh)", "") : whose(ayat[lo].s).name);
   for (const box of all(".choice")) {
     const { set: what } = box.dataset, now = String(what === "often" ? (joined ? set.alone : set.each) : what === "joined" ? (joined ? "yes" : "") : what === "turn" ? turn : set[what]);
     if (what === "often" || what === "join") {          // a count from behind More takes its place among them
@@ -1272,7 +1312,7 @@ function show() {
   body.sound = !run ? "idle" : paused ? "paused" : "on";
   body.pick = pick ? (lo === hi ? "one" : "many") : "";
   body.reading = reading ? "yes" : "";
-  const sounds = step?.gap ? step.ayat.map((a) => place.get(`${x.s}:${a}`)) : [at], lit = !step || step.open ? [] : sounds, held = (i) => !run && !!pick && i >= lo && i <= hi;
+  const sounds = step?.gap ? step.ayat : [at], lit = !step || step.open ? [] : sounds, held = (i) => !run && !!pick && i >= lo && i <= hi;
   light(lit, held);
   for (const b of all(".bsm")) b.classList.toggle("on", !!step?.open && +b.dataset.s === x.s);
   const mine = run ? sounds : Array.from({ length: hi - lo + 1 }, (_, i) => lo + i), there = here && (pair() || marks || (!desk.matches && design !== "colour") ? reading : true) || !!word;
@@ -1518,6 +1558,7 @@ if (marks) {
 }
 document.addEventListener("change", ({ target: n }) => {
   if (n.name === "speed") { set.speed = +n.value; pace(); if (!audio.paused) audio.onplaying(); $("speeds").hidePopover(); return show(); }
+  else if (n.name === "voice") { $("voices").hidePopover(); return recite(reciter(n.value)); }
   else if (n.name === "each") set.each = set.alone = +n.value;
   else if (n.name === "turn") set.turn = n.checked ? "each" : "none";
   else if (n.name === "joined") set.joined = n.checked;
@@ -1555,6 +1596,15 @@ for (const kind of ["focusin", "focusout"]) pager.addEventListener(kind, (e) => 
 
 /* A list opens beside the word that was pressed, on the side with the most room, and grows from it. */
 for (const box of all("[popover]")) box.addEventListener("toggle", (e) => { if (e.newState === "open") seat(box); });
+/* Everyone who has recited this surah, in the app's groups and order. */
+const plainly = (name) => name.replace(/ \(.*/, "");         // under the name of the style it is not said again
+$("voices").addEventListener("beforetoggle", (e) => {
+  if (e.newState !== "open") return;
+  const { s } = ayat[ends()[0]], now = whose(s);
+  $("voices").replaceChildren(...[...new Set([...(id === "warsh" ? ["warsh"] : []), ...VOICES.map((v) => v.style)])].flatMap((style) => [make("h3", { textContent: style[0].toUpperCase() + style.slice(1) }), ...VOICES.filter((v) => v.style === style && (!v.has || v.has.includes(s))).map((v) =>
+    make("label", {}, make("input", { type: "radio", name: "voice", value: v.id, checked: v === now }), make("span", { textContent: plainly(v.name) }, make("small", { lang: "ar", dir: "rtl", textContent: v.ar.split(" · ")[0] })), make("i", { className: "tick" })))]));
+});
+$("voices").addEventListener("toggle", (e) => { const n = e.newState === "open" && e.target.querySelector("label:has(:checked)"); if (n) e.target.scrollTop = n.offsetTop - (e.target.clientHeight - n.offsetHeight) / 2; });
 const seated = () => all("[popover]:popover-open").forEach(seat);
 let sat;
 addEventListener("resize", () => { seated(); clearTimeout(sat); sat = setTimeout(seated, 450); });        // and again when the page and the box of Repeat have come to rest

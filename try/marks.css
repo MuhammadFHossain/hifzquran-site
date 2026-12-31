@@ -48,7 +48,7 @@
 .now, .gone { position: absolute; inset: 0 0 auto; max-height: 100%; overflow-y: auto; scrollbar-width: none; font-size: clamp(1.125rem, 1rem + .3vw, 1.3125rem); line-height: 1.46; mask: linear-gradient(to top, transparent, #000 20px); padding-bottom: 22px; }
 .panel .one + .one { margin-top: 14px; } .panel .one:first-child:has(> .no) { margin-top: 10px; } .panel .one { position: relative; } .panel .one > .no { --d: 28px; position: relative; margin-bottom: 4px; }
 .panel .word { justify-items: start; text-align: left; } .panel .word .said { font-size: 3.25rem; } [data-print="indopak"] .panel .said { transform: scaleX(.87); transform-origin: 0 0; }
-[data-print="warsh"] .rail .voice, #looks [data-do="app"] { display: none; } [data-print="warsh"] .do { margin-top: 172px; } /* Meaning and View stay where they stand in the other prints */
+#looks [data-do="app"] { display: none; }
 /* the leaf that turns: warm white paper, its edge gilt as a mushaf's is, and shadows in the colour of the paper */
 .turn { z-index: 2; }
 .stage { --shade: 150, 104, 34; --deep: .2; --verso: #FFFCF4; --light: #FFF; } :root.cream .stage { --verso: #FFFAEE; --shade: 140, 92, 26; } :root.dark .stage { --shade: 0, 0, 0; --deep: .42; --verso: color-mix(in oklab, var(--card), var(--fine) 35%); --light: var(--fine); }

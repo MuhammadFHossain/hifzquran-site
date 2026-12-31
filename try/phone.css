@@ -24,13 +24,12 @@
 .one + .one { margin-top: 12px; }
 .one { position: relative; } .one > .no { --d: 27px; left: 0; top: 0; } .one:has(> .no) { padding-left: 38px; }
 .how { flex: none; padding: 0 max(8px, 50vw - 330px) 8px max(16px, 50vw - 322px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-.how h2 { font-size: 1.0625rem; color: var(--soft); } [data-print="warsh"] .how { display: none; }
+.how h2 { font-size: 1.0625rem; color: var(--soft); }
 .how .times span { width: 44px; height: 46px; font-size: 1.125rem; color: var(--soft); }
 .how .times span::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 7px; height: 1.6px; background: var(--say); scale: 0 1; transition: scale var(--move); }
 .how .times :checked + span { color: var(--say); } .how .times :checked + span::after { scale: 1 1; }
 .how .also { flex: 1 0 100%; display: flex; gap: 26px; } .also label { min-height: 40px; } .also label.off { display: none; }
 
-[data-print="warsh"] :is(.deck, .main) .voice, [data-print="warsh"] .main.voice { display: none; }
 
 /* 1, White: words alone, on the page's own white */
 [data-design="white"] .names, [data-design="white"] .no.foot { display: none !important; }
@@ -78,7 +77,6 @@
   .garden { opacity: 1; }
   .text { mask: linear-gradient(to top, transparent, #000 28px); overflow-y: auto; cursor: auto; font-size: 1.1875rem; line-height: 1.45; } .one p { max-height: none; text-wrap: pretty; } .one:nth-of-type(n) { display: block; } .one > .no { display: grid; position: relative; } .one > details, .by { display: block; } .by { padding-bottom: 28px; }
 }
-[data-print="warsh"] :is(.panel, .how) :is(.times, .also) { display: none !important; }
 @media (min-width: 600px) { [data-design="colour"][data-print] { --climb: .16; } [data-design="colour"][data-print="madina"] .garden { display: none; } [data-design="colour"] .panel { --high: min(68svh, 380px); } [data-design="colour"][data-print="warsh"] .panel { --high: min(68svh, 310px); } }
 @media (max-height: 519px) and (min-aspect-ratio: 1/1) { [data-design="colour"] { .panel { --high: 92svh; } .garden { display: none; } .last { margin-bottom: 0; } } }
 

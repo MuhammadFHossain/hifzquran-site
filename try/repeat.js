@@ -15,10 +15,13 @@ export function rows({ from, to, how, each, alone, join, first }) {
 }
 
 /* What is heard, row by row, in the app's words (PlanWords.swift). Never more than five rows, so that the box stays as high as it is while ayat are added. */
-export function heard(set) {
-  const named = (n) => (n.length < 2 ? `Ayah ${n[0]}` : n.length > 4 ? `Ayat ${n[0]} to ${n.at(-1)}` : `Ayat ${n.slice(0, -1).join(", ")} and ${n.at(-1)}`), times = (n) => (n === 1 ? "once" : `${n} times`);
+export function heard(set, numbers = (a) => [a]) {        // the Warsh print counts some ayat as one, and al-Fatihah's Bismillah as none
+  const named = (ayat) => {
+    const all = ayat.flatMap(numbers), n = all.filter(Boolean), said = n.length < 2 ? `Ayah ${n[0]}` : n.length > 4 ? `Ayat ${n[0]} to ${n.at(-1)}` : `Ayat ${n.slice(0, -1).join(", ")} and ${n.at(-1)}`;
+    return n.length === all.length ? said : n.length ? `Bismillah and a${said.slice(1)}` : "Bismillah";
+  }, times = (n) => (n === 1 ? "once" : `${n} times`);
   const all = rows(set).map(({ ayat, n }) => [named(ayat), ayat.length > 1 ? `together, ${times(n)}` : times(n), ayat.length > 1]);
-  return all.length > 5 ? [...all.slice(0, 3), [set.first === "last" ? `And so on, back to ${set.from}` : `And so on, up to ${set.to}`, "", false], all.at(-1)] : all;
+  return all.length > 5 ? [...all.slice(0, 3), [set.first === "last" ? `And so on, back to ${numbers(set.from)[0] || "Bismillah"}` : `And so on, up to ${numbers(set.to).at(-1)}`, "", false], all.at(-1)] : all;
 }
 
 /* Every play and every silence, in order. A silence is as long as what the reader has to say in it. A row that
