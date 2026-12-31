@@ -369,7 +369,7 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
 /* the words in one row over the book, as wide as the book */
 @media (min-width: 720px) and (max-aspect-ratio: 27/20) {
   .hero { --rest: calc(var(--head) + 36px + var(--g) + 50px + 2 * var(--g) + var(--names) + var(--more, 0px)); --row: max(var(--book), 590px); }
-  .words { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 16px; width: var(--row); margin: 0 auto; text-align: start; } .hero .top { max-width: var(--row); padding-inline: 0; }
+  .words { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 16px; width: var(--row); margin: 0 auto; text-align: start; } .hero .top { max-width: var(--row); padding-inline: 0; } .hero .top nav { column-gap: clamp(18px, 18px + (var(--row) - 590px) * .1, 32px); }
   .hero h1 { font-size: min(1.875rem, (var(--row) - 312px) / var(--h1, 11.4)); align-self: end; } .hero .first { grid-row: 2; align-self: start; margin-top: 17px; } .hero .first b { display: none; } .hero .stores { grid-area: 1 / 2 / 3; margin: 0; } .hero .stores img { height: 44px; } .here { grid-area: 3 / 2; text-align: center; margin-top: 12px; }
 }
 /* a wide window: the words stand beside the book */
@@ -399,8 +399,8 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
   #salah > .duet > :first-child { grid-column: 1 / -1; text-align: center; } #salah .phone { width: min(clamp(180px, 31vw, 260px), var(--phone)); }
 }
 @media (max-width: 720px) { .turner { flex-wrap: wrap; justify-content: center; } .turner .ref { order: -1; width: 100%; } .turner .cartouche { flex: 1; min-width: 0; max-width: 132px; } }
-@media (max-width: 700px) { .slim .top nav > a { display: none; } }      /* they stand at the foot too */
-@media (max-width: 799px) { .top nav { gap: 16px; flex-wrap: nowrap; } .front .top nav > a { display: none; } }
+@media (max-width: 700px) { .slim .top nav > a:not(.read) { display: none; } }      /* they stand at the foot too */
+@media (max-width: 799px) { .top nav { gap: 16px; flex-wrap: nowrap; } .front .top nav > a:not(.read) { display: none; } }
 @media (max-width: 560px) {
   .stores { gap: 10px; } .stores img { height: clamp(40px, 11.8vw, 46px); }
   footer .garden > *, .lost .garden > * { width: 66vw; } footer.leaf { padding-bottom: 46vw; } #get { padding-bottom: 31vw; } #get .garden > * { width: 56vw; } #get nav { gap: 0 24px; } #get nav > * { padding: 8px 0; } #get .foot-ayah picture > img { width: min(100%, 36svh); }
@@ -419,7 +419,7 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
   .nights img { left: 3.6%; }
 }
 @media (max-width: 400px) { footer nav, #get nav { gap: 0 16px; } .slim .wordmark { gap: 8px; font-size: 1.1875rem; } .slim .wordmark img { width: 32px; height: 32px; } }
-@media (max-width: 350px) { .front .top { gap: 8px; } .front .wordmark { gap: 8px; font-size: 1.25rem; } footer nav, #get nav { gap: 0 12px; } }
+@media (max-width: 350px) { .front .top { gap: 8px; } .top nav { gap: 10px; } .front .wordmark { gap: 8px; font-size: 1.25rem; } footer nav, #get nav { gap: 0 12px; } }
 /* ---- other languages: how wide the title is, in its own letters' height ---- */
 html[lang="fr"] { --h1: 11.6; } html[lang="id"] { --h1: 12; } html[lang="es"] { --h1: 10.6; } html[lang="ar"] { --h1: 11; } html[lang="ur"] { --h1: 9.4; }
 /* Arabic and Urdu letters are joined: nothing is put between them. They stand taller, so the lines have more room */

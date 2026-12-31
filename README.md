@@ -62,7 +62,7 @@ the new one. A part for some languages only stands between `<!--[ar ur]-->` and 
 - **Screens and films**: `assets/shots/<language>` and `assets/mat/<language>`, from `tools/export_assets.py langs` and `langfilms`. A picture that is not
   there falls back to the English one. The widgets, the pen page and the Spanish iPad page were taken for
   the site (`MINE`, one folder for each language). `python3 tools/export_assets.py langs` cuts all of them, `langs es` one language.
-- **Share cards**: `src/img/<language>/og.jpg`, from `og-render.html?ar`.
+- **Share cards**: `src/img/<language>/og.jpg`, from `og-render.html?ar`; the reader's is `try/og.jpg`, from `og-render.html?try`.
 
 ## Counts, and where they come from
 

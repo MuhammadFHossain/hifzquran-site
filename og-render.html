@@ -5,7 +5,9 @@
 <!-- The share card: the top of the site, small. To make it again, serve this folder,
      open this page in a window of 1200 by 630, wait until the flowers are there, and save a
      picture of it as src/img/og.jpg at quality 88, then run tools/build.py.
-     In another language: og-render.html?ar, saved as src/img/ar/og.jpg. -->
+     In another language: og-render.html?ar, saved as src/img/ar/og.jpg.
+     Of the reader in /try/: og-render.html?try, saved as try/og.jpg. src/img/reader.webp is the reader
+     itself in a window of 500 by 440, with the first ayah of Al-Mulk picked. -->
 <style>
   @font-face { font-family: Alegreya; src: url("assets/fonts/Alegreya.woff") format("woff"); }
   @font-face { font-family: Amiri; src: url("assets/fonts/Amiri.woff2"); } @font-face { font-family: Nastaliq; src: url("assets/fonts/Nastaliq.woff2"); }
@@ -22,6 +24,7 @@
   h1 { font-size: 88px; font-weight: 400; line-height: 1.04; text-wrap: balance; letter-spacing: -.02em; margin: 26px 0 20px; }
   .words p { text-wrap: balance; }
   .book { position: absolute; z-index: 1; right: 100px; top: 100px; width: 484px; border-radius: 10px; box-shadow: 0 22px 44px -18px rgba(20, 16, 8, .6); }
+  .try .book { width: 500px; right: 92px; top: 95px; } .try .words { top: 116px; width: 460px; } .try h1 { font-size: 78px; }
 </style>
 </head>
 <body>
@@ -35,7 +38,10 @@
   <script src="assets/garden.js"></script>
   <script>
     var l = location.search.slice(1);
-    if (l) fetch("src/words/" + l + ".json").then(function (r) { return r.json(); }).then(function (w) {
+    if (l === "try") {
+      document.body.className = l; document.querySelector(".book").src = "src/img/reader.webp";
+      document.querySelector("h1").textContent = "The whole Quran in your browser"; document.querySelector(".words p").textContent = "Read, listen and repeat any ayah.";
+    } else if (l) fetch("src/words/" + l + ".json").then(function (r) { return r.json(); }).then(function (w) {
       document.documentElement.lang = l; if (l === "ar" || l === "ur") document.documentElement.dir = "rtl";
       document.querySelector("h1").textContent = w["Read the Quran every day"].replace("Al-", "Al-\u2060");
       for (var k in w) if (k.startsWith("<b>On the same pages")) document.querySelector(".words p").innerHTML = w[k].match(/<b>(.*?)<\/b>/)[1];
