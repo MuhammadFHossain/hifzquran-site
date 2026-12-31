@@ -4,7 +4,6 @@
    print's letters, the light behind an ayah, the sound, and the leaf that turns. */
 import data from "./data.js";
 import { heard, steps } from "./repeat.js";
-import WORDS from "./glosses.js";
 
 const $ = (id) => document.getElementById(id);
 const all = (s, box = document) => [...box.querySelectorAll(s)];
@@ -13,7 +12,7 @@ const make = (tag, props = {}, ...kids) => {
   node.append(...kids);
   return node;
 };
-const { prints, surahs } = data;
+const { surahs, times: lasts } = data, prints = Object.fromEntries(["Madina", "Classic", "Indopak", "Warsh"].map((name) => [name.toLowerCase(), { name }]));
 const pager = $("pages"), spread = pager.parentNode, audio = new Audio();
 const design = document.body.dataset.design;
 const marks = design === "marks";                     // a tap is one ayah and its meaning, and the voice goes where the hand does
@@ -68,8 +67,44 @@ function title(id, s) {
 const fonts = {};
 function font(name, kind) {
   return fonts[name] ??= new FontFace(name, `url(fonts/${name}.${kind})`).load()
-    .then((f) => document.fonts.add(f))
+    .then((f) => { document.fonts.add(f); return f; })
     .catch((e) => { delete fonts[name]; throw e; });
+}
+
+/* The book comes in parts, as the reader comes near: which ayat are on each page of a print, then, a juz at a time, how its
+   pages are laid and what their ayat say. Of an ayah: its Arabic, its meaning and notes, where its sound begins and ends in
+   the reciter's file of the surah, and each word: how it sounds, what it means, and as the Indopak print has it. */
+const parcels = {}, said = {};
+const fetched = (path) => parcels[path] ??= fetch(`book/${path}.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(path)))).catch((e) => { delete parcels[path]; throw e; });
+const pad = (n) => String(n).padStart(2, "0");
+const earlier = ([s, a], [s2, a2]) => s < s2 || (s === s2 && a < a2);
+const juzOf = (ref) => data.begins.findLastIndex((x) => !earlier(ref, x)) + 1;
+/* What these ayat say, from one to another. */
+const sayings = (from, to = from) => Promise.all(Array.from({ length: juzOf(to) - juzOf(from) + 1 }, (_, n) => fetched(`said/${pad(juzOf(from) + n)}`).then((x) => Object.assign(said, x))));
+class Ayah {
+  constructor(x) { Object.assign(this, x); }
+  get told() { return Array.from({ length: this.to - this.h + 1 }, (_, n) => said[`${this.s}:${this.h + n}`]); }      // more than one, where the Warsh print counts them as one
+  get here() { return this.told.every(Boolean); }
+  get en() { return this.told.map((x) => x?.[1]).filter(Boolean).join(" "); }
+  get fn() { return this.told.map((x) => x?.[2]).filter(Boolean).join("\n"); }
+}
+async function book(which) {
+  const it = prints[which];
+  if (!it.pages) { const { pages, ...more } = await fetched(which); for (const p of pages) p.juz = data.juz[p.j - 1]; Object.assign(it, more, { pages }); }
+  return it;
+}
+/* A page's lines, and what its ayat say. Each word has its place in its ayah, by which its meaning is found; an ayah that began on the page before is counted on from there. */
+async function brought(p, which = id) {
+  const [lines] = await Promise.all([p.l ?? fetched(`${which}/${pad(p.j)}`), sayings(p.f, p.z)]);
+  if (p.l) return p;
+  p.l = lines[p.p];
+  const count = { [p.f.join(":")]: p.o ?? 0 };
+  for (const l of p.l) for (const w of l.w ?? []) if (w[3] !== 1) {      // 1 is an ayah's end; 2 has its place written out, or none (the sajdah sign)
+    const k = `${w[1]}:${w[2]}`;
+    count[k] ??= 0;
+    if (w[3] !== 2 || w[4] >= 0) w.id = `${k}:${w[3] === 2 ? w[4] : count[k]++}`;
+  }
+  return p;
 }
 
 const arabic = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
@@ -78,7 +113,7 @@ const arabic = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d])
    stands on the print's own line: its width in ems, and how tall the print's
    line is, in thousandths. */
 const sized = (node, l) => { if (l.z) { node.style.setProperty("--z", l.z); node.style.setProperty("--d", l.d / 1000); } return node; };
-const warshBasmalah = () => pages[0].l.flatMap((l) => l.w ?? []).filter((w) => w[1] === 1 && w[2] === 1 && !w[3]).map((w) => w[0]).join(" ");
+const warshBasmalah = () => print.bsm;
 function basmalah(l) {
   const node = make("div", { className: "bsm", ariaHidden: "true" }, make("i", { textContent: id === "warsh" ? warshBasmalah() : l.g ?? "\u00f3" }));
   node.dataset.s = l.b;
@@ -126,17 +161,17 @@ function lineOf(l) {
       row.append(now.run);
     }
     const word = make("span", { textContent: glyphs });
-    if (!end) word.dataset.w = w.id;
+    if (w.id) word.dataset.w = w.id;
     now.run.append(word);
     now.run.style.flex = `${++now.n} 0 auto`;
     // The app's gold mark stands where the print's own mark does, in its room;
     // on an Indopak page the number in it is the print's.
-    if (ring && id === "indopak") {
+    if (end === 1 && ring && id === "indopak") {
       const gold = make("b", { className: "no" });
       [["--cx", ring[0]], ["--cy", ring[1]], ["--r", ring[2]]].forEach(([k, v]) => gold.style.setProperty(k, `${v / 1000}em`));
       word.className = "ringed";
       word.append(gold, make("i", { textContent: number }));
-    } else if (end) {
+    } else if (end === 1) {
       word.className = "mark";
       word.append(mark(id === "warsh" ? ring : a, s));
     }
@@ -151,15 +186,15 @@ const linesOf = (p) => p.l.filter((l) => !(l.x && p.p < 3));
 function build(p, k) {
   const lines = make("div", { className: "lines", ariaHidden: "true" });
   lines.style.fontFamily = p.font;
-  lines.style.setProperty("--n", linesOf(p).length);
-  const juz = p.l.findIndex((l) => l.juz);
-  if (juz >= 0) lines.style.setProperty("--juz", juz);
-  p.ayat = new Set(p.l.flatMap((l) => (l.w ?? []).map((w) => place.get(`${w[1]}:${w[2]}`))));
-  for (const i of p.ayat) ayat[i].page = k;
-  const top = p.l.find((l) => l.h || l.w), first = surahs[top.h ?? top.w[0][1]];
+  lines.style.setProperty("--n", p.r);
+  if (p.q >= 0) lines.style.setProperty("--juz", p.q);
+  const from = place.get(p.f.join(":"));
+  p.ayat = Array.from({ length: place.get(p.z.join(":")) - from + 1 }, (_, n) => from + n);
+  for (const i of p.ayat) ayat[i].page ??= k;         // an ayah that runs over is on the page where it begins
+  const first = surahs[p.s];
   const foot = mark(numberOf(p), null, "foot");
   foot.ariaHidden = "true";
-  p.box = make("article", { className: p.p % 2 ? "print odd" : "print even", ariaLabel: `Page ${numberOf(p)}` }, make("ol", { className: "sr" }), make("div", { className: p.p < 3 ? "paper opening" : marks && linesOf(p)[0].h ? "paper led" : "paper" },
+  p.box = make("article", { className: p.p % 2 ? "print odd" : "print even", ariaLabel: `Page ${numberOf(p)}` }, make("ol", { className: "sr" }), make("div", { className: p.p < 3 ? "paper opening" : marks && p.led ? "paper led" : "paper" },
     make("p", { className: "names", lang: "ar", dir: "rtl", ariaHidden: "true" }, make("span", { textContent: `سورة ${first.ar}` }), make("span", { textContent: p.juz })),
     lines, foot, make("div", { className: "wait" })));
   if (p.em) p.box.style.setProperty("--em", p.em);
@@ -168,7 +203,7 @@ function build(p, k) {
   return p.box;
 }
 function fill(p, k) {
-  if (p.full) return;
+  if (p.full || !p.l) return;                         // its words are still on the way: see open
   p.full = true;
   // The painting of the book's first two pages, and what is there before it is painted.
   if (p.p < 3) {
@@ -182,32 +217,44 @@ function fill(p, k) {
   }
   p.box.querySelector(".lines").append(...linesOf(p).map(lineOf));
   // The same ayat as real buttons, for a keyboard and a screen reader.
-  p.box.querySelector(".sr").append(...[...p.ayat].map((i) => {
-    const text = make("span", { lang: "ar", dir: "rtl", textContent: ayat[i].ar }), button = make("button", { type: "button", tabIndex: -1 }, text, ` ${called(ayat[i])}`);
+  const own = {};
+  if (id === "warsh") for (const l of p.l) for (const w of l.w ?? []) if (w[3] !== 1) (own[place.get(`${w[1]}:${w[2]}`)] ??= []).push(w[0]);
+  p.box.querySelector(".sr").append(...p.ayat.map((i) => {
+    const text = make("span", { lang: "ar", dir: "rtl", textContent: own[i]?.join(" ") ?? ayat[i].told[0][0] }), button = make("button", { type: "button", tabIndex: -1 }, text, ` ${called(ayat[i])}`);
     button.dataset.i = i;
     if (ayat[i].page === k) ayat[i].button = button;
     return make("li", {}, button);
   }));
   runs = [...pager.querySelectorAll(".run")];
 }
+/* A page left far behind gives back its words and its letters. It is laid again when the reader comes near. */
+function clear(p) {
+  if (!p.full) return;
+  p.full = false;
+  p.box.classList.remove("ready", "fresh");
+  p.box.querySelector(".lines").replaceChildren();
+  p.box.querySelector(".sr").replaceChildren();
+  p.box.querySelectorAll(".painting, .ground, .paint, .pour, .cloth, .paper > .alive").forEach((n) => n.remove());
+  for (const i of p.ayat) ayat[i].button = null;
+}
+/* What is far from the page in view is let go, of every print. */
+function sweep(now) {
+  pages.forEach((p, k) => { if (Math.abs(k - now) > FAR) clear(p); });
+  const near = new Set(pages.slice(Math.max(0, now - FAR), now + FAR + 1).flatMap((p) => [face(id, false, p.p)[0], face(id, true, p.p)[0]]));
+  for (const name of Object.keys(fonts)) if (/\d$/.test(name) && !near.has(name)) { fonts[name].then((f) => document.fonts.delete(f), () => {}); delete fonts[name]; }
+}
 const numberOf = (p) => p.n ?? p.p;                   // the number printed on it
 
 /* Puts a print's pages in the book. */
-const KURSI = "2:255";
+const FAR = 6;                                        // how many pages to each side keep their letters
 function lay(which, coloured) {
   id = prints[which] ? which : "madina";
   colours = coloured;
   print = prints[id];
   ({ pages } = print);
-  const said = {};                                    // each word's place in its ayah, by which its meaning is found
-  for (const p of pages) for (const l of p.l) for (const w of l.w ?? []) if (!w[3]) { const k = `${w[1]}:${w[2]}`; said[k] = (said[k] ?? -1) + 1; w.id = `${k}:${said[k]}`; }
-  const here = new Set(pages.flatMap((p) => p.l.flatMap((l) => (l.w ?? []).map((w) => `${w[1]}:${w[2]}`)))), all = data.ayat.filter((x) => here.has(`${x.s}:${x.a}`));
-  if (print.ayat) {                                   // counted its own way: what goes together there is one here
-    ayat = print.ayat.map(([s, from, to, a, z]) => {
-      const own = all.filter((x) => x.s === s && x.a >= from && x.a <= to), join = (k) => own.map((x) => x[k]).filter(Boolean).join(k === "fn" ? "\n" : " ");
-      return { s, a, z, h: from, to, en: join("en"), fn: join("fn"), ar: pages.flatMap((p) => p.l.flatMap((l) => (l.w ?? []))).filter((w) => w[1] === s && w[2] >= from && w[2] <= to && !w[3]).map((w) => w[0]).join(" ") };
-    });
-  } else ayat = all.map((x) => ({ ...x, z: x.a, h: x.a, to: x.a }));
+  ayat = print.ayat                                   // counted its own way: what goes together there is one here
+    ? print.ayat.map(([s, h, to, a, z]) => new Ayah({ s, a, z, h, to }))
+    : lasts.flatMap((all, n) => all.map((t, k) => new Ayah({ s: n + 1, a: k + 1, z: k + 1, h: k + 1, to: k + 1, t })));
   place = new Map(ayat.flatMap((x, i) => Array.from({ length: x.to - x.h + 1 }, (_, n) => [`${x.s}:${x.h + n}`, i])));
   parts = [];
   ayat.forEach((x, i) => {
@@ -231,7 +278,7 @@ const wide = (t) => { pen.font = "200px warsh"; return pen.measureText(t).width 
 const sum = (list) => list.reduce((a, b) => a + b, 0);
 const drawn = (text, joins) => [...(joins ?? [])].reverse().reduce((t, at) => `${t.slice(0, at)}\u0640${t.slice(at)}`, text);
 function settle(p) {
-  const first = p.p < 3, rows = p.l.filter((l) => l.w).map((l) => ({ mid: l.c || first, text: l.w.map((w, n) => (w[3] ? `\u06dd${arabic(w[4])}\u00a0` : drawn(w[0], l.j?.[n]))), snug: l.k.map((k) => k / 100) }));
+  const first = p.p < 3, rows = p.l.filter((l) => l.w).map((l) => ({ mid: l.c || first, text: l.w.map((w, n) => (w[3] === 1 ? `\u06dd${arabic(w[4])}\u00a0` : drawn(w[0], l.j?.[n]))), snug: l.k.map((k) => k / 100) }));
   for (const r of rows) r.own = r.text.map((t, n) => wide(t) + r.snug[n]);
   const all = rows.filter((r) => first || !r.mid).map((r) => sum(r.own) + (first ? .12 * (r.own.length - 1) : 0)), em = first ? Math.max(...all) : Math.max(16.3, .88 * Math.max(...all));
   p.box.style.setProperty("--em", em);
@@ -280,22 +327,27 @@ function shape(lit) {
 /* A page is shown only in its own letters. Until they are here, or when they
    do not come, there are words that say so and never a half-drawn page. */
 function open(k) {
-  const box = pages[k]?.box;
-  if (!box) return;
-  fill(pages[k], k);
-  if (box.classList.contains("ready")) return;
-  const wait = box.querySelector(".wait");
+  const p = pages[k], box = p?.box;
+  if (!box || box.classList.contains("ready")) return;
+  const wait = box.querySelector(".wait"), laid = !!p.l && ayat[p.ayat[0]].here && ayat[p.ayat.at(-1)].here;
+  if (laid) fill(p, k);
   if (!wait.firstChild) wait.append(make("p", { textContent: "Opening the page" }));
-  const ornaments = id !== "indopak" && pages[k].l.some((l) => l.b || l.h);
-  return Promise.all([font(pages[k].font, pages[k].kind), ornaments && font("marks", "ttf")]).then(() => {           // and its copy, if it is just turning over
-    if (id === "warsh") settle(pages[k]);
-    if (!turned) box.classList.add("fresh");          // the words of a cover come in, as in the app; carried in on a leaf they are there already
-    for (const b of document.querySelectorAll(`[aria-label="${box.ariaLabel}"]`)) b.classList.add("ready");
-    setTimeout(() => box.classList.remove("fresh"), 700);
-    bloom();
-  }, () => {
+  return (laid ? Promise.resolve() : brought(p)).then(() => {
+    if (pages[k] !== p || p.box !== box) return true;  // another print has been opened
+    fill(p, k);
+    const ornaments = id !== "indopak" && p.l.some((l) => l.b || l.h);
+    return Promise.all([font(p.font, p.kind), ornaments && font("marks", "ttf")]).then(() => {           // and its copy, if it is just turning over
+      if (p.box !== box) return true;
+      if (id === "warsh") settle(p);
+      if (!turned) box.classList.add("fresh");        // the words of a cover come in, as in the app; carried in on a leaf they are there already
+      for (const b of document.querySelectorAll(`[aria-label="${box.ariaLabel}"]`)) b.classList.add("ready");
+      setTimeout(() => box.classList.remove("fresh"), 700);
+      bloom();
+      return !laid;
+    });
+  }).catch(() => {
     const again = make("button", { type: "button", className: "main", textContent: "Try again" });
-    again.onclick = () => { wait.replaceChildren(); open(k); };
+    again.onclick = () => { wait.replaceChildren(); Promise.resolve(open(k)).then(show); };
     wait.replaceChildren(make("p", { textContent: "This page did not open. Check your connection." }), again);
   });
 }
@@ -463,14 +515,16 @@ const EASE = "cubic-bezier(.3, .6, .2, 1)";
 let aim = null;       // the page a turn of ours is on its way to
 let swipe = null, placed = 0, still;
 function turnTo(k) {
-  if (flows) return void (pages[k] && pager.scrollTo({ top: pages[k].box.offsetTop, behavior: glide() }));
+  if (flows) return void (pages[k] && pager.scrollTo({ top: pages[k].box.offsetTop, behavior: Math.abs(k - page) > 3 ? leap() : glide() }));
   const was = aim ?? page, to = between(k, 0, pages.length - 1), next = to - (to % per());
   if (next === was) return;
   if ((pair() || lone()) && !swipe?.leaf) turnOver(was, next);
   else if (wipes() && !lone()) wipe(was, next);
   aim = next;
-  pager.scrollTo({ left: -next * leaf(), behavior: pair() || wipes() ? "instant" : glide() });
+  pager.scrollTo({ left: -next * leaf(), behavior: pair() || wipes() ? "instant" : Math.abs(next - was) > 3 ? leap() : glide() });
 }
+/* Far off, the page does not run past all that lies between: it comes up in its place. */
+const leap = () => { pager.animate({ opacity: [0, 1] }, { duration: 400, easing: EASE }); return "instant"; };
 /* The white page has no leaf to turn: a strip of bare white passes over it from the side the next
    page comes from in the book, and behind it stands the next page. No word moves, and no letter
    of one page ever meets a letter of the other. */
@@ -508,7 +562,7 @@ function settled() {
   along();
   show();
 }
-const firstOf = (k) => ayat.findIndex((x) => x.page === k);
+const firstOf = (k) => pages[k].ayat.find((i) => ayat[i].page === k) ?? pages[k].ayat[0];
 const onPage = (i = at) => { if (flows) return seen(i); const by = ayat[i].page - (aim ?? page); return by >= 0 && by < per(); };
 const tabStop = () => (onPage() ? at : flows ? eye : firstOf(aim ?? page));
 /* The page has been turned: what was picked on the one before is let go. A voice that is on goes on. */
@@ -590,6 +644,7 @@ field.addEventListener("pointerup", letGo);
 field.addEventListener("pointercancel", letGo);
 // A turned phone or a resized window: the same page stays.
 new ResizeObserver(() => {
+  if (!pages) return;            // the first page is still on its way
   turned?.end();
   if (flows) { placed = pager.clientWidth; slide(at, null, null, true); return void looked(); }
   pager.scrollTo({ left: -(aim ?? page) * leaf(), behavior: "instant" });
@@ -616,15 +671,41 @@ function goTo(i, voice) {
 
 /* ---- the sound: the demo's own (try.js), less its small bar ---- */
 
-const kept = {};
-const file = (step) => { const { s, a } = ayat[step.i]; return String(s).padStart(3, "0") + String(step.open ? 0 : a).padStart(3, "0"); };
+/* Each ayah is asked for by itself, out of the reciter's own file of its surah, when it is picked or about to be heard. */
+const VOICE = "https://cdn.mp3quran.net/audio/badr-turki/r1/", KEPT = 40, kept = new Map();
+const three = (n) => String(n).padStart(3, "0");
+function voice(step) {
+  const { s, a } = ayat[step.i], name = `${s}:${step.open ? 0 : a}`, it = kept.get(name) ?? {};
+  kept.delete(name);
+  kept.set(name, it);                                 // the last asked for is the last let go
+  it.ready ??= sayings([s, a]).then(() => {
+    const [, , , from, to] = said[`${s}:${a}`], [b0, b1] = step.open ? [0, from] : [from, to];
+    return fetch(`${VOICE}${three(s)}.mp3`, { headers: { Range: `bytes=${b0}-${b1 - 1}` } });
+    // Of a file that has changed since the cuts were made they are no longer true: silence then, as in the app.
+  }).then((r) => (r.status === 206 && +r.headers.get("Content-Range")?.split("/")[1] === data.sizes[s - 1] ? r.blob() : Promise.reject(new Error(String(r.status))))).then((b) => { it.url = URL.createObjectURL(b); });
+  it.ready.catch(() => { if (kept.get(name) === it) kept.delete(name); });
+  if (kept.size > KEPT) { const [old, gone] = kept.entries().next().value; kept.delete(old); gone.ready.then(() => URL.revokeObjectURL(gone.url), () => {}); }
+  return it;
+}
 /* The next ayah is fetched while this one plays, so there is no wait between. */
-function warm(step) {
-  const name = step && !step.gap && file(step);
-  if (!name || name in kept) return;
-  kept[name] = null;
-  fetch(`audio/${name}.mp3`).then((r) => (r.ok ? r.blob() : Promise.reject()))
-    .then((b) => { kept[name] = URL.createObjectURL(b); }, () => { delete kept[name]; });
+const warm = (step) => { if (step && !step.gap) voice(step); };
+/* While an ayah is still on its way a moment of silence plays in its place: the last one stops, and a phone, which lets a page sound only from a touch, lets it go on from this one. */
+const HUSH = URL.createObjectURL(new Blob([new Uint8Array([82, 73, 70, 70, 100, 6, 0, 0, 87, 65, 86, 69, 102, 109, 116, 32, 16, 0, 0, 0, 1, 0, 1, 0, 64, 31, 0, 0, 64, 31, 0, 0, 1, 0, 8, 0, 100, 97, 116, 97, 64, 6, 0, 0]), new Uint8Array(1600).fill(128)], { type: "audio/wav" }));
+let due = null;                                       // the ayah on its way
+function sound(step) {
+  const it = due = voice(step);
+  const begin = () => {
+    if (due !== it) return;                           // another was asked for first, or none
+    due = null;
+    audio.src = it.url;
+    pace();
+    if (!paused) play();
+    show();
+  };
+  if (it.url) return begin();
+  audio.src = HUSH;
+  audio.play().catch(() => {});
+  it.ready.then(begin, () => { if (due === it) silent(); });
 }
 let bar;              // how far the ayah is, or the silence to say it in
 function draws(from, ms) {
@@ -640,7 +721,7 @@ function hush(ms) {
 function go(k, voice) {
   clearTimeout(silence?.timer);
   bar?.cancel();
-  silence = null;
+  silence = due = null;
   paused = false;
   const step = run.steps[k];
   if (!step && run.repeat && several() && run.round < set.rounds) { run.round++; return go(run.steps.findIndex((x) => !x.open), voice); }
@@ -650,7 +731,7 @@ function go(k, voice) {
   run.k = k;
   goTo(step.i, voice);
   if (step.gap) { silence = {}; draws(0, step.gap * 1000); hush(step.gap * 1000); }
-  else { audio.src = kept[file(step)] || `audio/${file(step)}.mp3`; pace(); play(); }
+  else sound(step);
   warm(run.steps.slice(k + 1).find((x) => !x.gap));
   show();
 }
@@ -666,14 +747,17 @@ function play() {
   audio.play().catch((e) => {
     if (e.name === "AbortError") return;              // another ayah was asked for first
     if (e.name === "NotAllowedError") { paused = true; return show(); }
-    stop();
-    say("The sound did not come. Check your connection.", true);
+    silent();
   });
+}
+function silent() {
+  stop();
+  say("The sound did not come. Check your connection.", true);
 }
 function stop() {
   clearTimeout(silence?.timer);
   bar?.cancel();
-  silence = run = null;
+  silence = run = due = null;
   paused = false;
   audio.pause();
   along();
@@ -685,26 +769,29 @@ function hold() {
     if (paused) { clearTimeout(silence.timer); silence.left -= performance.now() - silence.since; bar?.pause(); }
     else { bar?.play(); hush(silence.left); }
     show();
-  } else if (audio.paused) play();
+  } else if (due) { paused = !paused; show(); }
+  else if (audio.paused) play();
   else audio.pause();
 }
-audio.onended = () => run && onward();
+audio.onended = () => { if (run && !due && audio.ended) onward(); };
 audio.onplaying = () => {
+  if (due) return;
   paused = false;
   const { currentTime: now, duration: long } = audio;
   if (long > now && long < Infinity) draws(now / long, ((long - now) * 1000) / set.speed);
   show();
 };
-audio.onpause = () => { if (run && !silence && !audio.ended) { bar?.pause(); paused = true; show(); } };
+audio.onpause = () => { if (run && !silence && !due && audio.paused && !audio.ended) { bar?.pause(); paused = true; show(); } };
 
 const goesOn = (i) => i < parts[ayat[i].part].last || (ayat[i + 1]?.a === 1 && ayat[i + 1].s === ayat[i].s + 1);
 const opening = (i, r) => (ayat[i].a === 1 && surahs[ayat[i].s].open ? [{ open: true, i, r }] : []);
-/* From this ayah on, as far as there are ayat here; or only from lo to hi, once. */
+const first = (i) => warm(opening(i, i)[0] ?? { i });
+/* From this ayah on, to the end of the book; or only from lo to hi, once. */
 function listen(lo, hi) {
-  let first = lo, last = hi ?? lo;
-  if (hi === undefined) { while (first && goesOn(first - 1)) first--; while (goesOn(last)) last++; }
+  let from = lo, last = hi ?? lo;
+  if (hi === undefined) { while (from && goesOn(from - 1)) from--; while (goesOn(last)) last++; }
   const list = [];
-  for (let j = first; j <= last; j++) list.push(...opening(j, j), { i: j, r: j });
+  for (let j = from; j <= last; j++) list.push(...opening(j, j), { i: j, r: j });
   run = { steps: list };
   go(list.findIndex((x) => x.i === lo));
 }
@@ -760,7 +847,7 @@ function touch(i, alone) {
   if (run) stop();
   pick = !mine ? only : inside ? (box && lo < hi ? only : null) : ayat[pick.a].part === ayat[i].part ? { a: pick.a, b: i } : only;
   goTo(i);
-  if (pick && id !== "warsh") warm({ i: ends()[0] });
+  if (pick && id !== "warsh") first(ends()[0]);
   if (!reading || !pick) choosing = false;
   reading = !!pick;
   show();
@@ -775,7 +862,7 @@ function tap(i) {
   const only = { a: i, b: i }, mine = pick && !pick.soft;             // what the page itself had picked, a tap picks anew
   pick = !mine || (always() && i >= lo && i <= hi) ? only : i >= lo && i <= hi ? null : ayat[pick.a].part === ayat[i].part ? { a: pick.a, b: i } : { a: i, b: i };
   goTo(i);
-  if (pick && id !== "warsh") warm({ i: ends()[0] });
+  if (pick && id !== "warsh") first(ends()[0]);
   if (pick && pair() && keep("meaning") !== "no") reading = true;
   show();
 }
@@ -829,7 +916,7 @@ function drop() {
   hand = null;
   if (!did) return;
   const [lo] = ends();
-  if (id !== "warsh") warm({ i: lo });
+  if (id !== "warsh") first(lo);
   goTo(onPage(lo) ? lo : pick.b);
   if (marks && !reading) choosing = false;
   if (pair() ? keep("meaning") !== "no" : marks) reading = true;
@@ -856,14 +943,14 @@ function ask(e, i, el) {                               // the word that was pres
   choosing = false;
   reading = true;
   show();
-  say(WORDS[el.dataset.w.replace(/:\d+$/, "")][el.dataset.w.split(":")[2]].join(": "));
+  say(said[el.dataset.w.replace(/:\d+$/, "")][5][el.dataset.w.split(":")[2]].join(": "));
 }
 function card() {
-  const [s, a, n] = word.el.dataset.w.split(":"), [sound, means, indopak] = WORDS[`${s}:${a}`][n];
+  const [s, a, n] = word.el.dataset.w.split(":"), [sound, means, indopak] = said[`${s}:${a}`][5][n];
   // The Indopak lines are traced whole, and one word's sign can stand in its neighbour's shape: alone it is set as the app's own word card sets it.
-  const said = make("p", { className: "said", lang: "ar", dir: "rtl", ariaHidden: "true", textContent: id === "indopak" ? indopak : word.el.plain ?? word.el.textContent });
-  said.style.fontFamily = id === "indopak" ? "IndopakWord" : getComputedStyle(word.el).fontFamily;
-  return make("div", { className: "word" }, said, make("p", { className: "sound", textContent: sound }), make("hr"), make("p", { className: "means", textContent: means }));
+  const alone = make("p", { className: "said", lang: "ar", dir: "rtl", ariaHidden: "true", textContent: id === "indopak" ? indopak : word.el.plain ?? word.el.textContent });
+  alone.style.fontFamily = id === "indopak" ? "IndopakWord" : getComputedStyle(word.el).fontFamily;
+  return make("div", { className: "word" }, alone, make("p", { className: "sound", textContent: sound }), make("hr"), make("p", { className: "means", textContent: means }));
 }
 /* The light behind it, under the letters and over the ayah's own light. */
 function shine() {
@@ -989,6 +1076,7 @@ function written(box, wait) {
 function tell(ids, lit, opens) {
   const wait = desk.matches && !panel.matches(".near") ? 0 : 120;      // the page makes room first
   if (flows) return part(ids);
+  if (!ids.every((i) => ayat[i].here)) ids = [];     // they are on their way, and show() comes again with them
   const key = [ids.join(), id, pair(), desk.matches, word?.el.dataset.w].join(" ");
   if (key !== told) {
     const old = text.querySelector(".now"), was = panel.offsetHeight;
@@ -1061,16 +1149,16 @@ const inked = (n, by = lifted()) => {
   return { top: mid - far, bottom: mid + far };
 };
 const lifted = () => parseFloat(getComputedStyle(pager).translate.split(" ")[1]) || 0;
-let brought = "";
+let slid = "";
 function bring(open) {
   if (flows) return;
   let by = 0;
   if (marks && low.matches) {                         // on its side the page is a small window of its own: it is scrolled, not lifted
-    const now = [at, id, innerWidth, !!word, open && document.body.dataset.sheet].join(), own = onPage() && now !== brought ? word ? [word.el.closest(".run")] : runs.filter((r) => +r.dataset.i === at) : [];
+    const now = [at, id, innerWidth, !!word, open && document.body.dataset.sheet].join(), own = onPage() && now !== slid ? word ? [word.el.closest(".run")] : runs.filter((r) => +r.dataset.i === at) : [];
     if (own.length) {
       const { top } = inked(own[0].parentNode, 0), foot = inked(own.at(-1).parentNode, 0).bottom, end = open ? sheetTop() : innerHeight - $("deck").offsetHeight;
-      own[0].closest(".print").scrollBy({ top: Math.round(foot > end ? Math.min(top - 6, foot + 6 - end) : Math.min(0, top - 6)), behavior: brought ? glide() : "instant" });
-      brought = now;
+      own[0].closest(".print").scrollBy({ top: Math.round(foot > end ? Math.min(top - 6, foot + 6 - end) : Math.min(0, top - 6)), behavior: slid ? glide() : "instant" });
+      slid = now;
     }
   } else if (open && !desk.matches && onPage()) {
     const own = word ? [word.el.closest(".run")] : runs.filter((r) => +r.dataset.i === at), { top } = inked(own[0].parentNode), foot = inked(own.at(-1).parentNode).bottom;
@@ -1164,11 +1252,12 @@ function show() {
   if (word && (word.at !== at || word.k !== (aim ?? page) || !word.el.isConnected)) word = null;
   const now = aim ?? page, two = per(), next = [now + two, now + two + 1, now - 1, now - 2].slice(0, 2 + two), seen = [...pages.keys()].slice(now, now + two);
   clearTimeout(soon);
-  Promise.all(seen.map(open)).then(() => {
+  Promise.all(seen.map(open)).then((late) => {
+    if (late.includes(true) && told === "") return show();      // its meaning waited for the words
     if (marks) level();                                 // a page not drawn before had no lines to lay the meaning beside
     wake();
     clearTimeout(soon);
-    soon = setTimeout(function one() { if (!turned) open(next.shift()); if (next.length) soon = setTimeout(one, 80); }, 80);
+    soon = setTimeout(function one() { if (!turned) open(next.shift()); if (next.length) soon = setTimeout(one, 80); else sweep(aim ?? page); }, 80);
   });
   const x = ayat[at], step = run?.steps[run.k], [lo, hi] = ends(), body = document.body.dataset, here = (!!run || !!pick) && ((marks && desk.matches && !!run) || onPage());
   body.does = run ? (run.repeat ? "repeat" : "listen") : "";
@@ -1182,9 +1271,9 @@ function show() {
   const stopAt = tabStop(), y = ayat[stopAt];
   ayat.forEach((z, i) => { if (z.button) { z.button.tabIndex = i === stopAt ? 0 : -1; z.button.ariaPressed = String(held(i)); } });
   pages.forEach((p, k) => {
-    const covered = pair() && there && k !== x.page && onPage(firstOf(k));
+    const covered = pair() && there && k !== x.page && onPage(firstOf(k)), off = !flows && (k < now || k >= now + two || covered);
     p.box.classList.toggle("under", covered);
-    p.box.inert = flows ? false : k < now || k >= now + two || covered;
+    if (p.box.inert !== off) p.box.inert = off;
   });
   if (marks) { swap(); choices(); stand(); shine(); }
   panel.classList.toggle("odd", pair() && x.page % 2 > 0);       // the page across is the right one
@@ -1469,22 +1558,48 @@ function seat(box) {
 /* Large shows the two painted pages whole before anything opens under them. */
 const whole = (i) => flows && pages[ayat[i].page].p < 3 && (pager.scrollTop = pages[ayat[i].page].box.offsetTop, eye = i, true);
 /* To a surah's first ayah here, which is then picked, so that its meaning is seen at once. */
-function jump(i) { if (flows) told = ""; if (run) { pick = null; stop(); } goTo(i); pick = whole(i) ? null : { a: i, b: i, soft: true }; if (pair()) reading = i > 0 && keep("meaning") !== "no"; show(); }
-function places() {
-  const rows = parts.filter((p) => ayat[p.first].a < 2 || (p.s === 2 && p.first !== place.get("2:1"))).map((p) => [p.first, p.s === 2 && p.first !== place.get("2:1") ? "Ayat al-Kursi" : surahs[p.s].name]);
-  for (const r of rows) if (r[1] === "Ayat al-Kursi") r[0] = place.get("2:255");
-  $("list").replaceChildren(...rows.map(([i, name]) => {
-    const b = make("button", { type: "button" }, make("span", { textContent: name }), make("small", { textContent: numberOf(pages[ayat[i].page]) }));
-    b.onclick = () => { $("places").hidePopover(); jump(i); };
+/* To any ayah of the book. The page it is on is asked for first, so that it turns over with its words on it; it does not wait for long. */
+let bound;
+async function jump(i, k = ayat[i].page) {
+  const mine = bound = {}, on = k - (k % per());
+  if (Math.abs(k - (aim ?? page)) > 1) await Promise.race([Promise.all([on, on + per() - 1].map(open)), new Promise((r) => setTimeout(r, 700))]);
+  if (bound !== mine || !pages[k]) return;
+  if (flows) told = ""; if (run) { pick = null; stop(); } goTo(i); if (k !== ayat[i].page) turnTo(k); pick = whole(i) ? null : { a: i, b: i, soft: true }; if (pair()) reading = i > 0 && keep("meaning") !== "no"; show(); }
+function places(words = "") {
+  const q = words.trim().toLowerCase(), bare = (t) => t.toLowerCase().normalize("NFD").replace(/[^a-z\u0621-\u064a]/g, ""), now = ayat[tabStop()].s;
+  const at_ = (s, a = 1) => place.get(`${s}:${a}`), to = (name, i, k = ayat[i]?.page) => (i === undefined ? [] : [[name, i, k]]);
+  const [, s, a] = q.match(/^(\d+)\D+(\d+)$/) ?? [], n = /^\d+$/.test(q) ? +q : 0, k = n ? pages.findIndex((p) => numberOf(p) === n) : -1;
+  const first_ = (x) => !!q && [x.name, x.name.replace(/^\S+?-/, ""), x.ar, x.ar.replace(/^ال/, "")].some((t) => bare(t).startsWith(bare(q)));      // a name that begins so comes before one that only has it
+  const rows = s ? to(`${surahs[s]?.name} ${a}`, at_(s, a))
+    : n ? [...to(surahs[n]?.name, at_(n)), ...(data.begins[n - 1] ? to(`Juz ${n}`, at_(...data.begins[n - 1])) : []), ...(k < 0 ? [] : to(`Page ${n}`, firstOf(k), k))]
+    : [...Object.entries(surahs).filter(([, x]) => !q || [x.name, x.en, x.ar].some((t) => bare(t).includes(bare(q)))).sort(([, x], [, y]) => first_(y) - first_(x)).flatMap(([s, x]) => to(x.name, at_(s))), ...(q && "ayatalkursi".includes(bare(q)) ? to("Ayat al-Kursi", at_(2, 255)) : [])];
+  $("list").replaceChildren(...rows.map(([name, i, k]) => {
+    const b = make("button", { type: "button" }, make("span", { textContent: name }), make("small", { textContent: numberOf(pages[k]) }));
+    if (!q && ayat[i].s === now) b.ariaCurrent = "true";
+    b.onclick = () => { $("places").hidePopover(); jump(i, k); };
     return b;
   }));
 }
+$("find").oninput = () => places($("find").value);
+$("find").onkeydown = (e) => { if (e.key === "Enter") $("list").firstChild?.click(); };
+$("places").addEventListener("beforetoggle", (e) => { if (e.newState === "open") { $("find").value = ""; places(); } });
+$("places").addEventListener("toggle", (e) => {
+  if (e.newState !== "open") return;
+  const now = $("list").querySelector("[aria-current]");
+  if (now) $("list").scrollTop = now.offsetTop - ($("list").clientHeight - now.offsetHeight) / 2;
+  if (matchMedia("(hover: hover)").matches) $("find").focus({ preventScroll: true });
+});
 
 /* Another print: the same ayah stays, or the nearest one that is in it. */
 let wanted;
 async function choose(which, coloured) {
   const mine = wanted = which + coloured, { s, h } = ayat[at], held = !!pick;
-  const to = prints[which].pages, k = Math.max(0, to.findIndex((p) => p.l.some((l) => l.w?.some((w) => w[1] === s && w[2] === h)))), first = k - (k % per()), seen = to.slice(first, first + per());
+  let seen;
+  try {
+    const to = (await book(which)).pages, k = Math.max(0, to.findIndex((p) => !earlier(p.z, [s, h])));
+    seen = to.slice(k - (k % per()), k - (k % per()) + per());
+    await Promise.all(seen.map((p) => brought(p, which)));
+  } catch { looks(); return say("This print did not open. Check your connection.", true); }
   const art = [...seen.filter((p) => p.p < 3).map((p) => garden(which, p.p)).flatMap((x) => [x, `${x}-base`]), ...(marks ? [] : seen.flatMap((p) => p.l.filter((l) => l.h).map((l) => title(which, l.h).art)))];
   await Promise.allSettled([...seen.map((p) => font(...face(which, coloured, p.p))), which !== "indopak" && font("marks", "ttf"), ...art.map(picture)]);
   if (wanted !== mine) return;
@@ -1497,7 +1612,6 @@ async function choose(which, coloured) {
     aim = null;
     page = ayat[at].page - (ayat[at].page % per());
     pager.scrollTo({ left: -page * leaf(), behavior: "instant" });
-    places();
     looks();
     show();
   }, true);
@@ -1523,8 +1637,8 @@ async function tint(coloured) {
 }
 const looks = () => { for (const n of all("[name=paper]")) n.checked = n.value === (night() ? "dark" : document.documentElement.classList.contains("cream") ? "paper" : "white"); for (const n of all("[name=print]")) n.checked = n.value === id; for (const n of all("[name=colours]")) n.checked = colours; };
 
+await book(prints[keep("print")] ? keep("print") : "madina").catch((e) => { say("The book did not open. Check your connection, and load the page again.", true); throw e; });
 lay(keep("print"), keep("colours") === "yes");
-places();
 looks();
 at = place.get(location.hash.slice(1).replace("-", ":")) ?? place.get(keep("place")) ?? 0;
 pick = whole(at) ? null : { a: at, b: at, soft: true };                  // the first ayah is picked, so that a visitor sees at once what a tap does

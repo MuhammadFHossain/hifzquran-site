@@ -81,13 +81,13 @@ details p { white-space: pre-line; padding-bottom: 8px; }
 /* the two small lists: where to go, and which print */
 .list { inset: auto; margin: 0; padding: 10px 8px; min-width: 232px; max-width: calc(100vw - 24px); max-height: min(560px, 100svh - 24px); overflow-y: auto; scrollbar-width: none; border: 1px solid var(--hair); border-radius: 24px; background: var(--card); color: var(--ink); opacity: 0; transition: opacity var(--tap), overlay var(--tap) allow-discrete, display var(--tap) allow-discrete; }
 .list:popover-open { opacity: 1; }
-#places { overflow: hidden; padding-bottom: 0; &:popover-open { display: flex; } } #list { flex: 1; overflow-y: auto; scrollbar-width: none; padding-bottom: 26px; mask: linear-gradient(to top, transparent, #000 34px); }       /* no name is cut through: the last one fades, as the meaning does */
+#places { overflow: hidden; padding-bottom: 0; &:popover-open { display: flex; flex-direction: column; } } #find { position: static; opacity: 1; cursor: text; flex: none; width: auto; min-width: 0; height: 40px; margin: 0 12px 8px; padding: 0; border: 0; border-bottom: 1px solid var(--fine); border-radius: 0; background: none; color: inherit; font: inherit; font-size: max(1rem, 16px); outline: 0; appearance: none; &::placeholder { color: var(--soft); opacity: 1; } &:focus { border-color: var(--link); } &::-webkit-search-cancel-button { display: none; } } #list { flex: 1; overflow-y: auto; scrollbar-width: none; padding-bottom: 26px; mask: linear-gradient(to top, transparent, #000 34px); }       /* no name is cut through: the last one fades, as the meaning does */
 @starting-style { .list:popover-open { opacity: 0; } }
 .list :is(button, label) { position: relative; width: 100%; min-height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 14px; border-radius: 15px; cursor: pointer; }
 .list span { flex: 1; }
 .list small { font-size: 1rem; color: var(--soft); }
 @media (hover: hover) { .list :is(button, label):hover { background: var(--over); } }
-.list label:has(:checked) { background: var(--held); }
+.list :is(label:has(:checked), [aria-current]) { background: var(--held); }
 .list i { flex: none; width: 46px; height: 26px; border-radius: 4px; background: center / auto 190% no-repeat; }
 /* each print by a piece of its own title, the same that stands on its pages */
 .list .madina { background: url("art/band.webp") -4px 0 / auto 100% no-repeat, image-set(url("art/leaf.webp") 2x); } .list .classic { background: url("art/band-classic-1.webp") -8px 0 / auto 100% no-repeat; } .list .indopak { background: url("art/band-indopak.webp") -51px 0 / auto 100% no-repeat; } .list .warsh { background: url("art/band-warsh-0.webp") -243px 0 / auto 100% no-repeat; }
