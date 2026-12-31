@@ -394,104 +394,58 @@ async function bloom() {
   }
 }
 
-/* In the open book a leaf turns over where the pages meet, and its back is the
-   next page. It bends as paper does: it is cut into upright strips, each a copy
-   of the page seen through its own narrow window, and its outer edge goes over
-   first and the fold last. All of it is copies, laid over the book, so a finger
-   can hold the leaf half way and put it back. A copy comes last in the book, so
-   a name is found on the real page first. `held`: how far from the fold the hand
-   has the leaf, so that the paper stays under it. */
-const STRIPS = 9, FRAMES = 24, TURN = 600;
+/* The page is turned as paper is: its free edge comes up, goes over a soft roll and across to the
+   right, where the book is bound. The words on it and under it never move or bend; what moves is
+   the roll, the bare back of the leaf with its gilt edge, and their shadows. Back again it comes
+   the same way. A finger can hold it anywhere and put it back. */
+const TURN = 600;
 let turned;                                           // the leaf now in the air
 const bare = (node) => { for (const x of node.querySelectorAll(".sr, .alive, .paint, .pour, .cloth")) x.remove(); return node; };
-const copyOf = (k) => {
-  const { box } = pages[k];
-  fill(pages[k], k);
-  if (box.matches(".under") && !shut()) return make("div", { className: k % 2 ? "print even" : "print odd" }, bare($("panel").cloneNode(true)));
-  return bare(box.cloneNode(true));
-};
-/* Marks has the one page: its leaf hangs from the page's right edge, bare at the back, and is gone past the fold. Back, it comes the same way. */
+const copyOf = (k) => { fill(pages[k], k); return bare(pages[k].box.cloneNode(true)); };
 const lone = () => marks && desk.matches;
-function lift(was, to, old = lone() ? [copyOf(was)] : [copyOf(was), copyOf(was + 1)], held = 1) {
-  const on = to > was, one = lone(), wide = Math.round(leaf()), way = on || one ? -1 : 1, far = wide * 5;
-  const next = one ? [copyOf(to)] : [copyOf(to), copyOf(to + 1)], blank = one && make("div", { className: "print" }), [front, back] = one ? [on ? old[0] : next[0], blank] : on ? [old[1], next[0]] : [old[0], next[1]];
-  const sheet = make("div", { className: "turning", inert: true, ariaHidden: "true" }, ...(one ? [on ? next[0] : old[0]] : [on ? next[1] : old[1], on ? old[0] : next[0]]));
-  sheet.style.perspective = `${far}px`;
-  const cast = (way < 0 ? ["even", "odd"] : ["odd", "even"]).map((side) => make("i", { className: `cast ${side}` }));
-  sheet.append(...cast);
-  const cuts = Array.from({ length: STRIPS + 1 }, (_, i) => Math.round((i * wide) / STRIPS));
-
-  // Where each strip is, frame by frame: how far over it is, and the place of
-  // the edge it hangs from.
-  const films = cuts.slice(1).map(() => [[], [], [], []]), path = [];
-  for (let f = 0; f <= FRAMES; f++) {
-    const t = f / FRAMES, q = (1 - Math.cos(Math.PI * t)) / 2, v = on ? t : 1 - t, p = one ? .66 * v * (1.5 - .5 * v) : q;
-    let x = 0, z = 0;
-    const bend = (i) => { const u = Math.min(1, Math.max(0, p * 1.4 - .4 * (1 - i / STRIPS))); return Math.PI * u * u * (3 - 2 * u); };
-    films.forEach(([ahead, behind, dimA, dimB], i) => {
-      const long = cuts[i + 1] - cuts[i], over = bend(i + .5), c = Math.cos(over), n = Math.sin(over), turn = (over * 180) / Math.PI;
-      const seen = n * -way * -(x + way * c * long / 2) + c * (far - z - n * long / 2) > 0;
-      const from = way * cuts[i];
-      // The side that faces away is gone altogether, from one moment to the next: no browser may show the words mirrored.
-      for (const [film, transform, seenNow, page] of [[ahead, `translate3d(${x - from}px, 0, ${z}px) rotateY(${-way * turn}deg)`, seen, front], [behind, `translate3d(${x + from}px, 0, ${z}px) rotateY(${way * (180 - turn)}deg)`, !seen, back]]) {
-        const offset = t, shown = seenNow ? (page === blank ? Math.min(between(1 - (x - c * long / 2) / (wide * .16), 0, 1), between((.98 - v) / .2, 0, 1)) : one ? between((.84 - v) / .1, 0, 1) : 1) : 0, was = film.at(-1)?.opacity ?? shown;
-        if (!was !== !shown) film.push({ offset, transform, opacity: was });
-        film.push({ offset, transform, opacity: shown });
-      }
-      // The light comes from the left and the front, and its shade runs on
-      // smoothly from strip to strip.
-      const dim = (side, at) => ({ opacity: Math.min(.36, Math.max(0, .3 * (1 - side * (Math.cos(at) + Math.sin(at) * way * .36)))) });
-      dimA.push([dim(1, bend(i)), dim(1, bend(i + 1))]);
-      dimB.push([dim(-1, bend(i)), dim(-1, bend(i + 1))]);
-      if (held > cuts[i] && held <= cuts[i + 1]) path.push(way * x + c * (held - cuts[i]));
-      x += way * c * long;
-      z += n * long;
-    });
-  }
-  const moves = [], move = (node, frames) => { const m = node.animate(frames, { duration: TURN, fill: "both" }); m.pause(); moves.push(m); };
-  const strip = (page, side, i) => {                  // side: 1 where it lies to the right of the fold
-    const node = make("div", { className: "strip" }), whole = make("div", { className: "whole" }, page.cloneNode(true), make("i", { className: side > 0 ? "dim" : "dim far" }), make("i", { className: side > 0 ? "dim far" : "dim" })), long = cuts[i + 1] - cuts[i];
-    node.style.cssText = `left:${side > 0 ? wide + cuts[i] : wide - cuts[i + 1] - 1}px; width:${long + 1}px; transform-origin:${side > 0 ? 0 : 100}% 50%`;
-    whole.style.cssText = `left:${side > 0 ? -cuts[i] : cuts[i + 1] + 1 - wide}px; width:${wide}px`;
-    whole.style.setProperty("--from", `${side > 0 ? cuts[i] : wide - cuts[i + 1]}px`);
-    whole.style.setProperty("--to", `${side > 0 ? cuts[i + 1] : wide - cuts[i]}px`);
-    node.append(whole);
-    sheet.append(node);
-    return node;
+function lift(was, to, old = copyOf(was)) {
+  const on = to > was, part = (className, ...kids) => make("div", { className }, ...kids);
+  const inner = part("inner", part("flat", old)), still = part("still", inner), lead = part("lead"), falls = part("falls"), sheet = part("leaf"), roll = part("roll"), back = part("verso", sheet, roll);
+  const box = make("div", { className: "turning", inert: true, ariaHidden: "true" }, part("flat", copyOf(to)), still, part("air", falls, back), lead);
+  spread.append(box);
+  const all = box.clientWidth, R = between(all * .075, 26, 46), end = all + R, slide = (node, x) => { node.style.transform = `translate3d(${x}px, 0, 0)`; };
+  // fold: how much of the paper is up, from its free edge at the left.
+  const place = (fold) => {
+    const r = Math.min(R, fold * .32), crest = fold - r, edge = 2 * fold - Math.PI * r, full = r / R, gone = between((end - fold) / (all * .2), 0, 1);
+    slide(still, on ? edge : fold - all);              // the page that is leaving, as far as the paper does not cover it
+    slide(inner, on ? -edge : all - fold);
+    slide(back, crest);
+    slide(sheet, edge - crest - sheet.offsetWidth);
+    roll.style.transform = `scaleX(${full})`;
+    slide(falls, edge);
+    slide(lead, crest);
+    falls.style.opacity = full;
+    lead.style.opacity = full * gone;
   };
-  films.forEach(([ahead, behind, dimA, dimB], i) => {
-    for (const [page, side, film, dim] of [[front, way, ahead, dimA], [back, -way, behind, dimB]]) {
-      const node = strip(page, side, i);
-      move(node, film);
-      // The first of the two is dark at the fold's side of the strip, the second at its other side.
-      node.querySelectorAll(".whole > .dim").forEach((d, end) => move(d, dim.map((x) => x[end])));
-    }
-  });
-  move(cast[0], { opacity: one && !on ? [0, .3, .8, 0] : [0, .8, .3, 0] });
-  move(cast[1], { opacity: [0, .1, .9, 0] });
-  spread.append(sheet);
-  for (const text of sheet.querySelectorAll("#text")) text.scrollTop = $("text").scrollTop;
-  // It comes up to the hand in the first moments, and from then on is exactly under it.
-  let now = 0, goal = 0, pace = 0, tick, since;
-  const chase = (t) => {
-    since ??= t - 16;
-    now += (goal - now) * Math.min(1, (t - since) / 160);
-    for (const m of moves) m.currentTime = now;
-    tick = Math.abs(goal - now) > .5 ? requestAnimationFrame(chase) : null;
-  };
+  let now = on ? 0 : end, tick, since, fast = 0;
+  const run = (step) => { cancelAnimationFrame(tick); since = null; const next = (t) => { since ??= t - 8; if (step(t - since) !== false) tick = requestAnimationFrame(next); }; tick = requestAnimationFrame(next); };
+  place(now);
   const self = turned = {
-    end() { cancelAnimationFrame(tick); sheet.remove(); if (turned === self) turned = null; bloom(); },
-    // The hand has come this far: the leaf goes to where the paper it holds is under it.
-    to(far) {
-      if (one && !on) return void (goal = TURN * between(far / wide, 0, .96), tick ??= requestAnimationFrame(chase));
-      const x = held - Math.max(0, far), k = path.findIndex((v) => v < x);
-      goal = TURN * Math.min(.96, k < 0 ? 1 : k && (k - 1 + (path[k - 1] - x) / (path[k - 1] - path[k])) / FRAMES);
-      tick ??= requestAnimationFrame(chase);
+    end() { cancelAnimationFrame(tick); box.remove(); if (turned === self) turned = null; bloom(); },
+    // The hand has come this far, and is here: the gilt edge comes to it and stays under it, or, back, the roll does.
+    to(far, x) {
+      const hand = x - box.getBoundingClientRect().left, near = Math.min(1, far / 90), edge = between(hand * near, 0, all);
+      const goal = on ? (edge < R * 3.11 ? edge : (edge + Math.PI * R) / 2) : between(end + (hand + R - end) * near, 0, end);
+      run(() => { now += (goal - now) * .4; place(now); return Math.abs(goal - now) > .4; });
     },
     // The rest of the way over, as fast as the hand let it go, or quickly back down where it was.
-    go(on = true, fast = 0) { cancelAnimationFrame(tick); pace = on ? Math.min(2.2, Math.max(1, fast)) : -1.8; for (const m of moves) { m.playbackRate = pace; m.play(); } moves[0].onfinish = self.end; },
+    go(over = true, speed = 0) {
+      const from = now, till = over === on ? end : 0, way = Math.abs(till - from) / end, long = (over ? TURN : TURN * .6) * Math.sqrt(way) / between(speed, 1, 2.2);
+      let done = 0, last = 0;
+      run((t) => {
+        done += (t - last) * (fast ? 4 : 1) / long;
+        last = t;
+        if (done >= 1) return self.end(), false;
+        place(from + (till - from) * (way > .95 ? (1 - Math.cos(Math.PI * done ** .8)) / 2 : 1 - (1 - done) ** 2.2));
+      });
+    },
     // A hand that does not wait: what is in the air comes down at once, but is seen to.
-    hurry() { if (pace) for (const m of moves) m.updatePlaybackRate(4 * Math.sign(pace)); },
+    hurry() { fast = 1; },
   };
   return self;
 }
@@ -531,11 +485,11 @@ function wipe(was, to) {
 }
 function turnOver(was, to) {
   turned?.end();
-  const old = lone() ? [copyOf(was)] : [copyOf(was), copyOf(was + 1)], sheet = make("div", { className: "turning", inert: true, ariaHidden: "true" }, ...old.toReversed());
+  const old = copyOf(was);
+  if (!calm.matches) return void lift(was, to, old).go();
+  const sheet = make("div", { className: "veil", inert: true, ariaHidden: "true" }, old), flat = turned = { end() { sheet.remove(); if (turned === flat) turned = null; bloom(); } };
   spread.append(sheet);
-  const flat = turned = { end() { sheet.remove(); if (turned === flat) turned = null; bloom(); } };
-  if (calm.matches) return void (sheet.animate({ opacity: [1, 0] }, { duration: 250, fill: "both" }).onfinish = flat.end);
-  queueMicrotask(() => { flat.end(); lift(was, to, old).go(); });      // by then the new page has its ayah lit
+  sheet.animate({ opacity: [1, 0] }, { duration: 250, fill: "both" }).onfinish = flat.end;
 }
 function settled() {
   if (!placed || placed !== pager.clientWidth || swipe?.on) return;
@@ -616,10 +570,10 @@ field.addEventListener("pointermove", (e) => {
   if (swipe.by !== by) {                              // it may think again, and go the other way
     swipe.by = by;
     turned?.end();
-    const here = aim ?? page, box = spread.getBoundingClientRect(), off = (box.left + (lone() ? box.width : box.width / 2) - swipe.x) * by, w = leaf(), to = here + by * per();
-    swipe.leaf = pages[to] && lift(here, to, undefined, off > 0 ? Math.min(w, Math.max(w / 2, off)) : w * .75);
+    const here = aim ?? page, to = here + by * per();
+    swipe.leaf = pages[to] && lift(here, to);
   }
-  swipe.leaf?.to(Math.abs(x));
+  swipe.leaf?.to(Math.abs(x), e.clientX);
 });
 const letGo = (e) => {
   const { on, x, last, since, fast, leaf: held } = swipe ?? {};

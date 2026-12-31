@@ -106,8 +106,6 @@ body:not([data-print="madina"]) .rules { display: none; }
 #say:not(.sr) { position: fixed; z-index: 9; inset: 0 0 auto; padding: 12px 20px; text-align: center; background: var(--jewel); color: var(--cream); }
 /* the leaf that turns, and the shade on it */
 .turning, .veil { pointer-events: none; }
-.strip { position: absolute; top: 0; height: 100%; overflow: hidden; backface-visibility: hidden; contain: strict; }
-.whole { position: absolute; top: 0; height: 100%; }
 ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .4s; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01s !important; animation-duration: .01s !important; } ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; } }
 @media (prefers-reduced-motion: no-preference) { :root:not([data-tint]):has([data-design="marks"]) { &::view-transition { background: var(--paper); } &::view-transition-old(root), &::view-transition-new(root) { mix-blend-mode: normal; animation: spread .6s cubic-bezier(.45, .1, .35, 1) both; }

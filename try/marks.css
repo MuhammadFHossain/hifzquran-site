@@ -49,13 +49,18 @@
 .panel .one + .one { margin-top: 14px; } .panel .one:first-child:has(> .no) { margin-top: 10px; } .panel .one { position: relative; } .panel .one > .no { --d: 28px; position: relative; margin-bottom: 4px; }
 .panel .word { justify-items: start; text-align: left; } .panel .word .said { font-size: 3.25rem; } [data-print="indopak"] .panel .said { transform: scaleX(.87); transform-origin: 0 0; }
 [data-print="warsh"] .rail .voice, #looks [data-do="app"] { display: none; } [data-print="warsh"] .do { margin-top: 172px; } /* Meaning and View stay where they stand in the other prints */
-/* the leaf, on a fold at the page's right edge */
-.stage { --shade: 146, 96, 28; } :root.dark .stage { --shade: 4, 6, 16; } .turn { z-index: 2; }
-.turning { position: absolute; z-index: 1; inset: 0 -100% 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: linear-gradient(var(--paper) 0 0) 0 0 / 50% 100% no-repeat; }
-.turning .print { grid-area: 1 / 1; height: 100%; } .strip { background: var(--paper); }
-.dim, .cast { position: absolute; inset: 0; --dark: #7A5C22; } :root.dark :is(.dim, .cast) { --dark: #05060C; }
-.dim { background: linear-gradient(to right, var(--dark) var(--from), transparent var(--to)); } .dim.far { background: linear-gradient(to left, var(--dark) calc(100% - var(--to)), transparent calc(100% - var(--from))); }
-.cast { opacity: 0; } .cast.even { right: 50%; background: linear-gradient(to left, rgba(var(--shade), .22), transparent); }
+/* the leaf that turns: warm white paper, its edge gilt as a mushaf's is, and shadows in the colour of the paper */
+.turn { z-index: 2; }
+.stage { --shade: 150, 104, 34; --deep: .2; --verso: #FFFCF4; --light: #FFF; } :root.cream .stage { --verso: #FFFAEE; --shade: 140, 92, 26; } :root.dark .stage { --shade: 0, 0, 0; --deep: .42; --verso: color-mix(in oklab, var(--card), var(--fine) 35%); --light: var(--fine); }
+.turning { position: absolute; z-index: 1; inset: 0 calc(-1 * var(--wing)); overflow: hidden; }
+.turning > *, .turning .inner, .verso > * { position: absolute; top: 0; height: 100%; } .still, .inner, .air { left: 0; width: 100%; } .still, .verso { overflow: hidden; } :is(.still, .inner, .verso, .leaf, .falls, .lead) { will-change: transform; }
+.flat { position: absolute; top: 0; height: 100%; left: var(--wing); right: var(--wing); display: flex; background: var(--paper); } .flat .print { flex-basis: 100%; }
+.air { mask: linear-gradient(to right, #000 calc(100% - var(--wing)), transparent); }
+.verso { position: absolute; top: 0; height: 100%; left: 0; width: 100%; }
+.leaf { left: 0; width: calc(100% + 50px); background: linear-gradient(to left, #A8792C, #F3DD9F 1px, #C49641 2.5px, transparent 2.5px), linear-gradient(to left, rgba(var(--shade), calc(var(--deep) * .3)), transparent 70px), var(--verso); }
+.roll { left: 0; width: 64px; transform-origin: 0 0; background: linear-gradient(to right, rgba(var(--shade), calc(var(--deep) * 1.5)), rgba(var(--shade), calc(var(--deep) * .6)) 16%, rgba(var(--shade), 0) 40%), linear-gradient(to right, transparent 24%, var(--light) 52%, transparent); }
+.falls, .lead { position: absolute; top: 0; height: 100%; width: 46px; } .falls { left: 0; background: linear-gradient(to right, rgba(var(--shade), var(--deep)), rgba(var(--shade), calc(var(--deep) * .35)) 34%, transparent); } .lead { left: -46px; background: linear-gradient(to left, rgba(var(--shade), calc(var(--deep) * .8)), rgba(var(--shade), calc(var(--deep) * .25)) 38%, transparent); }
+.stage, .pages { touch-action: pan-y pinch-zoom; }       /* a finger holds the leaf too, as a mouse does */
 @media (hover: hover) { .spread { cursor: grab; } }
 .veil { position: absolute; inset: 0; background: var(--paper); display: flex; } .veil .print { flex-basis: 100%; }
 /* the mushaf's own flowers, very faint in the paper at both sides, fading out towards the page: never under a word */

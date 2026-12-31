@@ -161,6 +161,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .cartouche:focus-visible { outline-offset: 2px; }
 .wrap > .cartouche { margin-top: var(--s2); }
 .android .ios-only { display: none; }
+.here { margin-top: 16px; font-size: 1.125rem; line-height: 24px; } .here a { display: inline-block; padding: 10px 0; margin: -10px 0; }      /* the reader, quietly under the badges */
 
 /* ---- the menu of languages, each by its own name ---- */
 .lang { position: relative; }
@@ -368,7 +369,7 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
 @media (min-width: 720px) and (max-aspect-ratio: 27/20) {
   .hero { --rest: calc(var(--head) + 36px + var(--g) + 50px + 2 * var(--g) + var(--names) + var(--more, 0px)); --row: max(var(--book), 590px); }
   .words { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 16px; width: var(--row); margin: 0 auto; text-align: start; } .hero .top { max-width: var(--row); padding-inline: 0; }
-  .hero h1 { font-size: min(1.875rem, (var(--row) - 312px) / var(--h1, 11.4)); align-self: end; } .hero .first { grid-row: 2; align-self: start; margin-top: 17px; } .hero .first b { display: none; } .hero .stores { grid-area: 1 / 2 / 3; margin: 0; } .hero .stores img { height: 44px; }
+  .hero h1 { font-size: min(1.875rem, (var(--row) - 312px) / var(--h1, 11.4)); align-self: end; } .hero .first { grid-row: 2; align-self: start; margin-top: 17px; } .hero .first b { display: none; } .hero .stores { grid-area: 1 / 2 / 3; margin: 0; } .hero .stores img { height: 44px; } .here { grid-area: 3 / 2; text-align: center; margin-top: 12px; }
 }
 /* a wide window: the words stand beside the book */
 @media (min-width: 561px) and (min-aspect-ratio: 27/20) {
@@ -430,7 +431,7 @@ html[lang="ar"] { --at: .57566; --face: Alegreya, Amiri, serif; --tall: 1.13; } 
 .review:not(.wide) bdi { text-align: left; } [dir="rtl"] .review:not(.wide) bdi { text-align: right; } [lang="ur"] #get :is(.en, .ref, .note) { margin-top: calc(var(--s1) * .3); } @media (max-width: 560px) { [lang="ur"] #get h2 { font-size: min(2rem, 7.4vw); white-space: nowrap; } [lang="ur"] #get h2 + * { margin-top: 4px; } }
 @media (max-width: 560px) { :is([lang="fr"], [lang="es"]) :is(#get, footer) nav { gap: 0 16px; } }
 @media (max-width: 400px) { [lang="id"] :is(#get, footer) nav { gap: 0 14px; font-size: 1rem; } :is([lang="fr"], [lang="es"]) :is(#get, footer) nav { gap: 0 11px; font-size: .9375rem; } } @media (max-width: 350px) { :is([lang="fr"], [lang="es"]) :is(#get, footer) nav { max-width: 13em; } [lang="id"] :is(#get, footer) nav { gap: 0 10px; } }
-:is([lang="fr"], [lang="id"]) .hero { --more: 12px; } [lang="es"] .hero { --more: 28px; } [lang="ar"] .hero { --more: 14px; } [lang="ar"] .hero:has(.pair) { --more: 28px; } [lang="ur"] .hero { --more: 48px; } @media (min-width: 720px) and (max-aspect-ratio: 27/20) { [lang="ar"] .hero { --more: 30px; } [lang="ur"] .hero { --more: 48px; } }
+[lang="en"] .hero { --more: 40px; } :is([lang="fr"], [lang="id"]) .hero { --more: 12px; } [lang="es"] .hero { --more: 28px; } [lang="ar"] .hero { --more: 14px; } [lang="ar"] .hero:has(.pair) { --more: 28px; } [lang="ur"] .hero { --more: 48px; } @media (min-width: 720px) and (max-aspect-ratio: 27/20) { [lang="ar"] .hero { --more: 30px; } [lang="ur"] .hero { --more: 48px; } }
 @media (max-width: 720px) { :is([lang="fr"], [lang="id"], [lang="es"]) .turner .cartouche { padding: 0 2px; border-width: 0 16px; border-image-width: 0 16px; font-size: 1rem; } }
 @media (max-width: 350px) { [lang="id"] .turner .cartouche { border-width: 0 12px; border-image-width: 0 12px; font-size: .9375rem; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
