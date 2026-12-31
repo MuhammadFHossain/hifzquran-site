@@ -2,17 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VYbmQK6xIY5eMA59mJ6bkSi6SSHm3R9RO7zLm3iuaog='; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VYbmQK6xIY5eMA59mJ6bkSi6SSHm3R9RO7zLm3iuaog='; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdn.mp3quran.net; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Read here · Quran Pages</title>
 <link rel="canonical" href="https://quranpages.org/try/">
-<meta name="description" content="Open a few pages of the Quran, tap an ayah to hear it, and repeat it as many times as you like. No download, no account.">
+<meta name="description" content="Open any page of the Quran, tap an ayah to hear it, and repeat it as many times as you like. No download, no account.">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/tab-32.png">
 <link rel="icon" type="image/png" sizes="96x96" href="../assets/img/tab-96.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="../assets/img/tab.svg">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <meta property="og:title" content="Read here · Quran Pages">
-<meta property="og:description" content="Open a few pages of the Quran, tap an ayah to hear it, and repeat it as many times as you like. No download, no account.">
+<meta property="og:description" content="Open any page of the Quran, tap an ayah to hear it, and repeat it as many times as you like. No download, no account.">
 <meta property="og:image" content="https://quranpages.org/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -67,11 +67,11 @@
   <p class="tongues"><a href="https://quranpages.org/" lang="en" hreflang="en">English</a> <a href="https://quranpages.org/ar/" lang="ar" hreflang="ar">العربية</a> <a href="https://quranpages.org/ur/" lang="ur" hreflang="ur">اردو</a> <a href="https://quranpages.org/fr/" lang="fr" hreflang="fr">Français</a> <a href="https://quranpages.org/id/" lang="id" hreflang="id">Bahasa Indonesia</a> <a href="https://quranpages.org/es/" lang="es" hreflang="es">Español</a></p>
   <nav aria-label="Foot"><a href="https://quranpages.org/support.html">Support</a><a href="https://quranpages.org/privacy.html">Privacy</a><a href="https://quranpages.org/terms.html">Terms</a><a href="mailto:contact@bluetomatostudio.com">Contact</a></nav>
   <p class="note">© 2026 Blue Tomato Studio LLC<button type="button" data-do="sources" aria-expanded="false" aria-controls="sources">Sources</button></p>
-  <p id="sources" hidden>Madina, Classic and Warsh pages: the King Fahd Complex. Indopak pages: the 15 line print of Qudratullah, traced for the app. Word meanings: Quran.com. Recitation: Badr Al-Turki, from MP3Quran, his surahs parted into single ayat. Meaning: Saheeh International, by Noor International Center, version 1.1.2, from QuranEnc.com. Arabic text for screen readers: Tanzil Project.</p>
+  <p id="sources" hidden>Madina, Classic and Warsh pages: the King Fahd Complex. Indopak pages: the 15 line print of Qudratullah, traced for the app. Word meanings: Quran.com. Recitation: Badr Al-Turki, from MP3Quran’s own server, one ayah at a time. Meaning: Saheeh International, by Noor International Center, version 1.1.2, from QuranEnc.com. Arabic text for screen readers: Tanzil Project.</p>
 </footer>
 <div class="list" id="speeds" popover aria-label="Speed"><label><input type="radio" name="speed" value="0.5"><span>0.5×</span><i class="tick"></i></label><label><input type="radio" name="speed" value="0.75"><span>0.75×</span><i class="tick"></i></label><label><input type="radio" name="speed" value="1"><span>1×</span><i class="tick"></i></label><label><input type="radio" name="speed" value="1.25"><span>1.25×</span><i class="tick"></i></label><label><input type="radio" name="speed" value="1.5"><span>1.5×</span><i class="tick"></i></label><label><input type="radio" name="speed" value="1.75"><span>1.75×</span><i class="tick"></i></label><label><input type="radio" name="speed" value="2"><span>2×</span><i class="tick"></i></label></div>
 
-<div class="list" id="places" popover aria-label="Go to"><div id="list"></div></div>
+<div class="list" id="places" popover aria-label="Go to"><input id="find" type="search" placeholder="Surah, page or 2:255" aria-label="Surah, page or ayah" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><div id="list"></div></div>
 <div class="list" id="looks" popover aria-label="Page layout">
   <label><input type="radio" name="print" value="madina"><i class="madina"></i><span>Madina</span></label>
   <label><input type="radio" name="print" value="classic"><i class="classic"></i><span>Classic</span></label>
