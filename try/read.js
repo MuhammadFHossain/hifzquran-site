@@ -807,7 +807,7 @@ function plans() {
   const [lo, hi] = ends();
   return { ...set, from: ayat[lo].a, to: ayat[hi].a, how: together() ? "together" : "one", turn: turnOf() };
 }
-const listed = () => { const [lo] = ends(), i = (a) => lo + a - ayat[lo].a; return [...opening(lo, 0), ...steps(plans(), (a) => ayat[i(a)].t).map((x) => ({ ...x, i: i(x.a) }))]; };
+const listed = (other) => { const [lo] = ends(), i = (a) => lo + a - ayat[lo].a; return [...opening(lo, 0), ...steps({ ...plans(), ...other }, (a) => ayat[i(a)].t).map((x) => ({ ...x, i: i(x.a) }))]; };
 function repeat() {
   if (id === "warsh") return;
   if (!pick) pick = { a: tabStop(), b: tabStop() };
@@ -823,6 +823,16 @@ function anew() {
   if (on) { warm(list.slice(run.k + 1).find((x) => !x.gap)); return show(); }
   go(run.k);
   if (held && run) hold();
+}
+
+/* While the box of Repeat is open, what is heard is what it says: a voice that only read on repeats from the ayah it is at.
+   In the app the box never stands over plain listening. */
+function joins() {
+  pick ??= { a: at, b: at };
+  const { i, open } = run.step, once = listed({ how: "one", each: 1, turn: "none" }), k = once.findIndex((x) => x.i === i && !x.open === !open);
+  if (k < 0) return repeat();
+  Object.assign(run, { repeat: true, steps: once, k, step: once[k], round: 1, rounds: 1, time: 1 });
+  anew();
 }
 
 /* ---- picking ayat ---- */
@@ -1402,7 +1412,13 @@ const change = (what, bare, tint) => {
 };
 const release = () => { pick = null; if (marks || !desk.matches) reading = false; if (run) stop(); else show(); };
 const DO = {
-  listen: () => (run && !run.repeat ? hold() : start()),
+  listen() {
+    if (run && !run.repeat) return hold();
+    const open = choosing && reading;
+    if (open && !run) return DO.repeat();               // the box says what will be heard
+    if (open) DO.times();
+    start();
+  },
   repeat() { if (run?.repeat) return hold(); if (choosing && reading) DO.times(); repeat(); },
   next: () => turnBy(1),
   prev: () => turnBy(-1),
@@ -1411,7 +1427,7 @@ const DO = {
   rest() { deep = !deep; show(); },
   check() { set.check = !set.check; changed(); },
   /* It closes on what it was opened over: beside the page the meaning may have stood there. */
-  times() { word = null; if (choosing && reading) { reading = desk.matches && before; choosing = !reading; return show(); } deep = false; before = reading; if (!run && !pick) pick = { a: tabStop(), b: tabStop() }; if (run && !onPage()) goTo(at); choosing = reading = true; show(); },
+  times() { word = null; if (choosing && reading) { reading = desk.matches && before; choosing = !reading; return show(); } deep = false; before = reading; if (!run && !pick) pick = { a: tabStop(), b: tabStop() }; if (run && !onPage()) goTo(at); choosing = reading = true; run && !run.repeat ? joins() : show(); },
   sources() { const p = $("sources"); p.hidden = !p.hidden; for (const n of all("[data-do=sources]")) n.ariaExpanded = String(!p.hidden); },
   app() { if ($("looks").matches(":popover-open")) $("looks").hidePopover(); if (marks) below(!lower); else $("app").showPopover(); },
 };
@@ -1514,7 +1530,7 @@ document.addEventListener("change", ({ target: n }) => {
 addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, [popover]")) return;
   const { key } = e, by = { ArrowDown: 1, ArrowUp: -1 }[key];
-  if (key === " " && !e.target.closest("button, a, summary")) run ? hold() : start();
+  if (key === " " && !e.target.closest("button, a, summary")) run ? hold() : DO.listen();
   else if (by && marks && !e.shiftKey) run?.repeat && several() ? go(skipped(run, by, together())) : ayat[at + by] && touch(at + by, true);
   else if (by && !run) {
     const to = pick ? pick.b + by : tabStop();
