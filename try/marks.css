@@ -45,8 +45,8 @@
 .panel .choice:not([data-set="often"], [data-set="join"], [data-set="joined"], [data-set="first"], [data-set="pause"]) button { font-size: clamp(.71875rem, 4.6cqw, .8125rem); } .panel :is(.ends, .ends button) { font-size: clamp(.71875rem, 4.6cqw, .8125rem); } .panel .ends button { padding-inline: 2px; }
 .shut { width: 36px; height: 40px; display: grid; place-content: center; flex: none; color: var(--soft); } .shut svg { width: 20px; height: 20px; } .panel .which .shut { position: absolute; top: 0; right: -4px; }
 .panel .which { position: relative; min-height: 40px; gap: 0 12px; padding-right: 32px; font-size: .9375rem; white-space: nowrap; } .panel .which b { color: var(--soft); }
-.now, .gone { position: absolute; inset: 0 0 auto; max-height: 100%; overflow-y: auto; scrollbar-width: none; font-size: clamp(1.125rem, 1rem + .3vw, 1.3125rem); line-height: 1.46; mask: linear-gradient(to top, transparent, #000 20px); padding-bottom: 22px; }
-.panel .one + .one { margin-top: 14px; } .panel .one:first-child:has(> .no) { margin-top: 10px; } .panel .one { position: relative; } .panel .one:has(> .no) { padding-left: 38px; } .panel .one > .no { --d: 28px; position: absolute; left: 0; top: 1px; }
+.now, .gone { position: absolute; inset: 0 0 auto; max-height: 100%; overflow-y: auto; scrollbar-width: none; font-size: clamp(1rem, .875rem + .25vw, 1.125rem); line-height: 1.46; mask: linear-gradient(to top, transparent, #000 20px); padding-bottom: 22px; }
+.panel .one + .one { margin-top: 14px; } .panel .one:first-child:has(> .no) { margin-top: 10px; } .panel .one { position: relative; } .panel .one:has(> .no) { padding-left: 35px; } .panel .one > .no { --d: 26px; position: absolute; left: 0; top: 0; }
 .panel .word { justify-items: start; text-align: left; } .panel .word .said { font-size: 3.25rem; } [data-print="indopak"] .panel .said { transform: scaleX(.87); transform-origin: 0 0; }
 #looks [data-do="app"] { display: none; }
 /* the leaf that turns: warm white paper, its edge gilt as a mushaf's is, and shadows in the colour of the paper */

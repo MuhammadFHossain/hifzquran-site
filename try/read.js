@@ -1118,7 +1118,8 @@ function grow(was, high) {
 function written(box, wait) {
   if (calm.matches) return;
   const line = "linear-gradient(to right, #000 40%, transparent 60%)", ltr = ".one > p, .one > details, .sound, .means, .word hr, .by, h2";
-  [...box.querySelectorAll(`${ltr}, .one > .no, .said`)].slice(0, 12).forEach((n, k) => n.animate(n.matches(ltr) ? { maskImage: [line, line], maskSize: ["250% 100%", "250% 100%"], maskPosition: ["100% 0", "0% 0"] } : { opacity: [0, 1] }, { duration: n.matches(ltr) ? 600 : 250, delay: wait + Math.min(k * 50, 200), fill: "backwards", easing: "cubic-bezier(.3, .3, .3, 1)" }));
+  const rows = [...box.children].filter((n) => n.getBoundingClientRect().top < 2 * innerHeight), step = Math.min(50, 300 / rows.length);      // all that can be seen: an ayah's number, meaning and notes come together
+  rows.forEach((row, k) => [row, ...row.querySelectorAll("*")].filter((n) => n.matches(`${ltr}, .one > .no, .said`)).forEach((n) => n.animate(n.matches(ltr) ? { maskImage: [line, line], maskSize: ["250% 100%", "250% 100%"], maskPosition: ["100% 0", "0% 0"] } : { opacity: [0, 1] }, { duration: n.matches(ltr) ? 600 : 250, delay: wait + k * step, fill: "backwards", easing: "cubic-bezier(.3, .3, .3, 1)" })));
 }
 function tell(ids, lit, opens) {
   const wait = desk.matches && !panel.matches(".near") ? 0 : 120;      // the page makes room first
@@ -1348,11 +1349,13 @@ function show() {
   // How often, and while it repeats the app's gold beads: heard, sounding, to come. Where they would be too many or too small, the number.
   const plays = run?.repeat && step.p && step.of <= (desk.matches ? 10 : 5) ? step.of : 0, many_ = often(), told_ = !run?.repeat || step.open ? `${sign(many_)}${many_ < Infinity ? "\u00d7" : ""}` : plays ? "" : counted(step).replace("Together, ", "");
   put("mult", told_);
-  document.body.style.setProperty("--told", wide(told_, "Book") || 1);
   body.beads = plays > 5 ? "many" : plays ? "few" : "";
   for (const box of all(".beads")) [...box.children].forEach((n, k) => { n.className = !plays ? n.className : k >= plays ? "none" : k + 1 < step.p ? "heard" : k + 1 === step.p ? "sounds" : ""; });
   for (const n of all("[data-do=times]")) n.ariaLabel = `How many times: ${plays ? counted(step) : told_}`;
-  put("repeat", body.does === "repeat" ? (paused ? "Go on" : "Pause") : "Repeat");
+  const says = body.does === "repeat" ? (paused ? "Go on" : "Pause") : "Repeat", length = (t) => wide(t, "Book"), holds = length(told_);
+  put("repeat", says);
+  // On a phone the two halves of Repeat share its width by what they hold, in ems; one width for as long as a run has silences, so that the line between them stays.
+  for (const [name, w] of [["--say", length(says)], ["--told", holds || 1], ["--room", Math.max(plays ? .68 * plays - .2 : holds, run?.repeat && run.steps.some((x) => x.gap) ? length("Your turn") : 0)]]) document.body.style.setProperty(name, w);
   put("listen", body.does === "listen" ? (paused ? "Go on" : "Pause") : "Listen");
   put("times", times(set.each));
   // How far it has come: the play that sounds, or whose turn it is.
