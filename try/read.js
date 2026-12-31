@@ -275,7 +275,7 @@ function lay(which, coloured) {
    data says (k), a short line has some joins drawn longer (j), and then its letters go a little narrower or wider
    and what is left goes between the words. All of it in ems, so that it holds at any size. */
 const pen = make("canvas").getContext("2d");
-const wide = (t) => { pen.font = "200px warsh"; return pen.measureText(t).width / 200; };
+const wide = (t, face = "warsh") => { pen.font = `200px ${face}`; return pen.measureText(t).width / 200; };
 const sum = (list) => list.reduce((a, b) => a + b, 0);
 const drawn = (text, joins) => [...(joins ?? [])].reverse().reduce((t, at) => `${t.slice(0, at)}\u0640${t.slice(at)}`, text);
 function settle(p) {
@@ -1336,7 +1336,7 @@ function show() {
   stood = now;
   const s = surahs[y.s], p = pages[now], q = pages[now + two - 1] ?? p;
   put("surah", s.name);
-  document.body.toggleAttribute("data-long", s.name.length > 9);
+  document.body.style.setProperty("--name", wide(s.name, "Book"));         // how long it is, in ems: on a phone it is as large as its place lets it be
   put("english", s.en);
   put("page", p === q ? `Page ${numberOf(p)}` : `Pages ${numberOf(p)}\u2060\u2013\u2060${numberOf(q)}`);
   put("left", String(numberOf(q))); put("right", String(numberOf(p)));
@@ -1348,6 +1348,7 @@ function show() {
   // How often, and while it repeats the app's gold beads: heard, sounding, to come. Where they would be too many or too small, the number.
   const plays = run?.repeat && step.p && step.of <= (desk.matches ? 10 : 5) ? step.of : 0, many_ = often(), told_ = !run?.repeat || step.open ? `${sign(many_)}${many_ < Infinity ? "\u00d7" : ""}` : plays ? "" : counted(step).replace("Together, ", "");
   put("mult", told_);
+  document.body.style.setProperty("--told", wide(told_, "Book") || 1);
   body.beads = plays > 5 ? "many" : plays ? "few" : "";
   for (const box of all(".beads")) [...box.children].forEach((n, k) => { n.className = !plays ? n.className : k >= plays ? "none" : k + 1 < step.p ? "heard" : k + 1 === step.p ? "sounds" : ""; });
   for (const n of all("[data-do=times]")) n.ariaLabel = `How many times: ${plays ? counted(step) : told_}`;
@@ -1710,4 +1711,5 @@ page = ayat[at].page - (ayat[at].page % per());
 reading = pair() && at > 0 && keep("meaning") !== "no";      // the two painted pages are first seen whole
 pager.scrollTo({ left: -page * leaf(), behavior: "instant" });
 show();
+document.fonts.load("1em Book").then(show, () => {});       // its words are measured
 addEventListener("hashchange", () => { const i = place.get(location.hash.slice(1).replace("-", ":")); if (i !== undefined) jump(i); });

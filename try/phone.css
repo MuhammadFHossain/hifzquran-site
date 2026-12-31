@@ -88,8 +88,8 @@
 /* 5, Marks: the app's bar, and over it one thing at a time: the meaning, a word, or the box of Repeat */
 [data-design="marks"] { .names, .no.foot { display: none !important; }
   .rail, .shut { display: none; } .note { display: contents; }
-  .deck { border: 0; gap: 0; padding-right: max(2px, 50vw - 334px); } @media (max-width: 350px) { .deck { zoom: .86; height: calc(var(--foot) / .86); gap: 4px; } } .where b { font-size: clamp(.875rem, 4.2vw, 1.125rem); } &[data-long] .where b { font-size: clamp(.75rem, 3.6vw, 1.125rem); } .where small { font-size: clamp(.8125rem, 3.5vw, .875rem); } .item { min-width: clamp(42px, 12vw, 58px); }
-  .again { margin: 0 clamp(2px, 1vw, 8px); font-size: clamp(.875rem, 4vw, 1rem); } .again [data-do="repeat"] { width: 4.1em; padding-left: 5px; text-align: center; } .again [data-do="times"] { width: 4.9em; padding-right: 5px; gap: 1px; }
+  .deck { border: 0; gap: 0; padding-right: max(2px, 50vw - 334px); padding-left: max(clamp(12px, 4vw, 16px), 50vw - 322px); } @media (max-width: 350px) { .deck { zoom: .86; height: calc(var(--foot) / .86); } } .where { container-type: inline-size; } .where b { font-size: min(clamp(.875rem, 4.2vw, 1.125rem), (100cqw - 6px) / var(--name, 5)); } .where small { font-size: clamp(.8125rem, 3.5vw, .875rem); } .item { min-width: clamp(40px, 10.8vw, 58px); font-size: clamp(.75rem, 3.1vw, .8125rem); }
+  .again { margin: 0 clamp(2px, 2.4vw - 7px, 8px); font-size: clamp(.875rem, 4vw, 1rem); } .again [data-do="repeat"] { width: 3.95em; padding-left: 4px; text-align: center; } .again [data-do="times"] { container-type: inline-size; width: 4.9em; padding-right: 5px; gap: 1px; } .again [data-show="mult"] { font-size: min(1em, (100cqw - 21px) / var(--told, 1)); }
   .beads { --d: 7px; }
   .panel { border-top: 0; box-shadow: 0 -1px 0 var(--fine); max-height: 50svh; } &[data-sheet="times"] .panel { max-height: 76svh; overflow-y: auto; scrollbar-width: none; }
   &[data-sheet="times"] :is(.which, .text), &:not([data-sheet="times"]) .how { display: none; } &[data-sheet="times"] .panel { background: none; box-shadow: none; translate: 0 0; transition: visibility .3s, translate var(--move); }
