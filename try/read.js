@@ -2,7 +2,7 @@
    the body: white, book or colour. The parts between the two marks are the checked demo's own
    (try.js, 5b603f1), unchanged but for the names of a few switches: how a page is set in its
    print's letters, the light behind an ayah, the sound, and the leaf that turns. */
-import data from "./data.js";
+import data from "./data.js?2";
 import { heard, moved, skipped, spoken, steps } from "./repeat.js?2";      // the number goes up with the file, so that a browser never keeps the old one beside a new read.js
 
 const $ = (id) => document.getElementById(id);
