@@ -8,7 +8,7 @@
 * { box-sizing: border-box; margin: 0; }
 /* ---- an ayah's number, in the print's own mark ---- */
 .no { position: absolute; isolation: isolate; display: grid; place-content: center; width: var(--d); height: var(--d); font: calc(var(--d) * .43)/1 Digits, system-ui, sans-serif; color: var(--number); }
-.no.long { font-size: calc(var(--d) * .3); }
+.no.long { font-size: calc(var(--d) * .3); text-align: center; }
 .no::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--mark) center / 100% no-repeat; }
 /* The Classic and the Warsh print have twenty-four, no two alike (ring, in try.js), round a clear heart. */
 :is([data-print="classic"], [data-print="warsh"]) .no::before { inset: calc(var(--d) * var(--reach) / -2); background: var(--rings) calc(var(--col, 0) * 20%) calc(var(--row, 0) * 100% / 3) / 600% 400%; rotate: var(--turn, 0deg); }
