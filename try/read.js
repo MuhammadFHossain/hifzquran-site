@@ -3,7 +3,7 @@
    (try.js, 5b603f1), unchanged but for the names of a few switches: how a page is set in its
    print's letters, the light behind an ayah, the sound, and the leaf that turns. */
 import data from "./data.js";
-import { heard, steps } from "./repeat.js";
+import { heard, moved, skipped, spoken, steps } from "./repeat.js?2";      // the number goes up with the file, so that a browser never keeps the old one beside a new read.js
 
 const $ = (id) => document.getElementById(id);
 const all = (s, box = document) => [...box.querySelectorAll(s)];
@@ -31,7 +31,7 @@ let id, print, pages, ayat, place, parts, runs;
 let colours = false;  // the Madina print in the colours of tajweed
 let at = 0;           // the ayah the reader is on, a place in ayat
 let pick = null;      // the ayat picked: { a, b }, where the picking began and where it ends; soft where the page picked it, not a hand
-let run = null;       // what is playing: { steps, k, repeat }
+let run = null;       // what is playing: { steps, k, step, repeat }; step is steps[k], or a silence kept from before a choice was changed
 let paused = false;
 let reading = false;  // the meaning is open, where it has to be asked for
 let choosing = false; // in that place stands how many times, and not the meaning
@@ -724,11 +724,12 @@ function go(k, voice) {
   silence = due = null;
   paused = false;
   const step = run.steps[k];
-  if (!step && run.repeat && several() && run.round < set.rounds) { run.round++; return go(run.steps.findIndex((x) => !x.open), voice); }
+  if (!step && run.round < run.rounds) { run.round++; return go(run.steps.findIndex((x) => !x.open), voice); }
   if (!step) return stop();
-  if (run.steps[run.k]?.ayat !== step.ayat) run.time = 1;
+  if (run.step?.ayat !== step.ayat) run.time = 1;
   say("");
   run.k = k;
+  run.step = step;
   goTo(step.i, voice);
   if (step.gap) { silence = {}; draws(0, step.gap * 1000); hush(step.gap * 1000); }
   else sound(step);
@@ -737,7 +738,7 @@ function go(k, voice) {
 }
 /* On to the next; or back, where it goes on until it is stopped. */
 function onward() {
-  const { back } = run.steps[run.k];
+  const { back } = run.step;
   if (back === undefined) return go(run.k + 1, true);
   run.time++;
   go(run.k - back, true);
@@ -810,22 +811,18 @@ const listed = () => { const [lo] = ends(), i = (a) => lo + a - ayat[lo].a; retu
 function repeat() {
   if (id === "warsh") return;
   if (!pick) pick = { a: tabStop(), b: tabStop() };
-  run = { repeat: true, steps: listed(), k: 0, round: 1, time: 1 };
+  run = { repeat: true, steps: listed(), k: 0, round: 1, rounds: rounds(), time: 1 };
   go(0);
 }
-/* What is changed while it plays holds at once: the ayah that sounds goes on, and takes
-   its place in the new order, at its own play or at the last there is of it now. */
+const rounds = () => (several() ? set.rounds : 1);
+/* What is changed while it plays holds at once: what sounds goes on, and what is paused stays so. */
 function anew() {
-  const now = run.steps[run.k];
-  if (now.open) return repeat();
-  const list = listed();
-  const same = (x) => !x.open && !x.gap === !now.gap && x.i === now.i && x.ayat.length === now.ayat.length, near = list.findLastIndex((x) => same(x) && (x.p ?? 0) <= (now.p ?? 0));
-  const to = near >= 0 ? near : list.findIndex((x) => x.i === now.i && !x.gap && !x.open);
-  if (to < 0) return go(0);
-  run.steps = list;
-  if (list[to].gap || now.gap) return go(to);
-  run.k = to;
-  show();
+  const list = listed(), held = paused;
+  const { on, ...place } = (run.step.open ? list[0].open && { step: list[0], on: true } : moved(run, list)) || { k: 0 };
+  Object.assign(run, { steps: list, rounds: rounds() }, place);
+  if (on) { warm(list.slice(run.k + 1).find((x) => !x.gap)); return show(); }
+  go(run.k);
+  if (held && run) hold();
 }
 
 /* ---- picking ayat ---- */
@@ -836,10 +833,11 @@ function touch(i, alone) {
   const had = word, box = choosing && reading, only = { a: i, b: i };
   word = null;
   if (run && !paused) {
-    if (i === at) { let k = run.k; while (run.steps[k].gap) k--; return go(k); }
-    if (!run.repeat) return listen(i);
-    const k = run.steps.findIndex((x) => x.i === i && !x.gap && !x.open);
-    if (k >= 0) return go(k);
+    if (!run.repeat) return i === at ? go(run.k) : listen(i);
+    if (i === at && run.step.open) return go(run.k);
+    const [lo, hi] = ends();
+    if (i >= lo && i <= hi) return go(spoken(run, ayat[i].a));
+    if (lo < hi) return show();                          // as in the app, a repeat of several goes on
     pick = only;
     return repeat();
   }
@@ -1259,7 +1257,7 @@ function show() {
     clearTimeout(soon);
     soon = setTimeout(function one() { if (!turned) open(next.shift()); if (next.length) soon = setTimeout(one, 80); else sweep(aim ?? page); }, 80);
   });
-  const x = ayat[at], step = run?.steps[run.k], [lo, hi] = ends(), body = document.body.dataset, here = (!!run || !!pick) && ((marks && desk.matches && !!run) || onPage());
+  const x = ayat[at], step = run?.step, [lo, hi] = ends(), body = document.body.dataset, here = (!!run || !!pick) && ((marks && desk.matches && !!run) || onPage());
   body.does = run ? (run.repeat ? "repeat" : "listen") : "";
   body.sound = !run ? "idle" : paused ? "paused" : "on";
   body.pick = pick ? (lo === hi ? "one" : "many") : "";
@@ -1431,7 +1429,7 @@ for (const box of all(".choice")) box.addEventListener("click", (e) => {
 });
 for (const n of all("[data-reach]")) n.addEventListener("click", () => { reach(+n.dataset.reach); changed(); });
 for (const [key, by] of [["less", -1], ["by", 1]]) for (const n of all(`[data-${key}]`)) n.addEventListener("click", () => { const name = n.dataset[key], list = COUNTS[name]; set[name] = list[list.indexOf(set[name]) + by] ?? set[name]; changed(); });
-document.addEventListener("click", (e) => { if (marks && choosing && reading && desk.matches && !e.target.closest(".how, .again, .turn, [popover], [data-do]") && !dragged && !(e.target.closest(".pages") && under(e) !== null)) DO.times(); });
+document.addEventListener("click", (e) => { if (marks && choosing && reading && desk.matches && e.target.isConnected && !e.target.closest(".how, .again, .turn, [popover], [data-do]") && !dragged && !(e.target.closest(".pages") && under(e) !== null)) DO.times(); });
 /* ---- the foot ----
    It stands under the page as on any website, and the page with its controls goes up as far as the foot is high:
    nothing is laid over the words. The hand that goes on down a page reaches it too. */
@@ -1517,7 +1515,7 @@ addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, [popover]")) return;
   const { key } = e, by = { ArrowDown: 1, ArrowUp: -1 }[key];
   if (key === " " && !e.target.closest("button, a, summary")) run ? hold() : start();
-  else if (by && marks && !e.shiftKey) ayat[at + by] && touch(at + by, true);
+  else if (by && marks && !e.shiftKey) run?.repeat && several() ? go(skipped(run, by, together())) : ayat[at + by] && touch(at + by, true);
   else if (by && !run) {
     const to = pick ? pick.b + by : tabStop();
     if (!ayat[to] || (e.shiftKey && pick && ayat[to].part !== ayat[pick.a].part)) return;
