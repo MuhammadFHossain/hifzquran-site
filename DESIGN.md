@@ -97,6 +97,9 @@ Look at 590px first: the owner reads the site in a window that wide, in the dark
 
 - **The vine** is the app's: two gold stems woven over and under, with the app's own tiny flowers and leaves. It is one
   plant: it starts in the middle of the top, goes down both sides, and closes in the middle of the foot.
+- **Nothing crowds the vine.** It runs in the middle of the side strip (`--gut`). The top line begins 16 pixels inside the strip on every page (`--head`),
+  and the first screen ends 16 pixels inside it at the sides (`--edge`), so the gap is the same above and beside. The menu of languages ends level with its
+  arrow. The names of the prints are centred, and stand clear of the tall flowers in every language (the owner, 31 December: "text too close to border").
 - **Tall flowers** stand in two places, at the first screen and at the foot. At the first screen their stems come in from the side
   of the window, so none of them ends in the open. The two sides are in balance and each is painted
   by itself, so none is a copy.

@@ -22,6 +22,7 @@
   --face: Alegreya, "Iowan Old Style", Palatino, Georgia, serif; --tall: 1;
   --gut: 14px; --side: max(30px, env(safe-area-inset-left), env(safe-area-inset-right)); --turn: 34px;
   --s1: clamp(22px, 2.3vw, 32px); --s2: clamp(36px, 4.6vw, 60px); --s3: clamp(64px, 8.4vw, 116px);
+  --head: calc(var(--gut) + 16px);      /* where the top line begins, on every page: clear of the vine, which runs in the middle of --gut */
 }
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
@@ -81,7 +82,7 @@ html { -webkit-tap-highlight-color: transparent; } a, summary { transition: opac
 
 /* ---- the garden, the leaves and the pages ---- */
 #garden { position: absolute; z-index: 0; left: 0; top: 0; width: 100%; pointer-events: none; will-change: transform; opacity: 0; transition: opacity .6s; }
-#garden.here { opacity: 1; }
+#garden.painted { opacity: 1; }
 .leaf { position: relative; padding: var(--s3) 0; --goldtext: #E9C979; } .leaf:is(.hero, .lost, footer) { overflow: hidden; overflow: clip; }
 .leaf + .leaf { padding-top: 0; scroll-margin-top: var(--s2); } .hero + .leaf { padding-top: var(--s2); }
 .live .leaf { position: static; }                          /* the canvas lies over the ground, under the words */
@@ -169,7 +170,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .lang > summary svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.25; }
 .lang > summary::after { content: ""; width: 7px; height: 7px; margin-top: -5px; border: solid; border-width: 0 1.25px 1.25px 0; transform: rotate(45deg); transition: transform .25s, margin .25s; }
 .lang[open]:not(.shut) > summary::after { transform: rotate(225deg); margin-top: 4px; }
-.menu { position: absolute; z-index: 6; top: calc(100% + 18px); inset-inline-end: -12px; width: 224px; padding: 14px 10px; background: #FFFAEE; color: #22271F; --r: 26px; --v: 26px; line-height: calc(1.4 * var(--tall)); overflow: hidden; overflow: clip; }      /* site.js unrolls it */
+.menu { position: absolute; z-index: 6; top: calc(100% + 18px); inset-inline-end: 0; width: 224px; padding: 14px 10px; background: #FFFAEE; color: #22271F; --r: 26px; --v: 26px; line-height: calc(1.4 * var(--tall)); overflow: hidden; overflow: clip; }      /* site.js unrolls it */
 .menu::before { content: ""; position: absolute; inset: 6px; border: solid transparent; border-width: 32px; border-image: url("art/rule.svg") 32; pointer-events: none; }
 .menu ul { position: relative; height: 100%; list-style: none; clip-path: inset(-6px -8px -3px); }      /* the names stop inside the gold line while the paper moves */
 .top .menu a { display: flex; align-items: center; justify-content: space-between; height: 46px; margin: 0; padding: 0 16px; font-size: 1.125rem; }
@@ -182,17 +183,17 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* All of it is in the first window, and the Quran takes the room first. --book is how wide the book can be: the height of the window without --rest, which is
    all that stands above and under it, or the width of the window. --g is the one gap between any two things. --bar is the height of anything above the page
    (the preview has a line there). A phone shows one page, as the app does there. */
-.hero { --g: clamp(14px, 2.3svh, 26px); --head: calc(var(--gut) / 2 + 16px); --edge: calc(var(--gut) + 10px); --shape: 1.1429; --lines: 5.75rem; --names: 0px;
+.hero { --g: clamp(14px, 2.3svh, 26px); --edge: calc(var(--gut) + 16px); --shape: 1.1429; --lines: 5.75rem; --names: 0px;
   --rest: calc(var(--head) + 36px + var(--g) + var(--lines) + 2 * var(--g) + 46px + var(--names) + var(--g) + var(--more, 0px));
   --book: max(250px, min(100vw - 2 * var(--edge), var(--room, 100vw), 960px, (100svh - var(--bar, 0px) - var(--rest)) * var(--shape)));
   padding: 0 0 var(--g); }
 .hero:has(.pair) { --shape: 1.0804; --names: calc(.6 * var(--g) + 44px); }
 .hero .wrap { padding: 0 var(--edge); max-width: none; }
-.hero .top { padding-top: var(--head); } .hero .wordmark img { width: 36px; height: 36px; }
+.hero .wordmark img { width: 36px; height: 36px; }
 .words { padding-top: var(--g); } .show { padding-top: var(--g); }
 .hero h1 { font-size: min(2.125rem, (100vw - 2 * var(--edge)) / var(--h1, 11.4)); line-height: calc(1.1 * var(--tall)); }      /* one line */
 .hero .first { margin-top: max(17px, var(--g) * .9); font-size: 1.125rem; } .hero .first span { display: block; } .hero .stores { margin-top: var(--g); } .hero .stores img { height: 46px; }
-.top { position: relative; z-index: 3; line-height: 1.55; display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; max-width: calc(1240px + 2 * var(--side)); margin: 0 auto; padding: clamp(24px, min(4vw, 4svh), 52px) var(--side) 0; }
+.top { position: relative; z-index: 3; line-height: 1.55; display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; max-width: calc(1240px + 2 * var(--side)); margin: 0 auto; padding: var(--head) var(--side) 0; }
 .wordmark { display: inline-flex; align-items: center; gap: 12px; font-size: 1.375rem; text-decoration: none; white-space: nowrap; }
 .wordmark img { width: 40px; height: 40px; }
 nav { display: flex; flex-wrap: wrap; gap: 8px 32px; }
@@ -215,7 +216,7 @@ nav a { text-decoration: underline; text-decoration-color: transparent; text-dec
 /* a print chosen for the first time: its pages while they are painted, each shown from when its place is free */
 .pair .fresh { z-index: 2; overflow: hidden; background: none; } .fresh canvas { position: absolute; top: 0; width: 50%; height: 100%; visibility: hidden; } .fresh .recto { left: 50%; } .fresh .verso { left: 0; } .fresh .on { visibility: visible; } .fresh .glint { display: none; }
 .book .glint { z-index: 1; }
-.prints { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; width: min(100%, max(276px, 72vw), 460px); margin: calc(var(--g) * .6) auto 0; }
+.prints { display: grid; grid-template-columns: repeat(3, 1fr); justify-content: center; justify-items: center; width: min(100%, max(276px, 72vw), 460px); margin: calc(var(--g) * .6) auto 0; }
 .prints button { --tip: 24px; height: 44px; padding: 0 14px; border: solid transparent; border-width: 0 var(--tip); font-size: 1.125rem; position: relative; isolation: isolate; transition: opacity .25s; }
 /* the cartouche of the chosen print opens from its middle, with the name in blue on it: one of the two names can always be read */
 .prints button::before { content: attr(data-name); content: attr(data-name) / ""; position: absolute; z-index: 1; inset: 0 calc(50% - var(--tip)); overflow: hidden; white-space: nowrap; display: grid; place-content: center; border: solid transparent; border-width: 0 var(--tip); border-image: url("art/cartouche.svg") 0 27 fill / 0 var(--tip); color: #1F3479; opacity: 0; transition: inset .2s ease-in, opacity .06s .14s; }
@@ -380,7 +381,7 @@ footer.leaf { padding: var(--s2) 0 calc(14vw + var(--s3)); }
   .hero .garden > * { width: min(11vw, 22svh); }
 }
 @media (max-width: 560px), (max-height: 460px) { .prints button { --tip: 17px; height: 44px; padding: 0 2px; font-size: 1.0625rem; } }
-[lang="ar"] .prints { grid-template-columns: repeat(3, auto); justify-content: space-between; } [dir="rtl"] .prints button { white-space: nowrap; } @media (max-width: 560px) { [lang="ar"] .prints { width: min(100%, 300px); } [lang="ar"] .prints button { --tip: 13px; font-size: 1rem; } }
+[lang="ar"] .prints { grid-template-columns: repeat(3, auto); justify-content: space-between; } [dir="rtl"] .prints button { white-space: nowrap; } @media (max-width: 560px) { [lang="ar"] .prints { justify-content: center; } :is([lang="ar"], [lang="fr"], [lang="id"]) .prints button { --tip: 13px; font-size: 1rem; } }
 @media (max-width: 799px) { .big figure { display: flex; flex-direction: column; } .big figcaption { order: -1; margin: 0 0 var(--s2); } }      /* one under the other: the words first, as everywhere */
 @media (min-width: 800px) {
   .big { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 0 clamp(40px, 7vw, 96px); }

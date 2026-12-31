@@ -253,7 +253,7 @@ window.Garden = (function () {
     var u, v;
     if (S.ready) { u = use("ground"); bind(u, { S: S }); set1(u, { view: view, tile: W <= 720 ? 300 : 420, off: -sy * .1 }); points("quad", new Float32Array([0, lo, 0, 0, 0, 0, W, lo, 0, 0, 0, 0, 0, hi, 0, 0, 0, 0, W, hi, 0, 0, 0, 0]), true); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     // the tall flowers
-    if (!here && (S.ready || S.bad)) { here = true; cv.className = "here"; }
+    if (!here && (S.ready || S.bad)) { here = true; cv.className = "painted"; }      // a name nothing else has: as "here" it took the margin of the link .here, and the vine lay on the top line
     // a pair grows in 3.2 seconds, at the end of the page in 2 like the ayah there (site.js), both sides together, from when a third of it is on the screen
     tall.forEach(function (q, k) {
       if (!q.grow || k % 2 || grew[q.name] >= 1) return; var two = [q, tall[k + 1]];
