@@ -1,0 +1,29 @@
+/* The translations: each language in letters made for it (tools/told_fonts.py), fetched only when its words are shown. */
+@font-face { font-family: ToldBn; src: url("type/told-bn.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: ToldHi; src: url("type/told-hi.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: ToldTa; src: url("type/told-ta.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: ToldZh; src: url("type/told-zh-Hans.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: ToldRu; src: url("type/told-ru.woff2") format("woff2"); font-display: swap; size-adjust: 111.7%; }      /* as much larger as Book is */
+@font-face { font-family: ToldUr; src: url("type/told-ur.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: ToldAr; src: url("type/told-ar.woff2") format("woff2"); font-display: swap; }
+.one[lang] { font-family: Book, ToldAr, Georgia, serif; }      /* an Arabic word inside a sentence too */
+.one:lang(ru) { font-family: Book, ToldRu, Georgia, serif; }
+.one:lang(bn) { font-family: ToldBn, Book, serif; line-height: 1.66; }
+.one:lang(hi) { font-family: ToldHi, Book, serif; line-height: 1.66; }
+.one:lang(ta) { font-family: ToldTa, Book, serif; font-size: .94em; line-height: 1.7; }
+.one:lang(zh) { font-family: "Songti SC", "Source Han Serif SC", "Noto Serif SC", "Noto Serif CJK SC", ToldZh, serif; line-height: 1.75; }
+.one:lang(ur) { font-family: ToldUr, ToldAr, serif; font-size: 1.06em; line-height: 2.15; }
+.one:lang(fa) { font-family: ToldAr, serif; font-size: 1.1em; line-height: 1.85; }
+
+/* The name under the words opens the list. */
+button.by { min-height: 36px; display: flex; align-items: center; gap: 2px; text-align: left; transition: opacity var(--tap); svg { flex: none; width: 15px; height: 15px; stroke-width: 1.9; color: var(--link); } &:active { opacity: .7; } }
+
+/* The list: a language's own name over its translations. */
+@font-face { font-family: Names; src: url("type/name-bn.woff2") format("woff2"); unicode-range: U+980-9FF; }
+@font-face { font-family: Names; src: url("type/name-hi.woff2") format("woff2"); unicode-range: U+900-97F; }
+@font-face { font-family: Names; src: url("type/name-ta.woff2") format("woff2"); unicode-range: U+B80-BFF; }
+@font-face { font-family: Names; src: url("type/name-zh-Hans.woff2") format("woff2"); unicode-range: U+4E00-9FFF; }
+@font-face { font-family: Names; src: url("type/name-ru.woff2") format("woff2"); unicode-range: U+400-4FF; size-adjust: 111.7%; }
+@font-face { font-family: NamesUr; src: url("type/name-ur.woff2") format("woff2"); }
+@font-face { font-family: NamesFa; src: url("type/name-ar.woff2") format("woff2"); }
+#tongues { h3 { font-family: Book, Names, Georgia, serif; font-size: .9375rem; } h3:lang(ur) { font-family: NamesUr, serif; line-height: 2; } h3:lang(fa) { font-family: NamesFa, serif; font-size: 1.0625rem; } label { min-height: 44px; padding-block: 6px; line-height: 1.3; } }

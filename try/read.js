@@ -2,9 +2,10 @@
    the body: white, book or colour. The parts between the two marks are the checked demo's own
    (try.js, 5b603f1), unchanged but for the names of a few switches: how a page is set in its
    print's letters, the light behind an ayah, the sound, and the leaf that turns. */
-import data from "./data.js?2";
+import data from "./data.js?3";
 import { heard, moved, skipped, spoken, steps } from "./repeat.js?3";      // the number goes up with the file, so that a browser never keeps the old one beside a new read.js
 import VOICES from "./voices.js";
+import TONGUES, { LANGUAGES } from "./tongues.js";
 
 const $ = (id) => document.getElementById(id);
 const all = (s, box = document) => [...box.querySelectorAll(s)];
@@ -81,13 +82,18 @@ const pad = (n) => String(n).padStart(2, "0");
 const earlier = ([s, a], [s2, a2]) => s < s2 || (s === s2 && a < a2);
 const juzOf = (ref) => data.begins.findLastIndex((x) => !earlier(ref, x)) + 1;
 /* What these ayat say, from one to another. */
-const sayings = (from, to = from) => Promise.all(Array.from({ length: juzOf(to) - juzOf(from) + 1 }, (_, n) => fetched(`said/${pad(juzOf(from) + n)}`).then((x) => Object.assign(said, x))));
+const sayings = (from, to = from, t = tongue) => Promise.all(Array.from({ length: juzOf(to) - juzOf(from) + 1 }, (_, n) => pad(juzOf(from) + n)).flatMap((j) => [fetched(`said/${j}`).then((x) => Object.assign(said, x)), t.words && fetched(`told/${t.id}/${j}`).then((x) => Object.assign(t.words, x))]));
+/* Whose translation: the one chosen here, or the first we have in a language of this browser, or Saheeh International, which has its notes and comes with the rest. */
+for (const t of TONGUES.slice(1)) t.words = {};
+const [saheeh] = TONGUES, tongues = (l) => TONGUES.find((t) => t.lang.split("-")[0] === l.toLowerCase().split("-")[0]);
+let tongue = TONGUES.find((t) => t.id === keep("tongue")) ?? (navigator.languages ?? []).map(tongues).find(Boolean) ?? saheeh;
 class Ayah {
   constructor(x) { Object.assign(this, x); }
   get told() { return Array.from({ length: this.to - this.h + 1 }, (_, n) => said[`${this.s}:${this.h + n}`]); }      // more than one, where the Warsh print counts them as one
-  get here() { return this.told.every(Boolean); }
-  get en() { return this.told.map((x) => x?.[1]).filter(Boolean).join(" "); }
-  get fn() { return this.told.map((x) => x?.[2]).filter(Boolean).join("\n"); }
+  get means() { return this.told.map((x, n) => (tongue.words ? tongue.words[`${this.s}:${this.h + n}`] : x?.[1])); }
+  get here() { return this.told.every(Boolean) && (!tongue.words || this.means.every(Boolean)); }
+  get en() { return this.means.filter(Boolean).join(" "); }
+  get fn() { return tongue.words ? "" : this.told.map((x) => x?.[2]).filter(Boolean).join("\n"); }
 }
 async function book(which) {
   const it = prints[which];
@@ -329,8 +335,10 @@ function shape(lit) {
    do not come, there are words that say so and never a half-drawn page. */
 function open(k) {
   const p = pages[k], box = p?.box;
-  if (!box || box.classList.contains("ready")) return;
-  const wait = box.querySelector(".wait"), laid = !!p.l && ayat[p.ayat[0]].here && ayat[p.ayat.at(-1)].here;
+  if (!box) return;
+  const here = ayat[p.ayat[0]].here && ayat[p.ayat.at(-1)].here;
+  if (box.classList.contains("ready")) return here ? undefined : sayings(p.f, p.z).then(() => { told = ""; return true; }, () => {});       // another translation was chosen since
+  const wait = box.querySelector(".wait"), laid = !!p.l && here;
   if (laid) fill(p, k);
   if (!wait.firstChild) wait.append(make("p", { textContent: "Opening the page" }));
   return (laid ? Promise.resolve() : brought(p)).then(() => {
@@ -588,6 +596,7 @@ spread.addEventListener("wheel", (e) => {
   if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
   if (!pair() && !wipes()) return void (aim = null);
   e.preventDefault();
+  if (steady()) return;
   if (e.timeStamp - pushed > 150) spun = 0;
   pushed = e.timeStamp;
   spun += e.deltaX;
@@ -600,7 +609,8 @@ spread.addEventListener("wheel", (e) => {
 /* A hand sideways turns the page, a mouse up or down over the ayat picks them. In the book the
    leaf is held by the hand; the pages that slide go under a finger by themselves. */
 const field = document.querySelector(".stage");       // the margins are part of the page too
-const holds = (e) => !flows && e.isPrimary && !e.button && !e.target.closest("button, a, input, label, [popover], #text, [data-design=colour] .panel") && (e.pointerType === "mouse" || pair() || wipes());
+const steady = () => !!run?.repeat && !paused;       // while it repeats the page stays where it is, and the hand picks nothing anew
+const holds = (e) => !flows && !steady() && e.isPrimary && !e.button && !e.target.closest("button, a, input, label, [popover], #text, .how, [data-design=colour] .panel") && (e.pointerType === "mouse" || pair() || wipes());
 field.addEventListener("pointerdown", (e) => {
   turned?.hurry?.();
   swipe = holds(e) ? { x: e.clientX, y: e.clientY, last: e.clientX, since: e.timeStamp, fast: 0, by: 0 } : null;
@@ -853,6 +863,8 @@ function repeat() {
   run = { repeat: true, steps: listed(), k: 0, round: 1, rounds: rounds(), time: 1 };
   go(0);
 }
+/* Skip and back: a row at a time, as in the app; where one ayah repeats, the next one repeats. */
+const skip = (by) => (several() ? go(skipped(run, by, together())) : ayat[at + by] ? touch(at + by, true) : by > 0 && stop());
 const rounds = () => (several() ? set.rounds : 1);
 /* What is changed while it plays holds at once: what sounds goes on, and what is paused stays so. */
 function anew() {
@@ -881,15 +893,13 @@ function joins() {
 function touch(i, alone) {
   const had = word, box = choosing && reading, only = { a: i, b: i };
   word = null;
-  if (run && !paused) {
-    if (!run.repeat) return i === at ? go(run.k) : listen(i);
-    if (i === at && run.step.open) return go(run.k);
-    const [lo, hi] = ends();
-    if (i >= lo && i <= hi) return go(spoken(run, i));
+  if (run?.repeat) {
+    if (box && !alone) return DO.times();                // the hand beside the box puts the box away, and nothing else
+    const [lo, hi] = ends(), held = paused;
+    if (i >= lo && i <= hi) { go(i === at && run.step.open ? run.k : spoken(run, i)); return void (held && run && hold()); }
     if (lo < hi) return show();                          // as in the app, a repeat of several goes on
-    pick = only;
-    return repeat();
-  }
+    if (!held) { pick = only; return repeat(); }
+  } else if (run && !paused) return i === at ? go(run.k) : listen(i);
   const [lo, hi] = ends(), mine = !!pick && (!pick.soft || reading) && !had && !alone, inside = mine && i >= lo && i <= hi;
   if (run) stop();
   pick = !mine ? only : inside ? (box && lo < hi ? only : null) : ayat[pick.a].part === ayat[i].part ? { a: pick.a, b: i } : only;
@@ -936,7 +946,7 @@ function sliding() {
   return move ? px(move.effect.getKeyframes().at(-1).translate) - px(getComputedStyle(spread).translate) : 0;
 }
 function drag(e) {
-  if (!hand) return;
+  if (!hand || steady()) return;
   if (!hand.spots) {
     if (Math.hypot(e.clientX - hand.x, e.clientY - hand.y) < (hand.word ? 24 : hand.kept ? 0 : 6)) return;
     if (hand.word) { word = null; if (!desk.matches) reading = hand.word.reading; show(); if (!desk.matches) raise(hand.word.risen, !shut()); }       // the page goes back to where the hand took hold of it
@@ -1027,7 +1037,7 @@ if (marks) {
 addEventListener("pointermove", drag);
 addEventListener("pointerup", drop);
 addEventListener("pointercancel", drop);
-pager.addEventListener("click", (e) => { if (!dragged && under(e) !== null) tap(under(e)); });
+pager.addEventListener("click", (e) => { if (!dragged && under(e) !== null && !(e.pointerType === "mouse" && Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 6)) tap(under(e)); });
 text.addEventListener("click", (e) => { const i = under(e); if (pair() && i !== null && !dragged && !e.target.closest("details") && getSelection().isCollapsed) tap(i); });
 
 /* The light behind the ayat: on those that sound, and on those picked. On ayat
@@ -1095,8 +1105,15 @@ function roll(n, had, words) {
   const mine = n.rolls = moves.map(([s, frames, delay, duration]) => s.animate(frames, { duration, delay, easing: "cubic-bezier(.3, .1, .2, 1)", fill: "both" }));
   Promise.all(mine.map((a) => a.finished)).then(() => { if (n.rolls === mine) plain(n, words); }, () => {});
 }
+const RTL = /^(ur|fa)/;
+/* Whose words they are, and the way to the others. */
+function credit() {
+  const by = make("button", { type: "button", className: "by" }, make("span", { textContent: tongue.by }), document.querySelector('[popovertarget="voices"] svg').cloneNode(true));
+  by.setAttribute("popovertarget", "tongues");
+  return by;
+}
 function entry(i, numbered) {
-  const x = ayat[i], box = make("div", { className: x.en.length > 300 ? "one long" : "one" });
+  const x = ayat[i], box = make("div", { className: x.en.length > 300 ? "one long" : "one", lang: tongue.lang, dir: RTL.test(tongue.lang) ? "rtl" : "ltr" });
   box.dataset.i = i;
   if (numbered) { const no = mark(x.a, x.s); no.firstChild.textContent = x.a !== x.z ? `${x.a}-${x.z}` : x.a; if (x.a !== x.z) no.classList.add("long"); box.append(no); }
   box.append(make("p", {}, ...meaning(x)));
@@ -1117,15 +1134,15 @@ function grow(was, high) {
 /* New words are written in the way they are read. A word of the Quran is never cut: it comes whole. */
 function written(box, wait) {
   if (calm.matches) return;
-  const line = "linear-gradient(to right, #000 40%, transparent 60%)", ltr = ".one > p, .one > details, .sound, .means, .word hr, .by, h2";
+  const line = (n) => (n.closest("[dir=rtl]") ? ["left", "0% 0", "100% 0"] : ["right", "100% 0", "0% 0"]), ltr = ".one > p, .one > details, .sound, .means, .word hr, .by, h2";
   const rows = [...box.children].filter((n) => n.getBoundingClientRect().top < 2 * innerHeight), step = Math.min(50, 300 / rows.length);      // all that can be seen: an ayah's number, meaning and notes come together
-  rows.forEach((row, k) => [row, ...row.querySelectorAll("*")].filter((n) => n.matches(`${ltr}, .one > .no, .said`)).forEach((n) => n.animate(n.matches(ltr) ? { maskImage: [line, line], maskSize: ["250% 100%", "250% 100%"], maskPosition: ["100% 0", "0% 0"] } : { opacity: [0, 1] }, { duration: n.matches(ltr) ? 600 : 250, delay: wait + k * step, fill: "backwards", easing: "cubic-bezier(.3, .3, .3, 1)" })));
+  rows.forEach((row, k) => [row, ...row.querySelectorAll("*")].filter((n) => n.matches(`${ltr}, .one > .no, .said`)).forEach((n) => n.animate(n.matches(ltr) ? { maskImage: Array(2).fill(`linear-gradient(to ${line(n)[0]}, #000 40%, transparent 60%)`), maskSize: ["250% 100%", "250% 100%"], maskPosition: line(n).slice(1) } : { opacity: [0, 1] }, { duration: n.matches(ltr) ? 600 : 250, delay: wait + k * step, fill: "backwards", easing: "cubic-bezier(.3, .3, .3, 1)" })));
 }
 function tell(ids, lit, opens) {
   const wait = desk.matches && !panel.matches(".near") ? 0 : 120;      // the page makes room first
   if (flows) return part(ids);
   if (!ids.every((i) => ayat[i].here)) ids = [];     // they are on their way, and show() comes again with them
-  const key = [ids.join(), id, pair(), desk.matches, word?.el.dataset.w].join(" ");
+  const key = [ids.join(), id, pair(), desk.matches, word?.el.dataset.w, tongue.id].join(" ");
   if (key !== told) {
     const old = text.querySelector(".now"), was = panel.offsetHeight;
     told = key;
@@ -1135,7 +1152,7 @@ function tell(ids, lit, opens) {
     }
     if (ids.length) {
       const rows = word ? [card()] : ids.flatMap((i, n) => [...(pair() && ayat[ids[n - 1]]?.s !== ayat[i].s ? [make("h2", { textContent: surahs[ayat[i].s].name })] : []), entry(i, pair() || ids.length > 1)]);
-      const fresh = make("div", { className: "now", tabIndex: -1 }, ...rows, make("p", { className: "by", textContent: word ? "Word by word, Quran.com" : "Saheeh International" }));
+      const fresh = make("div", { className: "now", tabIndex: -1 }, ...rows, word ? make("p", { className: "by", textContent: "Word by word, Quran.com" }) : credit());
       text.append(fresh);
       if (marks) written(fresh, opens ? wait : old ? 90 : 0);
       else if (!calm.matches && !turned) fresh.animate({ opacity: [0, 1] }, { duration: 250, delay: old ? 90 : 0, fill: "backwards", easing: "ease-out" });
@@ -1268,7 +1285,7 @@ function swap() {
 const COUNTS = { each: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 30, 40, 50, Infinity], alone: [...Array(51).keys()], join: [...Array(31).keys()].slice(1), rounds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, Infinity], turns: [1, 2, 3, 5, 10] };
 const sign = (n) => (n === Infinity ? "\u221e" : `${n}`);
 function choices() {
-  const was = panel.offsetHeight, joined = together(), turn = turnOf(), body = document.body.dataset, there = { each: !joined, alone: joined, join: joined, first: joined, rounds: several(), turns: turn === "memory", long: turn === "memory", check: turn === "memory", pause: turn === "each", upto: true, own: several(), plan: joined }, [lo, hi] = ends();
+  const was = panel.offsetHeight, joined = together(), turn = turnOf(), body = document.body.dataset, there = { each: !joined, alone: joined, join: joined, first: joined, rounds: several(), turns: turn === "memory", long: turn === "memory", check: turn === "memory", pause: turn === "each", upto: true, own: several(), joins: several(), plan: joined }, [lo, hi] = ends();
   body.deep = deep ? "yes" : "";
   for (const [name, on] of Object.entries(there)) all(`[data-row="${name}"]`).forEach((n) => { n.hidden = !on; });
   for (const [name, list] of Object.entries(COUNTS)) { put(`n-${name}`, sign(set[name])); for (const [by, end] of [["less", 0], ["by", list.length - 1]]) all(`[data-${by}="${name}"]`).forEach((n) => { n.disabled = list.indexOf(set[name]) === end; }); }
@@ -1279,7 +1296,7 @@ function choices() {
   put("speed", `${set.speed}\u00d7`);
   put("voice", id === "warsh" ? whose(ayat[lo].s).name.replace(" (Warsh)", "") : whose(ayat[lo].s).name);
   for (const box of all(".choice")) {
-    const { set: what } = box.dataset, now = String(what === "often" ? (joined ? set.alone : set.each) : what === "joined" ? (joined ? "yes" : "") : what === "turn" ? turn : set[what]);
+    const { set: what } = box.dataset, now = String(what === "often" ? (joined ? set.alone : set.each) : what === "join" && !joined ? 0 : what === "turn" ? turn : set[what]);
     if (what === "often" || what === "join") {          // a count from behind More takes its place among them
       if (what === "often") box.querySelector("[value=Infinity]").hidden = joined;
       box.querySelector(".odd")?.remove();
@@ -1347,21 +1364,25 @@ function show() {
   put("which", mine.length ? called(ayat[mine[0]], ayat[mine.at(-1)]) : named);      // the ayah whose meaning it stands over
   put("task", `Repeat ${small(named)}`);
   // How often, and while it repeats the app's gold beads: heard, sounding, to come. Where they would be too many or too small, the number.
-  const plays = run?.repeat && step.p && step.of <= (desk.matches ? 10 : 5) ? step.of : 0, many_ = often(), told_ = !run?.repeat || step.open ? `${sign(many_)}${many_ < Infinity ? "\u00d7" : ""}` : plays ? "" : counted(step).replace("Together, ", "");
+  // In the silence the beads stay as they are, and Your turn stands in the ayah's place, as in the app.
+  const last = step?.gap ? (step.turn === "each" ? run.steps.slice(0, run.k + 1).findLast((x) => x.p) : null) : step, plays = run?.repeat && last?.p && last.of <= (desk.matches ? 10 : 5) ? last.of : 0, many_ = often(), told_ = !run?.repeat || step.open ? `${sign(many_)}${many_ < Infinity ? "\u00d7" : ""}` : plays || !last ? "" : counted(last).replace("Together, ", "");
+  const named_ = (a, z) => (a === z ? called(ayat[a]) : `${ayat[z].z > 99 ? "" : "Ayat "}${ayat[a].a || 1}\u2060\u2013\u2060${ayat[z].z}`), whose_ = !run?.repeat || step.open ? "" : step.gap ? "Your turn" : named_(step.ayat[0], step.ayat.at(-1));
+  body.turn = step?.gap ? "yes" : "";
+  put("whose", whose_);
   put("mult", told_);
   body.beads = plays > 5 ? "many" : plays ? "few" : "";
-  for (const box of all(".beads")) [...box.children].forEach((n, k) => { n.className = !plays ? n.className : k >= plays ? "none" : k + 1 < step.p ? "heard" : k + 1 === step.p ? "sounds" : ""; });
-  for (const n of all("[data-do=times]")) n.ariaLabel = `How many times: ${plays ? counted(step) : told_}`;
+  for (const box of all(".beads")) [...box.children].forEach((n, k) => { n.className = !plays ? n.className : k >= plays ? "none" : k + 1 < last.p + !!step.gap ? "heard" : k + 1 === last.p ? "sounds" : ""; });
+  for (const n of all("[data-do=times]")) n.ariaLabel = `How many times: ${run?.repeat && !step.open ? counted(step) : told_}`;
   const says = body.does === "repeat" ? (paused ? "Go on" : "Pause") : "Repeat", length = (t) => wide(t, "Book"), holds = length(told_);
   put("repeat", says);
   // On a phone the two halves of Repeat share its width by what they hold, in ems; one width for as long as a run has silences, so that the line between them stays.
-  for (const [name, w] of [["--say", length(says)], ["--told", holds || 1], ["--room", Math.max(plays ? .68 * plays - .2 : holds, run?.repeat && run.steps.some((x) => x.gap) ? length("Your turn") : 0)]]) document.body.style.setProperty(name, w);
-  put("listen", body.does === "listen" ? (paused ? "Go on" : "Pause") : "Listen");
+  for (const [name, w] of [["--say", length(says)], ["--told", holds || 1], ["--room", Math.max(plays ? .68 * plays - .2 : holds, run?.repeat ? .8 * Math.max(length("Your turn"), length(called(ayat[hi])), together() ? length(named_(lo, hi)) : 0) : 0)]]) document.body.style.setProperty(name, w);
+  put("listen", body.does === "listen" ? (paused ? "Go on" : "Pause") : body.does ? (paused ? "Stop" : "Skip") : "Listen");
   put("times", times(set.each));
   // How far it has come: the play that sounds, or whose turn it is.
   const far = run?.repeat ? counted(step) : "";
   put("count", far);
-  put("where", marks ? (mine.length && here ? (many ? `${ayat[hi].z > 99 ? "" : "Ayat "}${ayat[lo].a || 1}\u2060\u2013\u2060${ayat[hi].z}` : named) : `Page ${numberOf(p)}`) : far || (p === q ? `Page ${numberOf(p)}` : ""));
+  put("where", marks ? (mine.length && here && !run?.repeat ? (many ? named_(lo, hi) : named) : `Page ${numberOf(p)}`) : far || (p === q ? `Page ${numberOf(p)}` : ""));
   put("each", String(run?.repeat && step.p ? step.p : set.each));
   for (const n of all(".title")) { const words = "\ufb8c" + s.band; if (n.textContent !== words) { n.textContent = words; n.style.setProperty("--mid", s.mid); } }
   for (const n of all("[data-do=next]")) n.disabled = !pages[now + two];
@@ -1433,7 +1454,7 @@ function part(ids) {
   if (ids.length) {
     const line = runs.findLast((r) => +r.dataset.i === ids.at(-1)).parentNode, paper = line.closest(".paper");
     const how = panel.querySelector(".how").cloneNode(true);
-    gap = make("div", { className: "gap" }, make("div", { className: "note" }, ...ids.map((i) => entry(i, ids.length > 1)), make("p", { className: "by", textContent: "Saheeh International" }), how));
+    gap = make("div", { className: "gap" }, make("div", { className: "note" }, ...ids.map((i) => entry(i, ids.length > 1)), credit(), how));
     (paper.matches(".opening") ? paper : line).after(gap);
   }
   slide(ids[0] ?? eye, old, gap, first || !placed, !ids.length);
@@ -1457,7 +1478,8 @@ const change = (what, bare, tint) => {
 const release = () => { pick = null; if (marks || !desk.matches) reading = false; if (run) stop(); else show(); };
 const DO = {
   listen() {
-    if (run && !run.repeat) return hold();
+    if (run?.repeat) return paused ? stop() : skip(1);
+    if (run) return hold();
     const open = choosing && reading;
     if (open && !run) return DO.repeat();               // the box says what will be heard
     if (open) DO.times();
@@ -1481,10 +1503,10 @@ document.addEventListener("click", (e) => DO[e.target.closest("[data-do]")?.data
 for (const box of all(".choice")) box.addEventListener("click", (e) => {
   const n = e.target.closest("button"), { set: what } = box.dataset;
   if (!n) return;
-  // The number is kept from one way to the other, as in the app; joined up they are said as often, up to three times, until that is chosen too.
-  if (what === "often") { set.each = +n.value; if (set.each < Infinity) { set.alone = set.each; if (!together()) set.join = Math.min(3, set.each); } }
-  else if (what === "joined" && n.value && !several()) { set.joined = true; reach(1); }
-  else set[what] = what === "joined" ? !!n.value : ["pause", "long", "join"].includes(what) ? +n.value : n.value;
+  // As in the app, none together is one by one alone; and how often each is said is one number, together or not.
+  if (what === "often") { set.each = +n.value; if (set.each < Infinity) set.alone = set.each; }
+  else if (what === "join") { if (+n.value) set.join = +n.value; else if (together() && set.alone) set.each = set.alone; set.joined = +n.value > 0; }
+  else set[what] = ["pause", "long"].includes(what) ? +n.value : n.value;
   changed();
 });
 for (const n of all("[data-reach]")) n.addEventListener("click", () => { reach(+n.dataset.reach); changed(); });
@@ -1563,6 +1585,7 @@ if (marks) {
 document.addEventListener("change", ({ target: n }) => {
   if (n.name === "speed") { set.speed = +n.value; pace(); if (!audio.paused) audio.onplaying(); $("speeds").hidePopover(); return show(); }
   else if (n.name === "voice") { $("voices").hidePopover(); return recite(reciter(n.value)); }
+  else if (n.name === "tongue") { $("tongues").hidePopover(); return speak(TONGUES.find((t) => t.id === n.value)); }
   else if (n.name === "each") set.each = set.alone = +n.value;
   else if (n.name === "turn") set.turn = n.checked ? "each" : "none";
   else if (n.name === "joined") set.joined = n.checked;
@@ -1576,7 +1599,7 @@ addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, [popover]")) return;
   const { key } = e, by = { ArrowDown: 1, ArrowUp: -1 }[key];
   if (key === " " && !e.target.closest("button, a, summary")) run ? hold() : DO.listen();
-  else if (by && marks && !e.shiftKey) run?.repeat && several() ? go(skipped(run, by, together())) : ayat[at + by] && touch(at + by, true);
+  else if (by && marks && !e.shiftKey) run?.repeat ? skip(by) : ayat[at + by] && touch(at + by, true);
   else if (by && !run) {
     const to = pick ? pick.b + by : tabStop();
     if (!ayat[to] || (e.shiftKey && pick && ayat[to].part !== ayat[pick.a].part)) return;
@@ -1588,7 +1611,7 @@ addEventListener("keydown", (e) => {
   else if (key === "r") repeat();
   else if (key === "Escape" && document.querySelector("[popover]:popover-open")) return;       // the list over it closes first, by itself
   else if (key === "Escape" && lower) below(false);
-  else if (key === "Escape") word ? DO.meaning() : reading && (marks || !desk.matches) ? DO.fold() : release();
+  else if (key === "Escape") word ? DO.meaning() : reading && (marks || !desk.matches) ? DO.fold() : run?.repeat || release();      // a repeat ends with Stop alone
   else return;
   e.preventDefault();
 });
@@ -1608,15 +1631,35 @@ $("voices").addEventListener("beforetoggle", (e) => {
   $("voices").replaceChildren(...[...new Set([...(id === "warsh" ? ["warsh"] : []), ...VOICES.map((v) => v.style)])].flatMap((style) => [make("h3", { textContent: style[0].toUpperCase() + style.slice(1) }), ...VOICES.filter((v) => v.style === style && (!v.has || v.has.includes(s))).map((v) =>
     make("label", {}, make("input", { type: "radio", name: "voice", value: v.id, checked: v === now }), make("span", { textContent: plainly(v.name) }, make("small", { lang: "ar", dir: "rtl", textContent: v.ar.split(" · ")[0] })), make("i", { className: "tick" })))]));
 });
-$("voices").addEventListener("toggle", (e) => { const n = e.newState === "open" && e.target.querySelector("label:has(:checked)"); if (n) e.target.scrollTop = n.offsetTop - (e.target.clientHeight - n.offsetHeight) / 2; });
+/* Every translation, under its language's own name, as the app groups them. */
+$("tongues").addEventListener("beforetoggle", (e) => {
+  if (e.newState !== "open") return;
+  $("tongues").replaceChildren(...Object.entries(LANGUAGES).flatMap(([lang, name]) => [make("h3", { lang, textContent: name }), ...TONGUES.filter((t) => t.lang === lang).map((t) =>
+    make("label", {}, make("input", { type: "radio", name: "tongue", value: t.id, checked: t === tongue }), make("span", { textContent: t.by }), make("i", { className: "tick" })))]));
+});
+for (const box of [$("voices"), $("tongues")]) box.addEventListener("toggle", (e) => { const n = e.newState === "open" && box.querySelector("label:has(:checked)"); if (n) box.scrollTop = n.offsetTop - (box.clientHeight - n.offsetHeight) / 2; });
+/* Another translation: its words are fetched first, and then they take the place of the ones that stand here. */
+let asked;
+async function speak(t) {
+  asked = t;
+  const seen = [...pages.keys()].slice(page, page + per()).map((k) => pages[k]), had = ends().map((i) => [ayat[i].s, ayat[i].h]);
+  try { await Promise.all([...seen.map((p) => sayings(p.f, p.z, t)), sayings(had[0], had[1], t)]); } catch { return say("This translation did not open. Check your connection.", true); }
+  if (asked !== t) return;
+  tongue = t;
+  keep("tongue", t.id);
+  for (const n of all('[data-show="tongue"]')) n.textContent = t.by;
+  show();
+}
 const seated = () => all("[popover]:popover-open").forEach(seat);
 let sat;
 addEventListener("resize", () => { seated(); clearTimeout(sat); sat = setTimeout(seated, 450); });        // and again when the page and the box of Repeat have come to rest
+let pressed;                                          // of two ways to one list, it opens beside the one that was pressed
+addEventListener("click", (e) => { pressed = e.target.closest("[popovertarget]") ?? pressed; }, true);
 function seat(box) {
-  const from = all(`[popovertarget="${box.id}"]`).find((n) => n.offsetWidth)?.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, gone = from ? spread.parentNode.getBoundingClientRect().top : 0;
+  const by = [pressed, ...all(`[popovertarget="${box.id}"]`)].find((n) => n?.getAttribute("popovertarget") === box.id && n.offsetWidth), from = by?.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, gone = from ? spread.parentNode.getBoundingClientRect().top : 0;
   if (gone) from.y -= gone;                              // the page is still on its way down from the foot
   if (!from) return void (box.style.left = `${(innerWidth - w) / 2}px`, box.style.top = `${innerHeight - h - $("deck").offsetHeight - 6}px`);
-  const left = marks && desk.matches ? innerWidth - w - 14 - (innerWidth - from.left) : between(from.left - 18, 12, (all(".side, .panel, .rail").find((n) => n.contains(all(`[popovertarget="${box.id}"]`).find((b) => b.offsetWidth)))?.getBoundingClientRect().right ?? innerWidth) - w - 12), below = innerHeight - from.bottom > from.top;
+  const left = by.matches(".by") ? Math.max(12, Math.min(from.left - 20, innerWidth - w - 12)) : marks && desk.matches ? innerWidth - w - 14 - (innerWidth - from.left) : between(from.left - 18, 12, (all(".side, .panel, .rail").find((n) => n.contains(all(`[popovertarget="${box.id}"]`).find((b) => b.offsetWidth)))?.getBoundingClientRect().right ?? innerWidth) - w - 12), below = innerHeight - from.bottom > from.top;
   box.style.left = `${left}px`;
   if (box.id === "speeds") return void (box.style.left = `${from.left - 6}px`, box.style.top = `${between(from.top - h - 4, 12, innerHeight - h - 12)}px`);
   if (marks && desk.matches) return void (box.style.top = `${between(box.id === "places" ? from.top : from.top + from.height / 2 - h / 2, 12, innerHeight - h - 12)}px`);
@@ -1708,6 +1751,7 @@ const looks = () => { for (const n of all("[name=paper]")) n.checked = n.value =
 await book(prints[keep("print")] ? keep("print") : "madina").catch((e) => { say("The book did not open. Check your connection, and load the page again.", true); throw e; });
 lay(keep("print"), keep("colours") === "yes");
 looks();
+for (const n of all('[data-show="tongue"]')) n.textContent = tongue.by;
 at = place.get(location.hash.slice(1).replace("-", ":")) ?? place.get(keep("place")) ?? 0;
 pick = whole(at) ? null : { a: at, b: at, soft: true };                  // the first ayah is picked, so that a visitor sees at once what a tap does
 page = ayat[at].page - (ayat[at].page % per());

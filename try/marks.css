@@ -12,6 +12,8 @@
 .stage:has(.panel.open) .spread, body:has(.list:popover-open) .spread { translate: calc(-1 * var(--aside)) 0; }
 .pages { height: 100%; }
 .turn { position: absolute; top: 0; bottom: 0; width: var(--wing); display: grid; place-content: center; color: var(--say); }
+.stage:has(.panel.box) .turn { top: calc(50% - 40px); bottom: calc(50% - 40px); }      /* beside the box only the arrow itself turns the page */
+[data-does="repeat"][data-sound="on"] .turn { opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }      /* while it repeats the page stays; a pause lets it turn */
 .turn svg { width: 28px; height: 28px; stroke-width: 1.3; } .next { right: 100%; } .prev { left: 100%; }
 
 .rail { position: absolute; z-index: 3; inset: var(--top) var(--edge) max(var(--low), 46px) auto; width: var(--rail); display: grid; grid-template-rows: auto 1fr auto; justify-items: center; }
@@ -24,9 +26,9 @@
 @media (hover: hover) { .rail > button:hover, .last .item:hover, .which button:hover, .turn:hover, .shut:hover { color: var(--link); } .again button:hover, .choice button:not([aria-pressed="true"]):hover { color: #FFF; } .choice [aria-pressed="true"]:hover { color: var(--jewel); } }
 
 .rail .again { flex-direction: column; width: 66px; height: auto; padding-block: 8px 6px; margin-bottom: 6px; font-size: .8125rem; } .rail .again [data-do="repeat"] { height: 54px; display: grid; justify-items: center; align-content: center; gap: 4px; line-height: 1.2; } .rail .again [data-do="repeat"] svg { width: 24px; height: 24px; stroke-width: 1.5; }
-.rail .again [data-do="times"] { height: 40px; gap: 5px; font-size: .9375rem; } .rail .again [data-do="times"]::before { inset: 0 14px auto; width: auto; height: 1px; }
-.rail .again [data-do="times"] > svg { rotate: -90deg; order: -1; margin-left: -5px; } [data-beads=""] .rail .beads { display: none; } .rail .again [aria-expanded="true"] > svg { rotate: 90deg !important; }
-[data-beads] .rail .beads { --d: 7px; flex-wrap: wrap; justify-content: center; gap: 4px 2.5px; width: 42px; }
+.rail .again [data-do="times"] { height: 62px; flex-direction: column; font-size: 1rem; } .rail .again [data-do="times"]::before { inset: 0 14px auto; width: auto; height: 1px; }
+.rail .again [data-do="times"] > svg { rotate: -90deg; margin: 1px 0 -3px; } .rail [data-show="whose"] { font-size: .75rem; } [data-beads=""] .rail .beads { display: none; } .rail .again [aria-expanded="true"] > svg { rotate: 90deg !important; }
+[data-beads] .rail .beads { --d: 6.4px; flex-wrap: wrap; justify-content: center; gap: 4px 2.5px; width: 43px; }      /* five in a row, as they are counted */
 
 .panel { position: absolute; z-index: 2; inset: var(--top) calc(var(--edge) + var(--rail)) var(--low) auto; width: var(--draw); container-type: inline-size; padding-inline: 2px 12px; visibility: hidden; transition: visibility .3s; }
 .panel.open { visibility: visible; transition-duration: 0s; }
@@ -35,9 +37,9 @@
 /* till its words are there, a press there is the page's */
 @keyframes later { from, to { pointer-events: none; } }
 @media (prefers-reduced-motion: no-preference) { .panel.near.open { animation: later .25s; } .panel.near.open > .note { transition-delay: .15s; } .panel.near:not(.open) .note { transition-duration: .12s; } .stage:has(.panel.near:not(.open, .box)) .spread { transition-delay: .1s; } body:has(:is(#places, #looks):popover-open) .spread { transition-delay: 0s; }
-  [data-sheet="times"] .panel.open > .note, body:has(:is(#places, #looks):popover-open) .panel.open > .note { transition: opacity .12s, visibility .12s; } }
+  [data-sheet="times"] .panel.open > .note, body:has(:is(#places, #looks, #tongues):popover-open) .panel.open > .note { transition: opacity .12s, visibility .12s; } }
 .panel .note { height: 100%; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); translate: 0 var(--by, 0px); transition: translate var(--move), opacity var(--tap), visibility var(--tap); } .panel:not(.open) .note { opacity: 0; visibility: hidden; transition-duration: .4s, .15s, .15s; }
-.panel .how { position: absolute; left: 0; right: 8px; top: var(--box, 0px); max-height: 100%; overflow: hidden auto; scrollbar-width: none; padding: 20px max(12px, 5cqw) 8px; } [data-sheet="times"] .note, body:has(:is(#places, #looks):popover-open) .panel .note { opacity: 0; visibility: hidden; }
+.panel .how { position: absolute; left: 0; right: 8px; top: var(--box, 0px); max-height: 100%; overflow: hidden auto; scrollbar-width: none; padding: 20px max(12px, 5cqw) 8px; } [data-sheet="times"] .note, body:has(:is(#places, #looks, #tongues):popover-open) .panel .note { opacity: 0; visibility: hidden; }
 .panel .how, #places, #looks { --slide: .25s var(--calm); clip-path: inset(-4px calc(-1 * var(--under)) -4px -4px); transition: translate var(--slide), clip-path var(--slide), visibility 0s, overlay .25s allow-discrete, display .25s allow-discrete; }
 .panel .how { --under: 14px; isolation: isolate; } #places, #looks { --under: 6px; --out: calc(100% + var(--under)) 0; opacity: 1; }
 .panel:not(.open) .how, body:not([data-sheet="times"]) .how { visibility: hidden; translate: calc(100% + var(--under)) 0; clip-path: inset(-4px 100% -4px -4px); transition: translate var(--slide), clip-path var(--slide), visibility .25s; }
@@ -46,7 +48,7 @@
 .shut { width: 36px; height: 40px; display: grid; place-content: center; flex: none; color: var(--soft); } .shut svg { width: 20px; height: 20px; } .panel .which .shut { position: absolute; top: 0; right: -4px; }
 .panel .which { position: relative; min-height: 40px; gap: 0 12px; padding-right: 32px; font-size: .9375rem; white-space: nowrap; } .panel .which b { color: var(--soft); }
 .now, .gone { position: absolute; inset: 0 0 auto; max-height: 100%; overflow-y: auto; scrollbar-width: none; font-size: clamp(1rem, .875rem + .25vw, 1.125rem); line-height: 1.46; mask: linear-gradient(to top, transparent, #000 20px); padding-bottom: 22px; }
-.panel .one + .one { margin-top: 14px; } .panel .one:first-child:has(> .no) { margin-top: 10px; } .panel .one { position: relative; } .panel .one:has(> .no) { padding-left: 35px; } .panel .one > .no { --d: 26px; position: absolute; left: 0; top: 0; }
+.panel .one + .one { margin-top: 14px; } .panel .one:first-child:has(> .no) { margin-top: 10px; } .panel .one { position: relative; } .panel .one:has(> .no) { padding-inline-start: 35px; } .panel .one > .no { --d: 26px; position: absolute; inset-inline-start: 0; top: 0; }
 .panel .word { justify-items: start; text-align: left; } .panel .word .said { font-size: 3.25rem; } [data-print="indopak"] .panel .said { transform: scaleX(.87); transform-origin: 0 0; }
 #looks [data-do="app"] { display: none; }
 /* the leaf that turns: warm white paper, its edge gilt as a mushaf's is, and shadows in the colour of the paper */
@@ -80,3 +82,4 @@
 [data-print="classic"] .stage { --sides: classic-foot classic-top; } [data-print="classic"] .plain { --head: url("art/faint-classic-top.webp"); --foot: url("art/faint-classic-foot.webp"); }
 [data-print="indopak"] .stage { --sides: indopak-foot indopak-top; } [data-print="indopak"] .plain { --head: url("art/faint-indopak-top.webp"); --foot: url("art/faint-indopak-foot.webp"); }
 [data-print="warsh"] .stage { --sides: warsh-foot; } [data-print="warsh"] .plain { --foot: url("art/faint-warsh-foot.webp"); }
+.panel .choice[data-set="turn"] button { font-size: min(.8125rem, 4.4cqw); }      /* the narrowest box holds all three */

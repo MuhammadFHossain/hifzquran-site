@@ -1,0 +1,27 @@
+/* The translations, made by tools/told.py, in the app's order. */
+export const LANGUAGES = {"en": "English", "bn": "বাংলা", "ur": "اردو", "fr": "Français", "es": "Español", "id": "Bahasa Indonesia", "tr": "Türkçe", "ru": "Русский", "fa": "فارسی", "hi": "हिन्दी", "ta": "தமிழ்", "ms": "Bahasa Melayu", "de": "Deutsch", "it": "Italiano", "pt": "Português", "zh-Hans": "中文", "sw": "Kiswahili"};
+export default [
+  {"id": "en-saheeh", "by": "Saheeh International", "lang": "en"},
+  {"id": "en-yusufali", "by": "Abdullah Yusuf Ali", "lang": "en"},
+  {"id": "en-pickthall", "by": "Marmaduke Pickthall", "lang": "en"},
+  {"id": "en-hilali", "by": "Al-Hilali and Muhsin Khan", "lang": "en"},
+  {"id": "bn-zakaria", "by": "Dr. Abu Bakr Muhammad Zakaria", "lang": "bn"},
+  {"id": "ur-junagarhi", "by": "Muhammad Junagarhi", "lang": "ur"},
+  {"id": "ur-kanzuliman", "by": "Ahmed Raza Khan (Kanz ul Iman)", "lang": "ur"},
+  {"id": "ur-jalandhari", "by": "Fateh Muhammad Jalandhari", "lang": "ur"},
+  {"id": "fr-hamidullah", "by": "Muhammad Hamidullah", "lang": "fr"},
+  {"id": "fr-rashid", "by": "Rachid Maach", "lang": "fr"},
+  {"id": "es-garcia", "by": "Sheikh Isa García", "lang": "es"},
+  {"id": "id-kemenag", "by": "Kementerian Agama RI", "lang": "id"},
+  {"id": "tr-diyanet", "by": "Diyanet İşleri", "lang": "tr"},
+  {"id": "ru-kuliev", "by": "Elmir Kuliev", "lang": "ru"},
+  {"id": "fa-islamhouse", "by": "IslamHouse.com", "lang": "fa"},
+  {"id": "hi-umari", "by": "Maulana Azizul Haque al-Umari", "lang": "hi"},
+  {"id": "ta-omarsharif", "by": "Sheikh Omar Sharif bin Abdul Salam", "lang": "ta"},
+  {"id": "ms-basmeih", "by": "Abdullah Muhammad Basmeih", "lang": "ms"},
+  {"id": "de-bubenheim", "by": "Frank Bubenheim and Nadeem Elyas", "lang": "de"},
+  {"id": "it-sharif", "by": "Othman al-Sharif", "lang": "it"},
+  {"id": "pt-nasr", "by": "Helmi Nasr", "lang": "pt"},
+  {"id": "zh-majian", "by": "Ma Jian", "lang": "zh-Hans"},
+  {"id": "sw-abubakr", "by": "Dr. Abdullah Muhammad Abu Bakr and Sheikh Nasir Khamis", "lang": "sw"},
+];
