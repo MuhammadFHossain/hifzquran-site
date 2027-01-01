@@ -657,8 +657,7 @@ const letGo = (e) => {
 field.addEventListener("pointerup", letGo);
 field.addEventListener("pointercancel", letGo);
 // A turned phone or a resized window: the same page stays.
-new ResizeObserver(() => {
-  if (!pages) return;            // the first page is still on its way
+const watched = new ResizeObserver(() => {
   turned?.end();
   if (flows) { placed = pager.clientWidth; slide(at, null, null, true); return void looked(); }
   pager.scrollTo({ left: -(aim ?? page) * leaf(), behavior: "instant" });
@@ -667,7 +666,7 @@ new ResizeObserver(() => {
   if (marks) show();
   ink?.sized(pages);
   alive.look?.();
-}).observe(pager);
+});
 desk.addEventListener("change", () => {
   aim = null;
   page = ayat[at].page - (ayat[at].page % per());
@@ -1772,5 +1771,6 @@ page = ayat[at].page - (ayat[at].page % per());
 reading = pair() && at > 0 && keep("meaning") !== "no";      // the two painted pages are first seen whole
 pager.scrollTo({ left: -page * leaf(), behavior: "instant" });
 show();
+watched.observe(pager);                                       // only now: Safari tells a size once, and before the book came that was lost, and with it every turn by a finger
 document.fonts.load("1em Book").then(show, () => {});       // its words are measured
 addEventListener("hashchange", () => { const i = place.get(location.hash.slice(1).replace("-", ":")); if (i !== undefined) jump(i); });
