@@ -233,6 +233,7 @@ function fill(p, k) {
     return make("li", {}, button);
   }));
   runs = [...pager.querySelectorAll(".run")];
+  ink?.draw(p);
 }
 /* A page left far behind gives back its words and its letters. It is laid again when the reader comes near. */
 function clear(p) {
@@ -515,7 +516,7 @@ const panel = $("panel"), text = $("text");
 const shut = () => !panel.classList.contains("open");
 const called = (x, y = x) => (x !== y ? `Ayat ${x.a || 1} to ${y.z}` : x.a !== x.z ? `Ayat ${x.a} and ${x.z}` : x.a ? `Ayah ${x.a}` : "Bismillah");       // the Warsh print does not count al-Fatihah's
 const glide = () => (calm.matches ? "instant" : "smooth");
-const leaf = () => pager.clientWidth / per();
+const leaf = () => pager.getBoundingClientRect().width / per();      // to the fraction: over 604 pages a lost one is whole pages out
 const between = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const EASE = "cubic-bezier(.3, .6, .2, 1)";
 
@@ -609,8 +610,10 @@ spread.addEventListener("wheel", (e) => {
 /* A hand sideways turns the page, a mouse up or down over the ayat picks them. In the book the
    leaf is held by the hand; the pages that slide go under a finger by themselves. */
 const field = document.querySelector(".stage");       // the margins are part of the page too
+let ink = null;                                       // the pen, once it has been asked for
+const inking = () => document.body.dataset.pen === "yes";
 const steady = () => !!run?.repeat && !paused;       // while it repeats the page stays where it is, and the hand picks nothing anew
-const holds = (e) => !flows && !steady() && e.isPrimary && !e.button && !e.target.closest("button, a, input, label, [popover], #text, .how, [data-design=colour] .panel") && (e.pointerType === "mouse" || pair() || wipes());
+const holds = (e) => !flows && !steady() && !inking() && e.isPrimary && !e.button && !e.target.closest("button, a, input, label, [popover], #text, .how, [data-design=colour] .panel") && (e.pointerType === "mouse" || pair() || wipes());
 field.addEventListener("pointerdown", (e) => {
   turned?.hurry?.();
   swipe = holds(e) ? { x: e.clientX, y: e.clientY, last: e.clientX, since: e.timeStamp, fast: 0, by: 0 } : null;
@@ -662,6 +665,7 @@ new ResizeObserver(() => {
   placed = pager.clientWidth;
   level();
   if (marks) show();
+  ink?.sized(pages);
   alive.look?.();
 }).observe(pager);
 desk.addEventListener("change", () => {
@@ -927,7 +931,7 @@ const under = (e) => { const i = e.target.closest(".gap") ? undefined : e.target
 let hand = null;                                      // { x, y, i }, and once it drags { a, spots }
 let dragged = false;                                  // the click that ends a drag is no tap
 for (const kind of ["pointerover", "pointerout"]) spread.addEventListener(kind, (e) => {
-  const i = e.pointerType === "mouse" && kind === "pointerover" && !hand?.spots ? under(e) : null;
+  const i = e.pointerType === "mouse" && kind === "pointerover" && !hand?.spots && !inking() ? under(e) : null;
   for (const r of runs) r.classList.toggle("over", +r.dataset.i === i && i !== null);
 });
 /* The ayah nearest the hand: on the page it is over, then on the line it is on. */
@@ -1393,6 +1397,7 @@ function show() {
   for (const n of all("[name=joined]")) { n.checked = set.joined; n.closest("label").classList.toggle("off", lo === hi); n.disabled = lo === hi; }
   for (const n of all("[name=each]")) n.checked = +n.value === set.each;
   keep("place", `${y.s}:${y.h}`);
+  ink?.say();
   bloom();
   alive.look?.();
 }
@@ -1491,6 +1496,14 @@ const DO = {
   meaning() { if (word || (choosing && reading)) { choosing = false; word = null; return show(); } choosing = false; if (!run && !pick) pick = { a: tabStop(), b: tabStop() }; if (run && !onPage()) goTo(at); reading = !reading; if (pair()) keep("meaning", reading ? "yes" : "no"); show(); },
   fold() { if (choosing && reading && desk.matches) return DO.times(); word = null; reading = false; if (pair()) keep("meaning", "no"); show(); },
   rest() { deep = !deep; show(); },
+  /* The page is written on: the box of Repeat and the lists go away first, and what plays goes on. */
+  async pen() {
+    ink ??= (await import("./ink.js")).default({ field, page: () => pages[aim ?? page], name: (p) => `${id} ${p.p}`, calm });
+    all("[popover]:popover-open").forEach((n) => n.hidePopover());
+    if (choosing && reading) DO.times();
+    for (const r of runs) r.classList.remove("over");
+    ink.up(true);
+  },
   check() { set.check = !set.check; changed(); },
   /* It closes on what it was opened over: beside the page the meaning may have stood there. */
   times() { word = null; if (choosing && reading) { reading = desk.matches && before; choosing = !reading; return show(); } deep = false; before = reading; if (!run && !pick) pick = { a: tabStop(), b: tabStop() }; if (run && !onPage()) goTo(at); choosing = reading = true; run && !run.repeat ? joins() : show(); },
@@ -1611,6 +1624,7 @@ addEventListener("keydown", (e) => {
   else if (key === "r") repeat();
   else if (key === "Escape" && document.querySelector("[popover]:popover-open")) return;       // the list over it closes first, by itself
   else if (key === "Escape" && lower) below(false);
+  else if (key === "Escape" && inking()) ink.up(false);
   else if (key === "Escape") word ? DO.meaning() : reading && (marks || !desk.matches) ? DO.fold() : run?.repeat || release();      // a repeat ends with Stop alone
   else return;
   e.preventDefault();

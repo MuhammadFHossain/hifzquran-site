@@ -1,0 +1,35 @@
+/* The pen. The ten colours are the app's, and the night's are what the app shows them as after dark. */
+[data-design="marks"] { --k0: #24201C; --k1: #A84B3F; --k2: #31598C; --k3: #1B6843; --k4: #6E467A; --m0: #E1B761; --m1: #D0928F; --m2: #85A7D3; --m3: #7CB393; --m4: #B996C3; }
+:root.dark [data-design="marks"] { --k0: #E3DFDB; --k1: #C06357; --k2: #739BCE; --k3: #97E4BF; --k4: #AD85B9; --m0: #9E741E; --m1: #70322F; --m2: #2C4E7A; --m3: #4C8363; --m4: #5F3C69; }
+:root.dark :is([data-print="madina"], [data-print="indopak"]) .opening { --k0: #24201C; --k1: #A84B3F; --k2: #31598C; --k3: #1B6843; --k4: #6E467A; --m0: #E1B761; --m1: #D0928F; --m2: #85A7D3; --m3: #7CB393; --m4: #B996C3; }      /* a painted page is as light at night as by day */
+
+/* under the letters, over the paper, its painting and the light of an ayah */
+.ink { position: absolute; z-index: 0; overflow: visible; pointer-events: none; fill: none; stroke-linecap: round; stroke-linejoin: round; } .print:not(.ready) .ink { visibility: hidden; }
+.ink .mark { opacity: .62; } .ink .k0 { stroke: var(--k0); } .ink .k1 { stroke: var(--k1); } .ink .k2 { stroke: var(--k2); } .ink .k3 { stroke: var(--k3); } .ink .k4 { stroke: var(--k4); }
+.ink .mark.k0 { stroke: var(--m0); } .ink .mark.k1 { stroke: var(--m1); } .ink .mark.k2 { stroke: var(--m2); } .ink .mark.k3 { stroke: var(--m3); } .ink .mark.k4 { stroke: var(--m4); }
+[data-pen="yes"] .pages, [data-pen="yes"] .pages * { touch-action: pinch-zoom !important; cursor: crosshair; }
+[data-pen="yes"][data-tool="rub"] .pages, [data-pen="yes"][data-tool="rub"] .pages * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='8' fill='%23fffdf8' fill-opacity='.7' stroke='%23a8842f' stroke-width='1.4'/%3E%3C/svg%3E") 11 11, crosshair; }
+
+/* its tools, where the controls were */
+.tools { display: none; } [data-pen="yes"] .tools { display: contents; } [data-pen="yes"] :is(.do, .deck) > :not(.tools) { display: none; }
+[data-design="marks"] .tools { .item { transition: opacity .25s, scale .25s; } .item:disabled { opacity: .4; }
+  button.item.done { --fill: var(--jewel); color: var(--cream); svg { color: var(--cream) !important; } &::before, &::after { opacity: 1 !important; } &::after { background: var(--fill); } } }
+.inks { position: relative; display: grid; } .inks > * { transition: opacity .25s, visibility .25s; } .inks > [inert] { opacity: 0 !important; visibility: hidden; }
+.dot { display: grid; place-items: center; } .dot i { display: block; width: var(--d); height: var(--d); border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--fine); transition: box-shadow .25s, background-color .25s; } .dot[aria-pressed="true"] i { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink); }
+.dot.k0 { --c: var(--k0); } .dot.k1 { --c: var(--k1); } .dot.k2 { --c: var(--k2); } .dot.k3 { --c: var(--k3); } .dot.k4 { --c: var(--k4); }
+[data-wet="mark"] { .dot.k0 { --c: var(--m0); } .dot.k1 { --c: var(--m1); } .dot.k2 { --c: var(--m2); } .dot.k3 { --c: var(--m3); } .dot.k4 { --c: var(--m4); } }
+
+@media (min-width: 740px) and (min-height: 480px) and (min-aspect-ratio: 1/1) {
+  .only-phone { display: none !important; }
+  /* five, as on a die */
+  .rail .inks { --d: 19px; --cell: clamp(28px, 4.2svh, 35px); width: 66px; grid: repeat(3, var(--cell)) / repeat(4, 1fr); margin-block: 4px 2px; }
+  .rail .dot { grid-column: span 2; } .rail .dot.k2 { grid-column: 2 / span 2; } .rail .dot.k3 { grid-column: 1 / span 2; } .rail .clear { position: absolute; inset: 0; margin: auto; }
+  [data-pen="yes"] .rail .last { visibility: hidden; opacity: 0; }
+}
+@media (max-height: 580px) { .rail .do { padding-block: 15px 11px; } .rail .do .item { height: 46px; gap: 2px; } .rail .do .item svg { width: 21px; height: 21px; } }
+@media not all and (min-width: 740px) and (min-height: 480px) and (min-aspect-ratio: 1/1) {
+  [data-pen="yes"] .deck { justify-content: space-between; padding-inline: max(8px, 50vw - 250px) max(10px, 50vw - 250px); }
+  .deck .tools { .item { min-width: 40px; padding: 0; } .item.cart { min-width: 44px; padding-inline: 2px; } .done { order: 3; min-width: 52px !important; margin-left: 4px; } .undo { order: 2; } .inks { order: 1; } .dot { width: clamp(24px, 6.6vw, 34px); height: 52px; i { box-shadow: none; } &[aria-pressed="true"] i { box-shadow: 0 0 0 2.5px var(--paper), 0 0 0 4.2px var(--ink); } } .clear { position: absolute; inset: 0; margin: auto; width: 60px; } }
+  #looks [data-do="pen"] { gap: 10px; svg { flex: none; width: 20px; height: 20px; color: var(--link); } }
+  .deck .inks { --d: 17px; grid: 52px / repeat(5, auto); }
+}
