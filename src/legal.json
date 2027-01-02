@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27",
+ "updated": "2027-01-01",
  "en": {
   "privacy": [
    [
@@ -8,7 +8,7 @@
    ],
    [
     "What stays on your phone",
-    "Your place, what you have read, the prayers you have marked, your bookmarks and notes, your pen writing and the names you give it, saved recitations, prayer settings and Ramadan plan are kept on your phone or iPad, where only you can see them. An Apple Watch gets your prayer settings from your iPhone.",
+    "Your place, what you have read, the prayers you have marked, your bookmarks, your notes and the colours you give the ayat, your pen writing and the names you give it, saved recitations, prayer settings and Ramadan plan are kept on your phone or iPad, where only you can see them. An Apple Watch gets your prayer settings from your iPhone.",
     "Deleting the app deletes all of this. If you back up your phone, the backup can have a copy."
    ],
    [
@@ -114,7 +114,7 @@
    ],
    [
     "Ce qui reste sur votre téléphone",
-    "Votre page, ce que vous avez lu, les prières que vous avez cochées, vos marque-pages et vos notes, ce que vous écrivez au stylet et les noms que vous y donnez, vos récitations, vos réglages de prière et votre programme de Ramadan sont gardés sur votre téléphone ou votre iPad, où vous seul pouvez les voir. L’Apple Watch reçoit vos réglages de prière de votre iPhone.",
+    "Votre page, ce que vous avez lu, les prières que vous avez cochées, vos marque-pages, vos notes et les couleurs que vous donnez aux versets, ce que vous écrivez au stylet et les noms que vous y donnez, vos récitations, vos réglages de prière et votre programme de Ramadan sont gardés sur votre téléphone ou votre iPad, où vous seul pouvez les voir. L’Apple Watch reçoit vos réglages de prière de votre iPhone.",
     "Supprimer l’app supprime tout cela. Si vous sauvegardez votre téléphone, la sauvegarde peut en contenir une copie."
    ],
    [
@@ -220,7 +220,7 @@
    ],
    [
     "‏ما يبقى على هاتفك",
-    "‏موضع قراءتك، وما قرأته، والصلوات التي أشرت إلى أدائها، وعلاماتك وملاحظاتك، وما تكتبه بالقلم والأسماء التي تضيفها إليه، والتلاوات المنزّلة وإعدادات الصلاة وخطة رمضان محفوظة على هاتفك أو جهاز iPad، ولا يراها أحد غيرك. وتأخذ Apple Watch إعدادات الصلاة من هاتفك.",
+    "‏موضع قراءتك، وما قرأته، والصلوات التي أشرت إلى أدائها، وعلاماتك وملاحظاتك وما لوّنته من آيات، وما تكتبه بالقلم والأسماء التي تضيفها إليه، والتلاوات المنزّلة وإعدادات الصلاة وخطة رمضان محفوظة على هاتفك أو جهاز iPad، ولا يراها أحد غيرك. وتأخذ Apple Watch إعدادات الصلاة من هاتفك.",
     "‏حذف التطبيق يحذف كل ذلك. وإن كنت تحفظ نسخة احتياطية من هاتفك فقد تكون فيها نسخة منه."
    ],
    [
@@ -326,7 +326,7 @@
    ],
    [
     "‏آپ کے فون پر کیا رہتا ہے",
-    "‏آپ کے پڑھنے کی جگہ، جو آپ نے پڑھا، جن نمازوں پر آپ نے نشان لگایا، بک مارک اور نوٹ، قلم کی لکھائی اور اس کے نام، محفوظ تلاوتیں، نماز کی ترتیبات اور رمضان کا منصوبہ آپ کے فون یا iPad پر رہتے ہیں، جہاں انہیں صرف آپ دیکھ سکتے ہیں۔ Apple Watch نماز کی ترتیبات آپ کے iPhone سے لیتی ہے۔",
+    "‏آپ کے پڑھنے کی جگہ، جو آپ نے پڑھا، جن نمازوں پر آپ نے نشان لگایا، بک مارک، نوٹ اور آیات کے رنگ، قلم کی لکھائی اور اس کے نام، محفوظ تلاوتیں، نماز کی ترتیبات اور رمضان کا منصوبہ آپ کے فون یا iPad پر رہتے ہیں، جہاں انہیں صرف آپ دیکھ سکتے ہیں۔ Apple Watch نماز کی ترتیبات آپ کے iPhone سے لیتی ہے۔",
     "‏ایپ ہٹانے سے یہ سب ہٹ جاتا ہے۔ اگر آپ فون کا بیک اپ لیتے ہیں تو اس میں اس کی نقل ہو سکتی ہے۔"
    ],
    [
@@ -432,7 +432,7 @@
    ],
    [
     "Apa yang tetap di ponsel Anda",
-    "Tempat baca, apa yang sudah Anda baca, salat yang Anda tandai, penanda dan catatan, tulisan pena dan nama yang Anda berikan, tilawah tersimpan, pengaturan salat, dan rencana Ramadan Anda disimpan di ponsel atau iPad Anda, dan hanya Anda yang dapat melihatnya. Apple Watch mengambil pengaturan salat dari iPhone Anda.",
+    "Tempat baca, apa yang sudah Anda baca, salat yang Anda tandai, penanda, catatan, dan warna ayat, tulisan pena dan nama yang Anda berikan, tilawah tersimpan, pengaturan salat, dan rencana Ramadan Anda disimpan di ponsel atau iPad Anda, dan hanya Anda yang dapat melihatnya. Apple Watch mengambil pengaturan salat dari iPhone Anda.",
     "Menghapus aplikasi menghapus semuanya. Jika Anda mencadangkan ponsel, cadangannya bisa berisi salinannya."
    ],
    [
@@ -538,7 +538,7 @@
    ],
    [
     "Qué se queda en tu teléfono",
-    "Tu lugar en la lectura, lo que has leído, las oraciones que has marcado, tus marcadores y notas, lo que escribes con el lápiz y los nombres que le das, las recitaciones descargadas, los ajustes de oración y tu plan de Ramadán se guardan en tu teléfono o iPad, donde solo tú puedes verlos. El Apple Watch recibe los ajustes de oración desde tu iPhone.",
+    "Tu lugar en la lectura, lo que has leído, las oraciones que has marcado, tus marcadores, tus notas y los colores que das a las aleyas, lo que escribes con el lápiz y los nombres que le das, las recitaciones descargadas, los ajustes de oración y tu plan de Ramadán se guardan en tu teléfono o iPad, donde solo tú puedes verlos. El Apple Watch recibe los ajustes de oración desde tu iPhone.",
     "Si eliminas la app, se elimina todo esto. Si haces copias de seguridad del teléfono, la copia puede incluirlo."
    ],
    [
